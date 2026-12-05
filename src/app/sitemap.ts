@@ -25,6 +25,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { ruta: '/precios', prioridad: 0.8, frecuencia: 'weekly' },
     { ruta: '/dark-kitchen', prioridad: 0.8, frecuencia: 'weekly' },
     { ruta: '/marcas', prioridad: 0.7, frecuencia: 'weekly' },
+    { ruta: '/emprende', prioridad: 0.6, frecuencia: 'monthly' },
     { ruta: '/casos-de-exito', prioridad: 0.8, frecuencia: 'weekly' },
     { ruta: '/carta-digital', prioridad: 0.7, frecuencia: 'monthly' },
     ...CIUDADES.map((c) => ({ ruta: `/carta-digital/${c.slug}`, prioridad: 0.8, frecuencia: 'monthly' as const })),

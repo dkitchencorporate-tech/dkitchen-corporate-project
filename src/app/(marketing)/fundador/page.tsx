@@ -62,7 +62,7 @@ export default async function Fundador() {
             <p className="text-sm text-white/60">Precio Fundador</p>
             <p><span className="font-display text-6xl font-semibold">{eur(FUNDADOR.trimestre)}</span><span className="ml-1 text-white/55">/trimestre + IVA</span></p>
             <p className="-mt-3 text-sm text-white/55">{eur(FUNDADOR.mensual)} al mes · antes {eur(S.mensual)}</p>
-            {e && <ContadorFundador oscuro quedan={e.quedan} plazas={e.plazas} cierraEn={e.cierraEn} />}
+            {e && <ContadorFundador oscuro quedan={e.quedan} plazas={e.plazas} cierraEn={null} />}
             {abierto ? (
               <ActivarPlanBoton plan="fundador" etiqueta="Quiero ser Fundador"
                 className="w-full rounded-full bg-vino py-4 text-base font-semibold text-white transition hover:bg-vino-hondo" />

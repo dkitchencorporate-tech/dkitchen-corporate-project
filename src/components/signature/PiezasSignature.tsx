@@ -83,37 +83,50 @@ export function MovilApp() {
 
 /* ------------------------------------------------------------------ Calculadora de comisiones */
 export function CalculadoraComisiones() {
-  const [pedidos, setPedidos] = useState(600);
-  const [ticket, setTicket] = useState(25);
-  const [comision, setComision] = useState(25);
-  const mensual = Math.round(pedidos * ticket * (comision / 100));
-  const anual = mensual * 12;
-  // Cuota del tramo que tocaría con ese volumen (ventas o pedidos, lo primero que se alcance).
+  // 05/12/2026 (Alex): cálculo NETO con valores modestos. Resta el reparto propio y la cuota de Signature.
+  const [pedidos, setPedidos] = useState(150);
+  const [ticket, setTicket] = useState(22);
+  const [comision, setComision] = useState(30);
+  const [domicilio, setDomicilio] = useState(50); // % de pedidos que repartes tú (el resto, recogida)
+  const [reparto, setReparto] = useState(7); // € por entrega con reparto propio
   const ventas = pedidos * ticket;
+  const mensual = Math.round(ventas * (comision / 100));
+  const costeReparto = Math.round(pedidos * (domicilio / 100) * reparto);
+  // Cuota del tramo que tocaría con ese volumen (ventas o pedidos, lo primero que se alcance).
   const tramo = BASE_OPERATIVA.mantenimiento.tramos.find((t) => ventas <= t.hastaVentas && pedidos <= t.hastaPedidos);
   const cuota = tramo ? tramo.cuota : BASE_OPERATIVA.mantenimiento.aMedida.desde;
-  const ahorro = Math.max(0, mensual - cuota);
+  const neto = mensual - costeReparto - cuota;
   const barra = 'mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-vino';
   const fmt = (n: number) => n.toLocaleString('es-ES');
+  const Fila = ({ t, v, signo = '' }: { t: string; v: number; signo?: string }) => (
+    <div className="flex justify-between py-1.5 text-sm"><span className="text-white/60">{t}</span><span className="font-semibold tabular-nums">{signo}{fmt(v)} €</span></div>
+  );
   return (
     <div className="grid gap-8 rounded-[32px] border border-white/10 bg-white/[0.04] p-6 backdrop-blur md:grid-cols-2 md:p-10">
-      <div className="space-y-7">
-        <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Pedidos a domicilio al mes</span><span className="font-semibold text-white">{fmt(pedidos)}</span></span>
-          <input type="range" min={50} max={3000} step={50} value={pedidos} onChange={(e) => setPedidos(+e.target.value)} className={barra} /></label>
+      <div className="space-y-6">
+        <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Pedidos al mes</span><span className="font-semibold text-white">{fmt(pedidos)}</span></span>
+          <input type="range" min={30} max={2000} step={10} value={pedidos} onChange={(e) => setPedidos(+e.target.value)} className={barra} /></label>
         <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Ticket medio</span><span className="font-semibold text-white">{ticket} €</span></span>
           <input type="range" min={10} max={80} value={ticket} onChange={(e) => setTicket(+e.target.value)} className={barra} /></label>
         <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Comisión que te cobra la plataforma</span><span className="font-semibold text-white">{comision} %</span></span>
           <input type="range" min={5} max={40} value={comision} onChange={(e) => setComision(+e.target.value)} className={barra} /></label>
-        <p className="text-xs text-white/40">Cálculo orientativo con tus propios datos. Revisa tu contrato para saber tu comisión real.</p>
+        <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Pedidos que repartes tú (el resto, recogida)</span><span className="font-semibold text-white">{domicilio} %</span></span>
+          <input type="range" min={0} max={100} step={5} value={domicilio} onChange={(e) => setDomicilio(+e.target.value)} className={barra} /></label>
+        <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Coste de cada entrega con reparto propio</span><span className="font-semibold text-white">{fmt(reparto)} €</span></span>
+          <input type="range" min={0} max={15} step={0.5} value={reparto} onChange={(e) => setReparto(+e.target.value)} className={barra} /></label>
+        <p className="text-xs text-white/40">Cálculo orientativo con tus datos. Revisa tu contrato para saber tu comisión real y tu coste de reparto.</p>
       </div>
       <div className="flex flex-col justify-center rounded-[24px] bg-obsidiana p-6 md:p-8">
-        <p className="text-sm text-white/60">Pagas en comisiones</p>
+        <p className="text-sm text-white/60">Hoy pagas en comisiones</p>
         <p className="font-display mt-1 whitespace-nowrap text-5xl font-semibold text-vino md:text-6xl">{fmt(mensual)} €<span className="text-xl text-white/50">/mes</span></p>
-        <p className="mt-1 text-sm text-white/50">{fmt(anual)} € al año</p>
-        <div className="my-6 h-px bg-white/10" />
-        <p className="text-sm text-white/60">Con DKitchen Signature</p>
-        <p className="font-display mt-1 text-3xl font-semibold">{tramo ? '' : 'desde '}{cuota} €<span className="text-base text-white/50">/mes</span></p>
-        {ahorro > 0 && <p className="mt-4 rounded-xl bg-exito/15 px-4 py-3 text-sm text-[#7FD1AE]">Te quedarías con <strong className="text-white">{fmt(ahorro)} € más cada mes</strong> por los pedidos que te llegan por tu propia app.</p>}
+        <div className="my-5 h-px bg-white/10" />
+        <p className="text-sm text-white/60">Con tu propia app restas</p>
+        <Fila t="Reparto propio" v={costeReparto} signo="−" />
+        <Fila t={`Cuota de Signature${tramo ? '' : ' (desde)'}`} v={cuota} signo="−" />
+        <div className="my-3 h-px bg-white/10" />
+        {neto > 0
+          ? <p className="rounded-xl bg-exito/15 px-4 py-3 text-sm text-[#7FD1AE]">Ahorro neto: <strong className="text-white">{fmt(neto)} € al mes</strong> por los pedidos que te llegan por tu propia app.</p>
+          : <p className="rounded-xl bg-white/10 px-4 py-3 text-sm text-white/75">Con estos números la app propia no te ahorra todavía: compensa con más pedidos de recogida o un reparto más barato. Te lo decimos claro antes de contratar.</p>}
       </div>
     </div>
   );

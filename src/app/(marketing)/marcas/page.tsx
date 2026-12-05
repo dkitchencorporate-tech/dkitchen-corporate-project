@@ -7,8 +7,8 @@ import { MARCAS } from '@/lib/marcas-data';
 
 /** Catálogo de marcas virtuales — rediseño 29/09/2026. Palabra clave: marcas virtuales para restaurantes. */
 export const metadata: Metadata = {
-  title: 'Marcas virtuales para tu cocina, ya probadas · DKitchen Corporate',
-  description: 'Seis marcas virtuales que ya operaron en una dark kitchen real en Madrid, con carta, precios y procesos probados. Súmalas a tu cocina.',
+  title: 'Marcas virtuales para tu cocina, listas para operar · DKitchen Corporate',
+  description: 'Marcas de comida a domicilio desarrolladas y documentadas: carta, precios, proveedores, escandallos, guías de cocina, packaging y app propia. Desde 1.200 € por marca + IVA.',
   alternates: { canonical: 'https://dkitchencorporate.es/marcas' },
 };
 
@@ -19,9 +19,10 @@ export default function PaginaMarcas() {
   return (
     <div className="bg-white text-tinta">
       <HeroPagina etiqueta="Marcas virtuales"
-        titulo="Seis marcas probadas. Listas para tu cocina."
-        sub="No son ideas por desarrollar: operaron entre 2020 y 2022 en una dark kitchen real en Madrid, con carta, precios y procesos ya probados. Elige cuál sumas a tu cocina."
+        titulo="Seis marcas documentadas. Listas para tu cocina."
+        sub="No son ideas por desarrollar: son marcas desarrolladas y documentadas: carta, precios, proveedores, escandallos, guías de cocina, packaging y app propia en línea que puedes probar. Somos proveedores, no socios: tú operas tu cocina y te quedas tus ventas."
         ctas={[{ href: '#catalogo', t: 'Ver el catálogo' }, { href: '/dark-kitchen', t: 'Cómo funciona', secundario: true }]}
+        nota="Desde 1.200 € por marca + IVA. El precio exacto depende de cuántas marcas sumes."
         visual={<CocinaMultimarca />} />
 
       <Marquesina oscura items={MARCAS.map((m) => m.nombre)} />

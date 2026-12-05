@@ -26,15 +26,19 @@ const DEMOS = [
   { n: 'Bokadipan', t: 'Bocadillería', href: 'https://bokadipan.dkitchencorporate.es/' },
 ];
 const DOLORES = [
-  ['Reimprimes la carta cada vez que sube algo.', 'Y aun así hay precios tachados en las mesas.'],
   ['Las plataformas se quedan un buen trozo de cada pedido.', 'Y los datos de tus clientes, también.'],
-  ['Tus camareros van y vienen sin saber qué mesa llama.', 'Las mesas esperan y la cuenta llega tarde.'],
-  ['Tu carta no dice nada de alérgenos.', 'Y la ley obliga a informar de los 14.'],
+  ['Tu cliente te busca en una app llena de competidores.', 'Y a un toque tiene al de la calle de al lado.'],
+  ['No puedes premiar a quien repite.', 'Sin datos propios no hay club de puntos ni avisos.'],
+  ['Tu cocina tiene horas muertas.', 'Y el alquiler se paga igual.'],
 ];
 const ESCALERA = [
   { n: '01', t: 'DKitchen Signature', d: 'Tu propia app con tu marca, diseñada para tu local: tus clientes piden y pagan, cocina y TPV integrados. Sin comisiones por pedido y el código es tuyo.', p: `Entrada ${BASE_OPERATIVA.pagoUnico} € · desde ${BASE_OPERATIVA.mantenimiento.mensual} €/mes · + IVA`, href: '/signature', destacado: true, sello: 'Tu marca' },
-  { n: '02', t: 'Experience', d: 'Eventos gastronómicos ya diseñados para llenar tus días flojos, con su propia web de reservas y entradas.', p: `Desde ${EXPERIENCE.tarifas.primeraVez.precio} € + IVA por evento`, href: '/experience' },
-  { n: '03', t: 'Dark Kitchen', d: 'Marcas virtuales ya operadas para vender a domicilio con la cocina que ya tienes.', p: 'A medida', href: '/dark-kitchen' },
+  { n: '02', t: 'Marcas para tu cocina', d: 'Marcas de comida a domicilio desarrolladas y documentadas: carta, precios, proveedores, escandallos, guías de cocina, packaging y app propia. Somos proveedores, no socios: tú operas tu cocina.', p: 'Desde 1.200 € por marca + IVA', href: '/marcas' },
+];
+const SECUNDARIOS = [
+  { t: 'Carta digital QR', d: `Primer mes por ${QR_MENU.primerMes} €`, href: '/qr' },
+  { t: 'Experience', d: `Eventos con entradas, desde ${EXPERIENCE.tarifas.reusoFidelizado.precio} €`, href: '/experience' },
+  { t: 'Auditoría de canales', d: 'Revisamos tus plataformas y tus números', href: '/auditoria' },
 ];
 
 export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
@@ -45,12 +49,12 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
         <FondoVivo />
         <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 md:grid-cols-[1.15fr_1fr] md:px-8">
           <div>
-            <Aparecer><p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/80 backdrop-blur"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-exito" /> Marca propia para hostelería · sin comisiones</p></Aparecer>
-            <TextoRevelado como="h1" texto="Tu restaurante, con marca propia." className="font-display mt-6 text-[50px] font-semibold leading-[0.98] sm:text-7xl lg:text-[88px]" />
-            <Aparecer retraso={0.3}><p className="mt-7 max-w-lg text-lg leading-relaxed text-white/70">Tu app con tu marca para vender sin comisiones y eventos que llenan los días flojos. Una caja registradora la tiene cualquiera: nosotros te damos una marca que vende.</p></Aparecer>
+            <Aparecer><p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/80 backdrop-blur"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-exito" /> Para negocios de reparto y take away · sin comisión por pedido</p></Aparecer>
+            <TextoRevelado como="h1" texto="Tus pedidos, con tu propia app." className="font-display mt-6 text-[50px] font-semibold leading-[0.98] sm:text-7xl lg:text-[88px]" />
+            <Aparecer retraso={0.3}><p className="mt-7 max-w-lg text-lg leading-relaxed text-white/70">Tu app con tu marca para vender a domicilio y para llevar sin pagar comisión por pedido. Y si tu cocina tiene horas libres, marcas listas para sumar ventas con lo que ya tienes.</p></Aparecer>
             <Aparecer retraso={0.4} className="mt-9 flex flex-col gap-3 sm:flex-row">
               <BotonMagnetico href="/signature" className="inline-flex items-center justify-center gap-2 rounded-full bg-vino px-8 py-4 text-[15px] font-semibold shadow-[0_10px_40px_rgba(163,24,74,.45)] hover:bg-vino-hondo">Quiero mi propia app →</BotonMagnetico>
-              <BotonMagnetico href="/experience" className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-8 py-4 text-[15px] font-semibold backdrop-blur hover:border-white/50">Llenar mis días flojos</BotonMagnetico>
+              <BotonMagnetico href="/marcas" className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-8 py-4 text-[15px] font-semibold backdrop-blur hover:border-white/50">Sumar marcas a mi cocina</BotonMagnetico>
             </Aparecer>
             <Aparecer retraso={0.5}><p className="mt-6 text-sm text-white/60">¿Solo quieres la carta digital? <Link href="/qr" className="font-semibold text-white underline decoration-vino decoration-2 underline-offset-4">Empieza por {QR_MENU.primerMes} €</Link> · <a href={WHATSAPP_DEMO} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline decoration-[#25D366] decoration-2 underline-offset-4">Pedir demo por WhatsApp</a></p></Aparecer>
           </div>
@@ -59,7 +63,7 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
       </section>
       )}
 
-      <Marquesina oscura items={['Tu marca, tus clientes', 'Sin comisiones por pedido', 'Eventos para los días flojos', 'Se conecta con tu TPV', 'Alérgenos según la UE', 'Carta QR: primer mes por 1 €']} />
+      <Marquesina oscura items={['Tu marca, tus clientes', 'Sin comisiones por pedido', 'Marcas listas para tu cocina', 'Se conecta con tu TPV', 'Alérgenos según la UE', 'Carta QR: primer mes por 1 €']} />
 
       <BandaFoto src="/images/demo/s17.png" frase="La cocina ya es tuya. El cliente también debería serlo." firma="Sin intermediarios entre tu mesa y tu cliente" />
 
@@ -82,7 +86,7 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
       <section className="py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6 md:px-8">
           <p className="etiqueta-dk text-vino">Qué hacemos</p>
-          <TextoRevelado texto="Marca, eventos y cocina. Todo hecho para tu local." className="font-display mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] md:text-6xl" />
+          <TextoRevelado texto="Tu app y tus marcas. Todo hecho para vender a domicilio." className="font-display mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] md:text-6xl" />
           <div className="mt-14 space-y-4">
             {ESCALERA.map((e, i) => (
               <Aparecer key={e.n} retraso={i * 0.06}>
@@ -102,15 +106,23 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
             ))}
           </div>
           <Aparecer className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-8">
-            <a href="#carta-qr" className="inline-block font-semibold underline decoration-vino decoration-2 underline-offset-4">¿Y la carta QR? Tiene su propia sección, es por donde se empieza ↓</a>
             <Link href="/precios" className="inline-block font-semibold underline decoration-vino decoration-2 underline-offset-4">Ver todos los precios →</Link>
           </Aparecer>
+          <div className="mt-14 border-t border-linea pt-8">
+            <p className="etiqueta-dk text-niebla">Servicios adicionales</p>
+            <div className="mt-5 grid gap-3 md:grid-cols-3">
+              {SECUNDARIOS.map((s) => (
+                <Link key={s.href} href={s.href} className="group rounded-2xl border border-linea p-5 transition hover:border-tinta">
+                  <p className="font-semibold">{s.t} <span className="inline-block text-vino transition-transform group-hover:translate-x-1">→</span></p>
+                  <p className="mt-1 text-sm text-niebla">{s.d}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
-      <SeccionQrPortada />
-
-      <ComparativaQr variante="portada" />
+      {cabecera ? (<><SeccionQrPortada /><ComparativaQr variante="portada" /></>) : null}
 
       <section className="relative overflow-hidden bg-noche py-24 text-white md:py-32">
         <FondoVivo className="opacity-60" />
@@ -162,7 +174,17 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
         <div className="relative mx-auto max-w-3xl px-6">
           <TextoRevelado texto="Tu marca. Tu app. Hoy." className="font-display text-5xl font-semibold leading-[1.0] md:text-8xl" />
           <p className="mx-auto mt-6 max-w-lg text-lg text-white/65">Te enseñamos tu app con tu carta antes de pagar nada. O empieza por la carta QR: primer mes por {QR_MENU.primerMes} €, sin permanencia.</p>
-          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"><a href={WHATSAPP_DEMO} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-vino px-10 py-5 text-base font-semibold shadow-[0_10px_40px_rgba(163,24,74,.45)]">Pedir mi demo por WhatsApp</a><Link href="/qr#planes" className="inline-block rounded-full border border-white/20 px-10 py-5 text-base font-semibold hover:border-white/50">Carta QR por {QR_MENU.primerMes} €</Link></div>
+          <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"><a href={WHATSAPP_DEMO} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-vino px-10 py-5 text-base font-semibold shadow-[0_10px_40px_rgba(163,24,74,.45)]">Pedir mi demo por WhatsApp</a><Link href="/marcas" className="inline-block rounded-full border border-white/20 px-10 py-5 text-base font-semibold hover:border-white/50">Ver las marcas</Link></div>
+        </div>
+      </section>
+
+      <section className="bg-crema py-16 md:py-20">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 md:flex-row md:items-center md:px-8">
+          <div>
+            <p className="etiqueta-dk text-vino">Para emprendedores y agencias</p>
+            <p className="font-display mt-3 max-w-2xl text-3xl font-semibold leading-tight md:text-4xl">¿Quieres vender todo esto en tu zona con tu propia cartera de clientes?</p>
+          </div>
+          <Link href="/emprende" className="inline-flex shrink-0 items-center justify-center rounded-full bg-tinta px-8 py-4 text-[15px] font-semibold text-white">Ver el sistema completo →</Link>
         </div>
       </section>
     </div>

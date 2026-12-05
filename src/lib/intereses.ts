@@ -14,5 +14,6 @@ export const INTERESES: Record<string, { nombre: string; titulo: string; sub: st
   dudas: { nombre: 'Consulta', titulo: 'Pregúntanos lo que quieras', sub: 'Escríbenos tu duda y te respondemos personalmente.', siguiente: 'Te responderemos personalmente a tu consulta.', boton: 'Enviar consulta' },
   partner: { nombre: 'Partner', titulo: 'Quiero ser partner', sub: 'Cuéntanos a qué te dedicas y con qué clientes trabajas.', siguiente: 'Te enviaremos las condiciones del programa de partners.', boton: 'Enviar solicitud' },
   propuesta: { nombre: 'Propuesta para mi local', titulo: 'Antes de irte: una propuesta gratis', sub: 'Déjanos tus datos y te enviamos qué mejoraríamos en tu local para vender más. Sin compromiso.', siguiente: 'Revisaremos tu local y te enviaremos una propuesta sin compromiso.', boton: 'Quiero mi propuesta' },
+  emprende: { nombre: 'Emprendedor · sistema DKitchen', titulo: 'Pide el dossier completo', sub: 'Cuéntanos a qué te dedicas y en qué zona quieres trabajar. Te enviamos el dossier y fijamos una reunión.', siguiente: 'Te enviaremos el acceso al dossier y te propondremos día y hora para la reunión.', boton: 'Quiero el dossier' },
   contacto: { nombre: 'Contacto', titulo: 'Escríbenos', sub: 'Déjanos tus datos y te contactamos.', siguiente: 'Te contactaremos lo antes posible.', boton: 'Enviar' },
 };

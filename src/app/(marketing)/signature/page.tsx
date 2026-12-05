@@ -93,7 +93,7 @@ export default async function PaginaSignature() {
         <FondoVivo className="opacity-50" />
         <div className="relative mx-auto max-w-6xl px-6 md:px-8">
           <p className="etiqueta-dk text-vino">Haz la cuenta</p>
-          <TextoRevelado texto="¿Cuánto te llevan las plataformas cada mes?" className="font-display mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] md:text-6xl" />
+          <TextoRevelado texto="¿Cuánto te quedas de verdad con tu propia app?" className="font-display mt-4 max-w-3xl text-4xl font-semibold leading-[1.02] md:text-6xl" />
           <Aparecer retraso={0.2} className="mt-12"><CalculadoraComisiones /></Aparecer>
         </div>
       </section>

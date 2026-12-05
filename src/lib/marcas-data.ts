@@ -1,6 +1,6 @@
 /**
- * Las seis marcas virtuales propias de DKitchen — ya operaron 2020-2022 en una
- * dark kitchen real en Madrid. Esto es inventario probado y entregable, no
+ * Las seis marcas virtuales propias de DKitchen — desarrolladas y documentadas
+ * (carta, precios, proveedores, escandallos y guías). Inventario entregable, no
  * conceptos para desarrollar si el cliente paga por ello (ver
  * DKITCHEN_MIGRACION_COMPLETA.md, Sección 7). Los precios y platos son reales,
  * tomados de los dossiers de marca — no placeholders.

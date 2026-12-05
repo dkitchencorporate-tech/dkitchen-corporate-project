@@ -100,9 +100,9 @@ export default function DarkKitchen() {
             de marcas ya operadas — no ejemplos inventados. */}
         <div className="max-w-5xl mx-auto mb-24">
           <div className="text-center mb-10">
-            <h3 className="text-2xl md:text-3xl font-black text-white mb-3">Seis marcas, probadas en cocina real</h3>
+            <h3 className="text-2xl md:text-3xl font-black text-white mb-3">Seis marcas, desarrolladas y documentadas</h3>
             <p className="text-gray-400 max-w-2xl mx-auto">
-              Cada una operó 2020-2022 en una dark kitchen en Madrid. Ficha técnica, proveedores y carta ya
+              Cada una con ficha técnica, escandallos, proveedores y carta ya
               cerrados —{' '}
               <Link href="/marcas" className="text-vino font-semibold hover:underline">
                 ver el catálogo completo

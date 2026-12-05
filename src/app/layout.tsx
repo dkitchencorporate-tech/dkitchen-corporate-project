@@ -8,8 +8,8 @@ import CapturaVendedor from "@/components/CapturaVendedor";
 
 export const metadata = {
   metadataBase: new URL("https://dkitchencorporate.es"),
-  title: "DKitchen Corporate | Carta digital QR y digitalización para hostelería",
-  description: "Carta digital con QR que no tienes que reimprimir nunca, eventos gastronómicos llave en mano y dark kitchen multimarca. Sin comisiones sobre tus ventas y sin tocar tu dinero.",
+  title: "DKitchen Corporate | App de pedidos propia y marcas para cocinas de reparto",
+  description: "Tu propia app de pedidos sin comisión por pedido y marcas de comida a domicilio listas para tu cocina. Carta digital QR, eventos y auditoría como servicios adicionales.",
   keywords: ["carta digital qr restaurante", "menú qr", "app propia restaurante sin comisiones", "digitalización restaurantes", "eventos para restaurantes", "dark kitchen multimarca", "marcas virtuales", "alérgenos carta"],
   authors: [{ name: "DKitchen Corporate" }],
   alternates: { canonical: "/" },
@@ -26,8 +26,8 @@ export const metadata = {
   },
   // La imagen para compartir la genera cada página (opengraph-image.tsx).
   openGraph: {
-    title: "DKitchen · Tu restaurante, con sistema propio",
-    description: "Carta digital QR desde 1 €, tu propia app de pedidos sin comisiones, eventos llave en mano y dark kitchen multimarca.",
+    title: "DKitchen · Tus pedidos, con tu propia app",
+    description: "App de pedidos propia sin comisión por pedido y marcas de comida a domicilio. Carta QR desde 1 € el primer mes.",
     url: "https://dkitchencorporate.es",
     siteName: "DKitchen",
     locale: "es_ES",
@@ -37,8 +37,8 @@ export const metadata = {
   manifest: "/manifest.webmanifest",
   twitter: {
     card: "summary_large_image",
-    title: "DKitchen · Tu restaurante, con sistema propio",
-    description: "Carta digital QR, apps propias sin comisiones, eventos y dark kitchen para hostelería.",
+    title: "DKitchen · Tus pedidos, con tu propia app",
+    description: "App de pedidos propia, marcas de comida a domicilio, carta QR y eventos.",
   }
 };
 
@@ -62,7 +62,6 @@ const jsonLdOrganizacion = {
   logo: "https://dkitchencorporate.es/icon-512.png",
   image: "https://dkitchencorporate.es/icon-512.png",
   description: "Digitalización para hostelería sin comisiones: carta digital con QR, app de pedidos propia, eventos gastronómicos llave en mano y dark kitchen multimarca.",
-  foundingDate: "2020",
   email: "dkitchen@dkitchencorporate.es",
   telephone: "+34622652659",
   address: { "@type": "PostalAddress", addressCountry: "ES" },

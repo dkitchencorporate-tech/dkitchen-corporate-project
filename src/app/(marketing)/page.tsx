@@ -3,8 +3,8 @@ import Portada from '@/components/dk/Portada';
 import { QR_MENU } from '@/lib/pricing-config';
 
 export const metadata: Metadata = {
-  title: { absolute: 'DKitchen Corporate · Carta digital QR y app propia para restaurantes' },
-  description: `Carta digital QR desde ${QR_MENU.planes.basico.mensual} €/mes, tu propia app de pedidos sin comisiones con Signature, eventos llave en mano y dark kitchen multimarca.`,
+  title: { absolute: 'DKitchen Corporate · App de pedidos propia y marcas para cocinas de reparto' },
+  description: `Tu propia app de pedidos sin comisión por pedido (Signature) y marcas de comida a domicilio listas para tu cocina. Carta digital QR desde ${QR_MENU.planes.basico.mensual} €/mes, eventos y auditoría como servicios adicionales.`,
   alternates: { canonical: 'https://dkitchencorporate.es' },
 };
 

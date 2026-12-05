@@ -11,7 +11,7 @@ import { FondoVivo } from '@/components/dk/Movimiento';
 /** Dark Kitchen multimarca — rediseño 29/09/2026. Palabra clave: dark kitchen multimarca / marcas virtuales. */
 export const metadata: Metadata = {
   title: 'Dark kitchen multimarca llave en mano · DKitchen Corporate',
-  description: 'Hasta 7 marcas virtuales en tu cocina con recetas, proveedores y procesos probados, pedidos propios sin comisión y una sola pantalla. Desde 3.000 €.',
+  description: 'Hasta 7 marcas virtuales en tu cocina con recetas, proveedores y procesos documentados, pedidos propios sin comisión por pedido y una sola pantalla. Desde 3.000 €.',
   alternates: { canonical: 'https://dkitchencorporate.es/dark-kitchen' },
 };
 
@@ -22,12 +22,12 @@ export default function PaginaDarkKitchen() {
     <div className="bg-white text-tinta">
       <HeroPagina etiqueta="Dark Kitchen multimarca"
         titulo="Una cocina. Siete marcas. Cero comisiones."
-        sub="Tu cocina ya está pagada. Te damos marcas virtuales con recetas, proveedores y procesos probados, pedidos propios sin comisión y una sola pantalla que ordena todo."
+        sub="Tu cocina ya está pagada. Te damos marcas virtuales con recetas, proveedores y procesos documentados, pedidos propios sin comisión y una sola pantalla que ordena todo."
         ctas={[{ href: WA, t: 'Solicitar entrevista de admisión' }, { href: '/marcas', t: 'Ver las marcas', secundario: true }]}
         nota="Solo 2 proyectos por trimestre."
         visual={<CocinaMultimarca />} />
 
-      <Marquesina oscura items={['6 marcas probadas', 'Hasta 7 marcas por cocina', 'Pedidos propios sin comisión', 'Una sola pantalla de cocina', 'Recetas y proveedores cerrados']} />
+      <Marquesina oscura items={['6 marcas documentadas', 'Hasta 7 marcas por cocina', 'Pedidos propios sin comisión', 'Una sola pantalla de cocina', 'Recetas y proveedores cerrados']} />
 
       <section className="bg-crema py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6 md:px-8">
@@ -38,7 +38,7 @@ export default function PaginaDarkKitchen() {
               <p className="font-display mt-1 text-5xl font-semibold"><Contador hasta={10000} sufijo=" €" /></p>
               <p className="mt-6 text-sm text-white/60">con comisiones del 30 %, pierdes</p>
               <p className="font-display mt-1 text-5xl font-semibold text-vino">−<Contador hasta={3000} sufijo=" €" /></p>
-              <p className="mt-6 text-white/65">En tu propio canal, esa misma venta deja 0 € en comisiones de plataforma.</p>
+              <p className="mt-6 text-white/65">En tu propio canal esa venta no paga comisión por pedido. Si repartes tú, el coste del reparto se calcula aparte.</p>
             </Aparecer>
             <Dolores items={[['Fogones colapsados en cada pico.', 'Y el pase se convierte en una guerra.'], ['Recetas que cambian según quién cocina.', 'Y las reseñas lo notan.']]} />
           </div>
@@ -49,7 +49,7 @@ export default function PaginaDarkKitchen() {
         <div className="mx-auto max-w-6xl px-6 md:px-8">
           <Titulo etiqueta="Qué te llevas" texto="Todo lo difícil, ya resuelto." />
           <div className="mt-14 grid gap-4 md:grid-cols-3">
-            {([['Marcas llave en mano', 'Seis marcas ya operadas en una cocina real: fichas técnicas, proveedores y tiempos. Tu equipo sigue el protocolo y empaqueta.'], ['Pedidos propios', 'Tu propia app de pedidos: el cliente pide en dos toques, el dinero va a tu banco y la base de clientes es tuya.'], ['Una sola pantalla de cocina', 'Todos los pedidos de todas las marcas, ordenados en una pantalla. El chef solo ve qué cocinar y en qué orden.']] as [string, string][]).map(([t, d], i) => (
+            {([['Marcas llave en mano', 'Seis marcas desarrolladas y documentadas: fichas técnicas, proveedores y tiempos. Tu equipo sigue el protocolo y empaqueta.'], ['Pedidos propios', 'Tu propia app de pedidos: el cliente pide en dos toques, el dinero va a tu banco y la base de clientes es tuya.'], ['Una sola pantalla de cocina', 'Todos los pedidos de todas las marcas, ordenados en una pantalla. El chef solo ve qué cocinar y en qué orden.']] as [string, string][]).map(([t, d], i) => (
               <Aparecer key={t} retraso={i * 0.08}><TarjetaTilt className="h-full rounded-[28px] border border-linea p-7"><span className="font-display text-sm font-semibold text-vino">0{i + 1}</span><p className="mt-3 text-xl font-semibold">{t}</p><p className="mt-2 text-niebla">{d}</p></TarjetaTilt></Aparecer>
             ))}
           </div>
