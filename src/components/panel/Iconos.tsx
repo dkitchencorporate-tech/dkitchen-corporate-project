@@ -11,6 +11,7 @@ const RUTAS: Record<string, string> = {
   destello: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z',
   check: 'M5 12.5l4.5 4.5L19 7',
   flecha: 'M5 12h14M13 6l6 6-6 6',
+  candado: 'M6 11h12a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4M12 15v2',
 };
 
 export function Icono({ n, className = 'h-5 w-5' }: { n: keyof typeof RUTAS | string; className?: string }) {

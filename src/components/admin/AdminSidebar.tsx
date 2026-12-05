@@ -38,6 +38,8 @@ export const ZONAS: Zona[] = [
   { id: 'conocimiento', nombre: 'Conocimiento', icono: 'negocio', items: [
     { nombre: 'Academia', href: '/academia' }, { nombre: 'Mi entrenamiento', href: '/admin-dkitchen/entrenamiento' }, { nombre: 'Manual de Central', href: '/admin-dkitchen/manual' }, { nombre: 'Precios y funciones', href: '/admin-dkitchen/precios' }, { nombre: 'Documentos', href: '/admin-dkitchen/documentos' }, { nombre: 'Contratos', href: '/admin-dkitchen/contratos' },
     { nombre: 'Reportes', href: '/admin-dkitchen/reportes' }, { nombre: 'Equipo', href: '/admin-dkitchen/administradores' }] },
+  // 05/12 (Alex, 0133): zona privada de Dirección. No se transfiere al vender y un comercial nunca la ve (filtrarZonas la descarta).
+  { id: 'privado', nombre: 'Privado', icono: 'candado', items: [{ nombre: 'Zona privada', href: '/admin-dkitchen/privado' }] },
 ];
 
 /** 18/10 (karc0): avisos con número (lo que te toca a ti) por pestaña, sumados por zona en el raíl. */
@@ -137,7 +139,7 @@ export default function AdminSidebar({
   const actual = zonaDe(ruta)?.id;
   const esCom = esComercial || (cuenta as any)?.rol === 'comercial';
   const zonasDisponibles = filtrarZonas(esCom, zonasPermitidas, serviciosPermitidos);
-  const enMovil = zonasDisponibles.filter((z) => !['lanzamiento', 'conocimiento'].includes(z.id));
+  const enMovil = zonasDisponibles.filter((z) => !['lanzamiento', 'conocimiento', 'privado'].includes(z.id));
   const tieneAcademia = !esCom || !zonasPermitidas || zonasPermitidas.includes('academia');
 
   return (
@@ -209,6 +211,11 @@ export default function AdminSidebar({
                   {ZONAS.find((z) => z.id === 'conocimiento')!.items.map((m) => (
                     <li key={m.href}><Link href={m.href} onClick={() => setMas(false)} className={`block rounded-2xl px-4 py-3 text-sm font-medium ${activoEn(ruta, m.href) ? 'bg-tinta text-white' : 'bg-papel text-carbon'}`}>{m.nombre}</Link></li>
                   ))}
+                </ul>
+                <hr className="my-4 border-linea" />
+                <p className="text-xs text-niebla">Privado · solo Dirección</p>
+                <ul className="mt-3 grid gap-1.5">
+                  <li><Link href="/admin-dkitchen/privado" onClick={() => setMas(false)} className={`block rounded-2xl px-4 py-3 text-sm font-medium ${activoEn(ruta, '/admin-dkitchen/privado') ? 'bg-tinta text-white' : 'bg-papel text-carbon'}`}>Zona privada</Link></li>
                 </ul>
               </>
             ) : tieneAcademia && (
