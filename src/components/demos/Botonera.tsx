@@ -28,8 +28,11 @@ export interface Boton {
 }
 
 /** Conserva el origen (flyer, tarjeta…) en los enlaces internos. */
-export const conOrigen = (href: string, origen: string) =>
-  href.startsWith('/') ? `${href}${href.includes('?') ? '&' : '?'}utm_source=${encodeURIComponent(origen)}&utm_medium=qr` : href;
+export const conOrigen = (href: string, origen: string) => {
+  if (!href.startsWith('/')) return href;
+  const [ruta, ancla] = href.split('#'); // el origen va antes del ancla (#calculadora)
+  return `${ruta}${ruta.includes('?') ? '&' : '?'}utm_source=${encodeURIComponent(origen)}&utm_medium=qr${ancla ? `#${ancla}` : ''}`;
+};
 
 function Movil({ src, alt }: { src: string; alt: string }) {
   return (
