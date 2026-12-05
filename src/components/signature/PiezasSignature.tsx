@@ -89,6 +89,12 @@ export function CalculadoraComisiones() {
   const [comision, setComision] = useState(30);
   const [domicilio, setDomicilio] = useState(50); // % de pedidos que repartes tú (el resto, recogida)
   const [reparto, setReparto] = useState(7); // € por entrega con reparto propio
+  // 06/12 (Alex): quien llega desde el QR del flyer v6 ve el mismo ejemplo impreso (600 × 25 € × 25 % = 3.750 €), con el neto debajo.
+  const [deFlyer, setDeFlyer] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('utm_source') !== 'flyer') return;
+    setPedidos(600); setTicket(25); setComision(25); setDeFlyer(true);
+  }, []);
   const ventas = pedidos * ticket;
   const mensual = Math.round(ventas * (comision / 100));
   const costeReparto = Math.round(pedidos * (domicilio / 100) * reparto);
@@ -114,6 +120,7 @@ export function CalculadoraComisiones() {
           <input type="range" min={0} max={100} step={5} value={domicilio} onChange={(e) => setDomicilio(+e.target.value)} className={barra} /></label>
         <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Coste de cada entrega con reparto propio</span><span className="font-semibold text-white">{fmt(reparto)} €</span></span>
           <input type="range" min={0} max={15} step={0.5} value={reparto} onChange={(e) => setReparto(+e.target.value)} className={barra} /></label>
+        {deFlyer && <p className="rounded-xl bg-white/10 px-4 py-3 text-sm text-white/80">Este es el ejemplo de tu flyer. Cambia las cifras por las tuyas.</p>}
         <p className="text-xs text-white/40">Cálculo orientativo con tus datos. Revisa tu contrato para saber tu comisión real y tu coste de reparto.</p>
       </div>
       <div className="flex flex-col justify-center rounded-[24px] bg-obsidiana p-6 md:p-8">
