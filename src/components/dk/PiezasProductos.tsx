@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useInView, useReducedMotion } from 'framer-motion';
+import { miles } from '@/lib/pricing-config';
 import { CURVA } from './Movimiento';
 
 /* =================================================================== EXPERIENCE: taquilla en vivo */
@@ -26,7 +27,7 @@ export function TaquillaViva() {
         <p className="font-display mt-2 text-3xl font-semibold">Taquilla en directo</p>
         <div className="mt-6 flex items-end justify-between">
           <div><p className="text-xs text-white/50">Entradas vendidas</p><p className="font-display text-5xl font-semibold tabular-nums">{v}<span className="text-xl text-white/40">/{aforo}</span></p></div>
-          <div className="text-right"><p className="text-xs text-white/50">En tu cuenta</p><p className="font-display whitespace-nowrap text-3xl font-semibold text-[#7FD1AE] tabular-nums">{(v * precio).toLocaleString('es-ES')} €</p></div>
+          <div className="text-right"><p className="text-xs text-white/50">En tu cuenta</p><p className="font-display whitespace-nowrap text-3xl font-semibold text-[#7FD1AE] tabular-nums">{miles(v * precio)} €</p></div>
         </div>
         <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full rounded-full bg-gradient-to-r from-vino to-[#D99A1E]" animate={{ width: `${(v / aforo) * 100}%` }} transition={{ duration: 0.8, ease: CURVA }} /></div>
         <div className="mt-6 h-12">

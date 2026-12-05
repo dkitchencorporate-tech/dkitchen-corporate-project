@@ -6,7 +6,7 @@ import GuiaScroll from '@/components/dk/GuiaScroll';
 import { useAjusteAlto } from '@/components/dk/useAjusteAlto';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
 import { CURVA } from '@/components/dk/Movimiento';
-import { BASE_OPERATIVA } from '@/lib/pricing-config';
+import { BASE_OPERATIVA, miles } from '@/lib/pricing-config';
 
 /* ------------------------------------------------------------------ Móvil con la app funcionando sola */
 const FLUJO = [
@@ -103,7 +103,7 @@ export function CalculadoraComisiones() {
   const cuota = tramo ? tramo.cuota : BASE_OPERATIVA.mantenimiento.aMedida.desde;
   const neto = mensual - costeReparto - cuota;
   const barra = 'mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-vino';
-  const fmt = (n: number) => n.toLocaleString('es-ES');
+  const fmt = miles;
   const Fila = ({ t, v, signo = '' }: { t: string; v: number; signo?: string }) => (
     <div className="flex justify-between py-1.5 text-sm"><span className="text-white/60">{t}</span><span className="font-semibold tabular-nums">{signo}{fmt(v)} €</span></div>
   );

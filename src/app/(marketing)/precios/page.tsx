@@ -7,7 +7,7 @@ import TodoIncluidoQr from '@/components/qr-landing/TodoIncluidoQr';
 import { PREGUNTAS_SIN_CAMBIAR } from '@/lib/preguntas-sin-cambiar';
 import { Titulo } from '@/components/dk/Bloques';
 import {
-  QR_MENU, QR_FISICOS, SERVICIOS_QR, BASE_OPERATIVA, EXPERIENCE, AUDITORIA_CANALES, DARK_KITCHEN, FUNDADOR, formatPrecio, puntosPlanQr,
+  QR_MENU, QR_FISICOS, SERVICIOS_QR, BASE_OPERATIVA, EXPERIENCE, AUDITORIA_CANALES, DARK_KITCHEN, FUNDADOR, formatPrecio, puntosPlanQr, miles,
 } from '@/lib/pricing-config';
 import { WHATSAPP_DEMO } from '@/lib/whatsapp';
 import TarjetaFundador from '@/components/dk/TarjetaFundador';
@@ -52,7 +52,7 @@ const QR_PLANES = [
 
 /** Sin cuotas sueltas (0068): todo plan trae TPV, comandero y español + inglés por cantidades. */
 const MODULOS: Linea[] = [
-  { nombre: 'Plan personalizado', detalle: `Si tu local supera los topes de ${PS.nombre} (${PS.topes.productos} platos, ${PS.topes.mesas} mesas o ${PS.topes.comandasTpvMes.toLocaleString('es-ES')} comandas al mes) o tienes varios locales`, precio: 'A medida' },
+  { nombre: 'Plan personalizado', detalle: `Si tu local supera los topes de ${PS.nombre} (${PS.topes.productos} platos, ${PS.topes.mesas} mesas o ${miles(PS.topes.comandasTpvMes)} comandas al mes) o tienes varios locales`, precio: 'A medida' },
 ];
 const SERVICIOS: Linea[] = [
   { nombre: 'Puesta a punto', detalle: `Carta cargada, conexión con tu TPV, formación de tu equipo y fotos de tus platos · ${eur(SERVICIOS_QR.puestaAPuntoBienvenida)} si la pides al darte de alta, antes de montar tu carta`, precio: eur(SERVICIOS_QR.puestaAPunto) },
@@ -67,7 +67,7 @@ const OTROS = [
     d: `Pagas una entrada única y el código de tu app, con tu marca, es tuyo. Los ${BASE_OPERATIVA.mantenimiento.mesesGratis} primeros meses de cuota son gratis y la cuota solo sube si tus ventas por la app crecen.`,
     incluye: ['App instalable con tu marca y tu dominio', 'Pedidos en mesa, recogida y domicilio, con pago', 'Pantalla de cocina y comandero (Comandero Pro incluido)', 'Club de fidelización con puntos y avisos', 'Conexión con tu TPV y con tu cierre fiscal', 'Sin comisión por pedido, nunca'],
     p: eur(BASE_OPERATIVA.pagoUnico), unidad: 'entrada única', nota: `Fraccionable · cuota desde el mes ${BASE_OPERATIVA.mantenimiento.empiezaEnMes}`,
-    tabla: [...TRAMOS_SIG.map((x) => [x.nombre, `hasta ${eur(x.hastaVentas)} o ${x.hastaPedidos.toLocaleString('es-ES')} pedidos al mes`, `${eur(x.cuota)}/mes`]), ['A medida', `más de ${eur(TRAMOS_SIG[TRAMOS_SIG.length - 1].hastaVentas)}/mes o varios locales`, `desde ${eur(BASE_OPERATIVA.mantenimiento.aMedida.desde)}/mes`]],
+    tabla: [...TRAMOS_SIG.map((x) => [x.nombre, `hasta ${eur(x.hastaVentas)} o ${miles(x.hastaPedidos)} pedidos al mes`, `${eur(x.cuota)}/mes`]), ['A medida', `más de ${eur(TRAMOS_SIG[TRAMOS_SIG.length - 1].hastaVentas)}/mes o varios locales`, `desde ${eur(BASE_OPERATIVA.mantenimiento.aMedida.desde)}/mes`]],
     cta: { href: '/pagar/signature', t: 'Quiero mi app' }, ver: '/signature', oscuro: true },
   { id: 'experience', n: '04', t: 'Experience', lema: 'Eventos listos para llenar tus días flojos.',
     d: 'Siete formatos ya diseñados que se adaptan a tu cocina: tú pones el menú, nosotros montamos el evento, la web de entradas y la campaña.',

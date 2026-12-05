@@ -11,10 +11,16 @@
 
 export const MONEDA = 'EUR' as const;
 
+/** Punto de miles también con 4 cifras (3.750), como en el flyer impreso; es-ES no lo pone por defecto. */
+export function miles(n: number): string {
+  const [e, d] = String(n).split('.');
+  return e.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + (d ? ',' + d : '');
+}
+
 /** Formatea un importe para mostrar. Devuelve null si el precio no está cerrado. */
 export function formatPrecio(valor: number | null): string | null {
   if (valor === null) return null;
-  return Number.isInteger(valor) ? `${valor}€` : `${valor.toFixed(2).replace('.', ',')}€`;
+  return Number.isInteger(valor) ? `${miles(valor)}€` : `${miles(Math.trunc(valor))},${valor.toFixed(2).split('.')[1]}€`;
 }
 
 // ─────────────────────────────────────────────────────────────

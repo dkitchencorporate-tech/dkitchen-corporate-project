@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { QR_MENU, FUNDADOR, BASE_OPERATIVA, IDIOMAS_PLAN } from '@/lib/pricing-config';
+import { QR_MENU, FUNDADOR, BASE_OPERATIVA, IDIOMAS_PLAN, miles } from '@/lib/pricing-config';
 import { estadoFundador } from '@/lib/fundador';
 import ContadorFundador from '@/components/fundador/ContadorFundador';
 import ActivarPlanBoton from '@/components/sections/ActivarPlanBoton';
@@ -22,7 +22,7 @@ const INCLUYE = [
   `Plano con ${S.topes.mesas} mesas y llamada al camarero`,
   `App de sala para ${S.topes.camareros} personas, con encargados`,
   `${S.topes.reservasMes} reservas al mes con aviso al momento`,
-  `Conexión con tu TPV: ${S.topes.comandasTpvMes.toLocaleString('es-ES')} comandas al mes`,
+  `Conexión con tu TPV: ${miles(S.topes.comandasTpvMes)} comandas al mes`,
   `Comandero con ${S.topes.historialDias} días de historial`,
   IDIOMAS_PLAN.sala,
 ];
