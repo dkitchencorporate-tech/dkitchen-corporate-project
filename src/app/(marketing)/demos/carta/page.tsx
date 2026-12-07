@@ -22,12 +22,12 @@ export default async function DemosCarta({ searchParams }: { searchParams: Promi
       qr={qr}
       etiqueta="Carta digital QR · invitación de lanzamiento"
       titulo="Así se ve tu carta en la mesa."
-      sub={`Toca una demo y pruébala como un cliente. Tu carta, con el plan ${QR_MENU.planes.ampliado.nombre}, cuesta ${QR_MENU.primerMes} € + IVA el primer mes.`}
+      sub={`Toca una demo y pruébala como un cliente. Tu carta, con el plan ${QR_MENU.planes.ampliado.nombre}, cuesta ${QR_MENU.primerMes} € + IVA el primer mes.`}
       botones={[
         { titulo: 'Demo · Cocina japonesa', texto: 'Carta de autor con fotos, alérgenos e idiomas.', href: '/demo/carta?plantilla=sushi&muestra=local', imagen: '/demos/carta-sushi.png', etiqueta: 'Carta de autor' },
         { titulo: 'Demo · Bar de tapas', texto: 'Raciones, medias y llamada al camarero.', href: '/demo/carta?plantilla=tapas&muestra=local', imagen: '/demos/carta-tapas.png', etiqueta: 'Carta de autor' },
         { titulo: 'Demo · Hamburguesería', texto: 'Combos y extras, con fotos que venden.', href: '/demo/carta?plantilla=burger&muestra=local', imagen: '/demos/carta-burger.png', etiqueta: 'Carta de autor' },
-        { titulo: `Quiero mi carta por ${QR_MENU.primerMes} €`, texto: `Plan ${QR_MENU.planes.ampliado.nombre}: el primer mes a ${QR_MENU.primerMes} € + IVA, sin permanencia.`, href: '/qr', destacado: true, imagen: '/demos/carta-tapas.png', etiqueta: 'Invitación de lanzamiento' },
+        { titulo: `Quiero mi carta por ${QR_MENU.primerMes} €`, texto: `Plan ${QR_MENU.planes.ampliado.nombre}: el primer mes a ${QR_MENU.primerMes} € + IVA, sin permanencia.`, href: '/qr', destacado: true, imagen: '/demos/carta-tapas.png', etiqueta: 'Invitación de lanzamiento' },
         ...(deImpreso ? [{ titulo: 'Te la montamos gratis', texto: `Invitación de ${impreso}: mándanos una foto de tu carta por WhatsApp y en 48 horas la tienes lista, con tu estilo.`, href: wa(`Hola, vengo ${origen === 'tarjeta' ? 'de la tarjeta' : 'del flyer'} de DKitchen. Les envío la foto de mi carta para que me la monten.`), externo: true, accion: 'Enviar foto', charla: true, etiqueta: `Solo con ${impreso}` }] : []),
         { titulo: 'Pide una demo en vivo con tu carta', contacto: true, texto: 'Cuéntanos tu caso y te la preparamos con tus platos.', href: `/contacto?i=carta${qr ? `&o=${qr}` : ''}` },
       ]}
