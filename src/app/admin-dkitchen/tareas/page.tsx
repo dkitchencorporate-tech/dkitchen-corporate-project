@@ -18,6 +18,7 @@ const dia = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric',
 const fecha = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Madrid' });
 const OK: Record<string, string> = {
   hecha: 'Tarea cerrada. Pasa a «Resueltas».', bloqueada: 'Marcada como bloqueada. Agente DK leerá tu nota.', pendiente: 'Reabierta.',
+  archivada: 'Archivada para más adelante: sale de Hoy, de Lo mío, de la Ruta y del porcentaje. La tienes en «Archivadas» para retomarla.',
   nota: 'Nota enviada a Agente DK. La tarea sigue abierta para ti y la nota está en «Comunicación».', cerrar: 'Nota enviada y tarea cerrada. Está en «Resueltas».',
   traspasar: 'Nota enviada: cerrada para ti y pendiente para Agente DK. La sigues en «Comunicación».',
   implementar: 'En cola: Agente DK la tiene la primera en su arranque y está en Hoy · De Agente DK. Cuando la termine, te llega para aprobar.',
@@ -26,7 +27,7 @@ const OK: Record<string, string> = {
   material: 'Enviado al Buzón Agente DK. Se leerá al empezar la próxima sesión.',
 };
 const ERR: Record<string, string> = { datos: 'Datos no válidos.', base: 'No se pudo guardar. Inténtalo de nuevo.', corto: 'Escribe al menos unas palabras (o añade una imagen).', muchos: 'Demasiados mensajes en una hora.' };
-const urgente = (t: Tarea, hoy: string) => t.estado !== 'hecha' && esMia(t) && (!!t.paraCuando && t.paraCuando <= hoy);
+const urgente = (t: Tarea, hoy: string) => t.estado !== 'hecha' && t.estado !== 'archivada' && esMia(t) && (!!t.paraCuando && t.paraCuando <= hoy);
 
 /**
  * Central → Mis tareas (0077; rehecha el 18/10 con 0087, karc0: «no puedo tener
@@ -43,8 +44,11 @@ export default async function MisTareas({ searchParams }: { searchParams: Promis
   const revisiones = revisionesTodas?.filter((r) => !esDePlanificacion(r.titulo, r.queCambio)) ?? null;
   const porDecidir = decisiones?.filter((d) => d.estado === 'pendiente').length ?? 0;
   // 30/10 (karc0): Venezuela, dk-vzl y pasarelas descartadas viven en su propia pestaña «Planificación»; no entran en Hoy ni en Lo mío.
-  const planificacion = (tareas ?? []).filter((t) => t.bloque === 'planificacion' && t.estado !== 'hecha');
-  const todas = (tareas ?? []).filter((t) => t.bloque !== 'planificacion' || t.estado === 'hecha');
+  // 07/12 (Alex): «archivada» = guardada para retomarla en el futuro; no cuenta en ninguna otra zona ni en el porcentaje.
+  const activas = (tareas ?? []).filter((t) => t.estado !== 'archivada');
+  const archivadas = (tareas ?? []).filter((t) => t.estado === 'archivada').sort((a, b) => (b.cambiadoEn ?? '').localeCompare(a.cambiadoEn ?? ''));
+  const planificacion = activas.filter((t) => t.bloque === 'planificacion' && t.estado !== 'hecha');
+  const todas = activas.filter((t) => t.bloque !== 'planificacion' || t.estado === 'hecha');
   const H = tareasDeHoy(todas);
   const hoy = H.hoy;
   const abiertas = todas.filter((t) => t.estado !== 'hecha');
@@ -64,6 +68,7 @@ export default async function MisTareas({ searchParams }: { searchParams: Promis
     comunicacion: comunicaciones.filter(GRUPOS_COM[filtroCom]),
     planificacion,
     resueltas: todas.filter((t) => t.estado === 'hecha').sort((a, b) => (b.hechaEn ?? '').localeCompare(a.hechaEn ?? '')),
+    archivadas,
   };
   const revPend = (revisiones?.filter((r) => r.estado === 'por_revisar').length ?? 0)
     + (revisiones?.filter((r) => r.estado === 'cambios' && (r.estadoClaude === 'implementada' || r.estadoClaude === 'descartada')).length ?? 0);
@@ -82,7 +87,7 @@ export default async function MisTareas({ searchParams }: { searchParams: Promis
   const revsVisibles = revisiones?.filter(GRUPOS_REV[filtroRev]) ?? [];
   const ZONAS = [
     ['hoy', 'Hoy', H.mias.length], ['mias', 'Lo mío', zonas.mias.length], ['claude', 'De Agente DK', zonas.claude.length],
-    ['comunicacion', 'Comunicación', comunicaciones.filter(GRUPOS_COM.respondidas).length], ['revisiones', 'Revisiones', revPend], ['resueltas', 'Resueltas', zonas.resueltas.length],
+    ['comunicacion', 'Comunicación', comunicaciones.filter(GRUPOS_COM.respondidas).length], ['revisiones', 'Revisiones', revPend], ['resueltas', 'Resueltas', zonas.resueltas.length], ['archivadas', 'Archivadas', zonas.archivadas.length],
   ] as const;
   const pedida = sp.zona === 'enviadas' ? 'comunicacion' : sp.zona;
   const zona = (ZONAS.some(([k]) => k === pedida) ? pedida : H.mias.length || H.adelantoMias ? 'hoy' : 'mias') as (typeof ZONAS)[number][0];
@@ -100,6 +105,7 @@ export default async function MisTareas({ searchParams }: { searchParams: Promis
     revisiones: ['Revisiones de Alex', 'Por revisar → Enviadas a Agente DK (sin respuesta) → En curso (respondida, falta hacerlo) → Resueltas por Agente DK (apruébala o reábrela) → Aprobadas.'],
     planificacion: ['Planificación', 'Lo que queda aparcado para más adelante: DKitchen Venezuela (dk-vzl), su sistema de cobro y las pasarelas o figuras descartadas para España. Aquí decides cuándo retomarlo.'],
     resueltas: ['Resueltas', 'Tareas cerradas, de la más reciente a la más antigua.'],
+    archivadas: ['Archivadas', 'Tareas guardadas para retomarlas en el futuro. No cuentan en Hoy, Lo mío, la Ruta ni el porcentaje. «Reabrir» la devuelve a su zona.'],
   };
 
   return (
@@ -236,7 +242,7 @@ function TareaFicha({ t, hoy, zona, editar }: { t: Tarea; hoy: string; zona: str
   const puedeAnadir = notaBloqueada && (!hecha || t.comEstado === 'reabierta');
   return (
     <li id={`t-${t.id}`} className={`scroll-mt-6 rounded-[22px] bg-white ${roja ? 'border-2 border-red-600' : t.estado === 'bloqueada' ? 'border border-vino/50' : 'border border-linea'}`}>
-      <details open={zona === 'comunicacion' ? t.comEstado !== 'resuelta' || editar : !hecha || editar} className="group">
+      <details open={zona === 'comunicacion' ? t.comEstado !== 'resuelta' || editar : (!hecha && t.estado !== 'archivada') || editar} className="group">
         <summary className="flex cursor-pointer list-none items-start gap-3 p-5">
           <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-xs font-bold ${hecha ? 'border-oro bg-oro text-noche' : t.estado === 'bloqueada' ? 'border-vino text-vino' : 'border-acero text-transparent'}`}>{hecha ? '✓' : t.estado === 'bloqueada' ? '!' : '·'}</span>
           <span className="min-w-0 flex-1">
@@ -247,6 +253,7 @@ function TareaFicha({ t, hoy, zona, editar }: { t: Tarea; hoy: string; zona: str
               <span className={`rounded-full px-2.5 py-0.5 font-semibold ${deClaude ? 'bg-noche text-oro' : 'bg-vino/10 text-vino'}`}>{RESPONSABLES[t.responsable] ?? t.responsable}</span>
               {!hecha && t.urgencia !== 'media' && <span className={`rounded-full px-2.5 py-0.5 font-semibold ${t.urgencia === 'urgente' ? 'bg-red-600 text-white' : t.urgencia === 'alta' ? 'bg-oro text-noche' : 'bg-acero/30 text-carbon'}`}>{URGENCIAS[t.urgencia] ?? t.urgencia}</span>}
               {t.estimado && !hecha && <span className="rounded-full border border-linea px-2.5 py-0.5 font-medium text-carbon">⏱ {t.estimado}</span>}
+              {t.estado === 'archivada' && <span className="rounded-full bg-acero/30 px-2.5 py-0.5 font-semibold text-carbon">Archivada · para más adelante{t.cambiadoEn ? ` · ${fecha.format(new Date(t.cambiadoEn))}` : ''}</span>}
               {t.traspasadaEn && !hecha && <span className="rounded-full bg-noche/10 px-2.5 py-0.5 font-semibold text-noche">Cerrada para ti · pendiente para Agente DK</span>}
               {t.creadoEn && <span>Creada el {fecha.format(new Date(t.creadoEn))}</span>}
               {t.notaEnviadaEn && <span>· Nota el {fecha.format(new Date(t.notaEnviadaEn))}</span>}
@@ -316,14 +323,15 @@ function TareaFicha({ t, hoy, zona, editar }: { t: Tarea; hoy: string; zona: str
               </>
             )}
           </form>
-          {!deClaude && (
+          {(!deClaude || t.estado === 'archivada' || !hecha) && (
             <form action={guardarTareaAction} className="flex flex-wrap gap-2">
               <input type="hidden" name="id" value={t.id} />
               <input type="hidden" name="zona" value={zona} />
               <input type="hidden" name="modo" value="estado" />
-              {!hecha && <button name="estado" value="hecha" className="rounded-full bg-vino px-5 py-2.5 text-sm font-semibold text-white">✓ Hecha</button>}
-              {t.estado !== 'bloqueada' && !hecha && <button name="estado" value="bloqueada" className="rounded-full border border-acero px-4 py-2.5 text-sm font-medium">No puedo · bloqueada</button>}
-              {t.estado !== 'pendiente' && <button name="estado" value="pendiente" className="rounded-full border border-acero px-4 py-2.5 text-sm font-medium">Reabrir</button>}
+              {!deClaude && !hecha && t.estado !== 'archivada' && <button name="estado" value="hecha" className="rounded-full bg-vino px-5 py-2.5 text-sm font-semibold text-white">✓ Hecha</button>}
+              {!deClaude && t.estado !== 'bloqueada' && !hecha && t.estado !== 'archivada' && <button name="estado" value="bloqueada" className="rounded-full border border-acero px-4 py-2.5 text-sm font-medium">No puedo · bloqueada</button>}
+              {!hecha && t.estado !== 'archivada' && <button name="estado" value="archivada" className="rounded-full border border-acero px-4 py-2.5 text-sm font-medium text-niebla">Archivar para más adelante</button>}
+              {(!deClaude || t.estado === 'archivada') && t.estado !== 'pendiente' && <button name="estado" value="pendiente" className="rounded-full border border-acero px-4 py-2.5 text-sm font-medium">Reabrir</button>}
             </form>
           )}
         </div>
@@ -334,7 +342,7 @@ function TareaFicha({ t, hoy, zona, editar }: { t: Tarea; hoy: string; zona: str
 
 /** 0095: botón «▶ Implementar ya» o, si ya está en cola, desde cuándo. */
 function BotonImplementar({ t, zona, ancla, r }: { t: Tarea; zona: string; ancla: string; r?: string }) {
-  if (t.estado === 'hecha') return null;
+  if (t.estado === 'hecha' || t.estado === 'archivada') return null;
   if (t.implementarYaEn) return <p className="rounded-2xl bg-noche px-4 py-2.5 text-sm font-semibold text-oro">▶ En cola para Agente DK desde el {fecha.format(new Date(t.implementarYaEn))} · la primera en su arranque</p>;
   return (
     <form action={implementarYaAction} className="flex flex-wrap items-center gap-2">

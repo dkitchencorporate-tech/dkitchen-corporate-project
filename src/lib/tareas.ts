@@ -5,7 +5,7 @@ import { comoCliente } from '@/lib/db';
  * Central → Mis tareas (0077): lo que le toca hacer a karc0 para el lanzamiento.
  * Claude las crea; karc0 las tacha o deja una nota y Claude lo lee al empezar cada sesión.
  */
-export type EstadoTarea = 'pendiente' | 'hecha' | 'bloqueada';
+export type EstadoTarea = 'pendiente' | 'hecha' | 'bloqueada' | 'archivada';
 export const BLOQUES: Record<string, string> = {
   propuestas: 'Propuestas', redes: 'Redes sociales', anuncios: 'Anuncios de Meta', cobro: 'Antes del primer cobro',
   legal: 'Legal', flyers: 'Flyers y visitas', central: 'Central y paneles', producto: 'Producto (QR, Signature, Experience)',

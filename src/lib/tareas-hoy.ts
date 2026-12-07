@@ -17,7 +17,7 @@ export interface Adelanto { dia: string | null; lista: Tarea[] }
 export interface Hoy { hoy: string; mias: Tarea[]; claude: Tarea[]; adelantoMias: Adelanto | null; adelantoClaude: Adelanto | null; hechasHoyMias: number; hechasHoyClaude: number }
 
 export function tareasDeHoy(todas: Tarea[], hoy = hoyMadrid()): Hoy {
-  const abiertas = todas.filter((t) => t.estado !== 'hecha' && !esperandoRespuesta(t));
+  const abiertas = todas.filter((t) => t.estado !== 'hecha' && t.estado !== 'archivada' && !esperandoRespuesta(t));
   const delDia = (t: Tarea) => (t.paraCuando ? t.paraCuando <= hoy : t.urgencia === 'urgente');
   const adelanto = (lista: Tarea[]): Adelanto | null => {
     const futuras = lista.filter((t) => t.paraCuando && t.paraCuando > hoy);

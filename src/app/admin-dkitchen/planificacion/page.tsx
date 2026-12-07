@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 export default async function Planificacion() {
   const jwt = await exigirAdmin();
   const [tareas, revisiones, decisiones] = await Promise.all([verTareas(jwt).catch(() => []), verRevisiones(jwt).catch(() => []), verDecisiones(jwt).catch(() => [])]);
-  const t = (tareas ?? []).filter((x) => x.bloque === 'planificacion' && x.estado !== 'hecha');
+  const t = (tareas ?? []).filter((x) => x.bloque === 'planificacion' && x.estado !== 'hecha' && x.estado !== 'archivada');
   const r = (revisiones ?? []).filter((x) => esDePlanificacion(x.titulo, x.queCambio));
   const d = (decisiones ?? []).filter((x) => x.tema === 'planificacion' || (x.estado !== 'decidida' && esDePlanificacion(x.titulo, x.contexto)));
   const bloque = (titulo: string, filas: { id: string; titulo: string; texto: string | null }[]) => (

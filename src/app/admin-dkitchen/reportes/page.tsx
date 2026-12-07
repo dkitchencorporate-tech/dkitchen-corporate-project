@@ -121,7 +121,7 @@ export default async function Reportes({ searchParams }: { searchParams: Promise
 }
 
 function Ficha({ r, tareas, todos }: { r: ReporteMapa; tareas: Tarea[]; todos: ReporteMapa[] }) {
-  const abiertas = tareas.filter((t) => t.estado !== 'hecha');
+  const abiertas = tareas.filter((t) => t.estado !== 'hecha' && t.estado !== 'archivada');
   const sustituto = r.superadoPor ? todos.find((x) => x.ruta === r.superadoPor) : null;
   return (
     <li className={`rounded-[22px] border bg-white p-5 transition [overflow-wrap:anywhere] hover:border-oro ${r.vigente ? 'border-linea' : 'border-dashed border-acero opacity-75'}`}>

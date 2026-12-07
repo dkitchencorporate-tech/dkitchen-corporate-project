@@ -9,7 +9,7 @@ import { guardarRevision, type EstadoRevision } from '@/lib/revisiones';
 import { escribirBuzon } from '@/lib/buzon';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ZONAS = ['hoy', 'mias', 'claude', 'comunicacion', 'revisiones', 'resueltas'];
+const ZONAS = ['hoy', 'mias', 'claude', 'comunicacion', 'revisiones', 'resueltas', 'archivadas'];
 const zonaDe = (f: FormData) => { const z = String(f.get('zona') ?? ''); return ZONAS.includes(z) ? z : 'mias'; };
 
 /**
@@ -27,7 +27,7 @@ export async function guardarTareaAction(f: FormData) {
   const anadir = f.get('anadir') === '1';
   const nota = String(f.get('nota') ?? '').trim().slice(0, anadir ? 3000 : 12000);
   const zona = zonaDe(f);
-  if (!UUID.test(id) || !['pendiente', 'hecha', 'bloqueada'].includes(estado) || !['abierta', 'cerrar', 'traspasar', 'estado'].includes(modo)) redirect(`/admin-dkitchen/tareas?zona=${zona}&e=datos`);
+  if (!UUID.test(id) || !['pendiente', 'hecha', 'bloqueada', 'archivada'].includes(estado) || !['abierta', 'cerrar', 'traspasar', 'estado'].includes(modo)) redirect(`/admin-dkitchen/tareas?zona=${zona}&e=datos`);
   if (modo !== 'estado' && !nota) redirect(`/admin-dkitchen/tareas?zona=${zona}&e=corto#t-${id}`);
   try {
     if (anadir && modo !== 'estado') await anadirNota(jwt, id, nota, modo as 'abierta' | 'cerrar' | 'traspasar');
