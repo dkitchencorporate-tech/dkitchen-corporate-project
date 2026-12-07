@@ -35,6 +35,7 @@ export default function FormularioContacto({ origen, interesInicial }: { origen:
   const [acepto, setAcepto] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
+  const [recibido, setRecibido] = useState<string | null>(null);
   const pon = (k: keyof typeof d, v: string) => setD((x) => ({ ...x, [k]: v }));
 
   const puede = paso === 1 ? d.nombre.trim().length >= 2 : paso === 2 ? Boolean(d.tipo) : paso === 3 ? Boolean(d.interes) : d.consulta.trim().length >= 3 && acepto;
@@ -45,6 +46,7 @@ export default function FormularioContacto({ origen, interesInicial }: { origen:
     try {
       const r = await fetch('/api/contacto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...d, origen }) });
       const j = await r.json();
+      if (r.ok && j.recibido) { dkMeta('Lead', { content_name: d.interes || 'no_se' }); setRecibido(String(j.ref ?? '')); return; }
       if (!r.ok || !j.url) throw new Error(j.error || 'No se pudo enviar.');
       dkMeta('Lead', { content_name: d.interes || 'no_se' });
       window.location.href = j.url;
@@ -52,6 +54,15 @@ export default function FormularioContacto({ origen, interesInicial }: { origen:
       setError(e instanceof Error ? e.message : 'No se pudo enviar.');
       setEnviando(false);
     }
+  }
+
+  if (recibido !== null) {
+    return (
+      <div className="mt-10 rounded-[28px] border border-white/12 bg-white/[0.05] p-6 backdrop-blur md:p-8" role="status">
+        <p className="font-display text-2xl font-semibold text-white">Recibido. Te contactamos muy pronto.</p>
+        <p className="mt-2 text-white/65">Referencia {recibido}{d.franja !== 'cuando_sea' ? ` · te llamaremos por la ${FRANJAS.find(([k]) => k === d.franja)?.[1].toLowerCase()}` : ''}.</p>
+      </div>
+    );
   }
 
   return (

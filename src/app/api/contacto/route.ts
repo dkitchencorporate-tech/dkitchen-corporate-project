@@ -70,6 +70,12 @@ export async function POST(request: Request) {
       `<p><strong>Ref. ${ref}</strong> · origen <strong>${escaparHtml(d.origen)}</strong>. Llámale hoy (mejor ${FRANJA[d.franja]}).</p><p>${escaparHtml(d.nombre)} · ${escaparHtml(d.negocio)} · ${escaparHtml(d.tipo)} · ${escaparHtml(d.localidad)}<br><strong>${escaparHtml(telefono)}</strong></p>`).catch(() => {});
     return NextResponse.json({ ok: true, ref });
   }
+  // Web dual (07/12): quien entra por el enlace de un licenciado es suyo; no se le manda al WhatsApp de DKitchen.
+  if (vendedor) {
+    await enviarCorreoInterno(`${prefijoVendedor(vendedor)}CONTACTO PARA EL LICENCIADO · ${d.nombre} · ${d.tipo}`,
+      `<p><strong>Ref. ${ref}</strong> · entró por el enlace del licenciado <strong>${escaparHtml(vendedor)}</strong>. Pásaselo a él; no contactar desde DKitchen.</p><p>${escaparHtml(d.nombre)} · ${escaparHtml(d.negocio)} · ${escaparHtml(d.tipo)} · ${escaparHtml(d.localidad)} · ${escaparHtml(INTERES[d.interes])} · ${escaparHtml(FRANJA[d.franja])}</p><p>${escaparHtml(d.consulta)}</p>`).catch(() => {});
+    return NextResponse.json({ ok: true, recibido: true, ref });
+  }
   await eventoQrCampana(d.origen, 'whatsapp', d.interes).catch(() => {});
 
   const mensaje = [
