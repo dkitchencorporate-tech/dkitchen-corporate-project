@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   }
   const ref = id.slice(0, 6).toUpperCase();
   if (llamar) {
-    await enviarCorreoInterno(`QUE ME LLAMEN · ${d.nombre} · ${d.negocio || d.tipo} · ${telefono}`,
+    await enviarCorreoInterno(`${prefijoVendedor(vendedor)}QUE ME LLAMEN · ${d.nombre} · ${d.negocio || d.tipo} · ${telefono}`,
       `<p><strong>Ref. ${ref}</strong> · origen <strong>${escaparHtml(d.origen)}</strong>. Llámale hoy (mejor ${FRANJA[d.franja]}).</p><p>${escaparHtml(d.nombre)} · ${escaparHtml(d.negocio)} · ${escaparHtml(d.tipo)} · ${escaparHtml(d.localidad)}<br><strong>${escaparHtml(telefono)}</strong></p>`).catch(() => {});
     return NextResponse.json({ ok: true, ref });
   }
