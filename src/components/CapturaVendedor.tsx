@@ -31,7 +31,7 @@ let fetchConVendedor = false;
 function modoVendedor(v: string) {
   try { sessionStorage.setItem(SESION_VENDEDOR, v); } catch { /* sin almacenamiento */ }
   document.documentElement.dataset.vendedor = v;
-  if (window.location.pathname.startsWith('/emprende')) window.location.replace('/');
+  if (window.location.pathname.startsWith('/emprende') || window.location.pathname.startsWith('/pagar/licencia')) window.location.replace('/');
   if (fetchConVendedor) return;
   fetchConVendedor = true;
   const original = window.fetch.bind(window);

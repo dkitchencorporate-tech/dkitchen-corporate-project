@@ -1,4 +1,4 @@
-import { AUDITORIA_CANALES, BASE_OPERATIVA, EXPERIENCE, FUNDADOR } from '@/lib/pricing-config';
+import { AUDITORIA_CANALES, BASE_OPERATIVA, EXPERIENCE, FUNDADOR, LICENCIA } from '@/lib/pricing-config';
 
 /**
  * Productos de pago directo (29/09/2026). Cada uno tiene su página en
@@ -27,6 +27,26 @@ export interface ProductoPago {
 }
 
 export const PRODUCTOS_PAGO: Record<string, ProductoPago> = {
+  /**
+   * Licencia DKitchen · Business Box (07/12/2026, orden de Alex: vender ya 1 a 1). Enlace privado
+   * que se envía con el dossier y el contrato; no se enlaza desde la web y se oculta con ?v=.
+   * Precio de lanzamiento: la fecha del dossier o la reunión se controla en Central mientras llega
+   * la fase 4 (pago con cuenta atrás y alta automática). El alta del licenciado, por ahora, a mano.
+   */
+  licencia: {
+    id: 'licencia', metadataPago: 'licencia', nombre: 'Licencia DKitchen · Business Box',
+    titular: 'Tu negocio de apps y cartas digitales para hostelería, listo para vender.',
+    resumen: 'Licencia de uso para vender y operar los productos de DKitchen con tu acceso a Central, tu enlace personal, la Academia y el acompañamiento. Sin cuota mensual: solo una comisión sobre lo que cobres.',
+    precio: LICENCIA.lanzamiento,
+    nota: `Pago único · precio de lanzamiento durante ${LICENCIA.diasLanzamiento} días desde el dossier o la reunión (después ${LICENCIA.normal} €)`,
+    incluye: ['Acceso inmediato a tu zona de Central, tu código y tu enlace personal', 'Sesión de puesta en marcha con tu pasarela de cobro configurada contigo',
+      'Formación paso a paso en la Academia', `${LICENCIA.acompanamientoMeses} meses de acompañamiento y clases grupales cada 15 días`,
+      'Asistentes de IA 24/7 y soporte con una persona, gratuito y continuo',
+      `Comisión del ${LICENCIA.comision.signatureYMarcas} % / ${LICENCIA.comision.resto} % con factura mensual; ${LICENCIA.mesesSinComision} primeros meses sin comisión`],
+    despues: [['Al momento', 'Recibes la confirmación del pago, tu factura y tu contrato firmado en tu correo.'], ['En 24 horas laborables', 'Te escribimos para fijar tu sesión de puesta en marcha y darte tus accesos.'], ['En la sesión', 'Dejamos lista tu pasarela de cobro, generamos tu primera demo y arrancas con la formación.']],
+    garantias: ['Pago seguro gestionado por Stripe', 'Contrato y factura', 'Sin cuota mensual ni permanencia'],
+    volver: { href: '/', t: 'Volver a DKitchen' },
+  },
   auditoria: {
     id: 'auditoria', metadataPago: 'auditoria', nombre: 'Auditoría de canales',
     titular: 'Descubre dónde estás perdiendo clientes.',
@@ -74,4 +94,4 @@ export const PRODUCTOS_PAGO: Record<string, ProductoPago> = {
 };
 
 /** Productos que el webhook trata con el aviso genérico (sin tubería propia). */
-export const PRODUCTOS_WEBHOOK_GENERICO = ['experience'];
+export const PRODUCTOS_WEBHOOK_GENERICO = ['experience', 'licencia'];

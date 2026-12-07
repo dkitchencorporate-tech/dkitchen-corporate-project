@@ -166,6 +166,26 @@ export const FUNDADOR = {
 } as const;
 
 /**
+ * Licencia DKitchen · Business Box (orden maestra de Alex, 07/12/2026; dossier v14).
+ * Pago único. El precio de lanzamiento vale 15 días naturales desde la entrega del dossier o la
+ * reunión (fecha anotada en Central). Comisión sobre lo cobrado por el licenciado a sus clientes
+ * (sin IVA), facturada una vez al mes con cargo automático; los 2 primeros meses, sin comisión.
+ * Cada uno cobra en su propia pasarela: DKitchen nunca toca el dinero de los clientes.
+ */
+export const LICENCIA = {
+  lanzamiento: 499,
+  normal: 900,
+  diasLanzamiento: 15,
+  comision: { signatureYMarcas: 10, resto: 5 },
+  mesesSinComision: 2,
+  preavisoCambiosDias: 90,
+  proteccionDias: 90,
+  disenoEstudio: { app: 85, conSoporte: 150, mesesSoporte: 2 },
+  marcaBlanca: 2490,
+  acompanamientoMeses: 3,
+} as const;
+
+/**
  * QR físicos. Solo Etiquetas muestra precio público.
  * Vinilo, atril y metacrilato van a "Pedir presupuesto" por WhatsApp.
  * Costes base: snapshot de 360imprimir del 2026-09-20 — precios promocionales
@@ -252,11 +272,6 @@ export const BASE_OPERATIVA = {
   },
   /** Re-anclado aquí como bono de bienvenida, nunca como compensación por ausencia de garantía. */
   packArranque: { valorDeclarado: 1150, incluido: true },
-  /**
-   * Licencia perpetua del motor al salir (Alex, 01/11; contrato Signature cl. 7): 6 cuotas del
-   * tramo vigente, solo desde el mes 12, sin actualizaciones ni soporte; parches de seguridad opcionales.
-   */
-  licenciaPerpetua: { cuotas: 6, desdeMes: 12, parchesMes: 29 },
 } as const;
 
 // ─────────────────────────────────────────────────────────────
