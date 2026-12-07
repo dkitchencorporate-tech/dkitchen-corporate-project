@@ -1,3 +1,4 @@
+import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { NextResponse } from 'next/server';
 import { crearTransporte, REMITENTE, BUZON_INTERNO, enviarCorreoCliente } from '@/lib/email';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
@@ -26,6 +27,7 @@ export async function POST(request: Request) {
 
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return NextResponse.json({ error: 'Solicitud no válida.' }, { status: 400 }); }
+  const vendedor = await vendedorDeLaPeticion(request);
   const interes = txt(b.interes, 40);
   const info = INTERESES[interes];
   const nombre = txt(b.nombre, 80), email = txt(b.email, 254), telefono = txt(b.telefono, 20).replace(/[^0-9+ ]/g, '');
@@ -44,7 +46,7 @@ export async function POST(request: Request) {
   try {
     await crearTransporte().sendMail({
       from: REMITENTE(), to: BUZON_INTERNO(), replyTo: email,
-      subject: `NUEVA SOLICITUD · ${info.nombre}: ${nombre.slice(0, 60)}`,
+      subject: `${prefijoVendedor(vendedor)}NUEVA SOLICITUD · ${info.nombre}: ${nombre.slice(0, 60)}`,
       html: `<h2>Solicitud: ${esc(info.nombre)}</h2>
         <table cellpadding="6">${filas.map(([k, v]) => `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v) || '—'}</td></tr>`).join('')}</table>
         <p><a href="${wa}" style="display:inline-block;background:#25D366;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Escribirle por WhatsApp</a></p>`,
@@ -60,7 +62,7 @@ export async function POST(request: Request) {
     await crearProyecto(producto, 'solicitud', {
       email, nombre, telefono, negocio: txt(b.negocio, 100) || null,
       datos: { interes, detalle: detalle || undefined, mensaje: txt(b.mensaje, 1000) || undefined, pagina: txt(b.pagina, 120) || undefined },
-      texto: `Solicitud web: ${info.nombre}${detalle ? ` · ${detalle}` : ''}${txt(b.mensaje, 300) ? ` · «${txt(b.mensaje, 300)}»` : ''}`,
+      texto: `${prefijoVendedor(vendedor)}Solicitud web: ${info.nombre}${detalle ? ` · ${detalle}` : ''}${txt(b.mensaje, 300) ? ` · «${txt(b.mensaje, 300)}»` : ''}`,
     });
   }
 

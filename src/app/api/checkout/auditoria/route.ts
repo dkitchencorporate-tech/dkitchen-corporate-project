@@ -1,3 +1,4 @@
+import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { NextResponse } from 'next/server';
 import { crearCheckoutAuditoria } from '@/lib/payments/cobros';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
@@ -50,7 +51,9 @@ export async function POST(request: Request) {
   const origen = new URL(request.url).origin;
 
   try {
+    const vendedor = await vendedorDeLaPeticion(request);
     const { url } = await crearCheckoutAuditoria({
+      vendedor,
       email,
       nombreContacto,
       restauranteNombre: restauranteNombre || undefined,

@@ -1,3 +1,4 @@
+import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { NextResponse } from 'next/server';
 import { registrarContacto, eventoQrCampana, CODIGO_CAMPANA, type DatosContacto } from '@/lib/qr-campanas';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
 
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return NextResponse.json({ error: 'Solicitud no válida.' }, { status: 400 }); }
+  const vendedor = await vendedorDeLaPeticion(request);
   if (txt(b.web, 10)) return NextResponse.json({ url: wa('Hola') }); // trampa para bots
 
   const origenBruto = txt(b.origen, 40).toLowerCase();
@@ -54,6 +56,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Revisa tu nombre, el tipo de negocio y tu consulta.' }, { status: 400 });
   }
 
+  if (vendedor) d.consulta = `${prefijoVendedor(vendedor)}${d.consulta}`.slice(0, 600);
   let id: string;
   try {
     id = await registrarContacto(d);

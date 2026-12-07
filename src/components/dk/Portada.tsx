@@ -152,9 +152,9 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
         <FondoVivo className="opacity-60" />
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 md:grid-cols-2 md:px-8">
           <div>
-            <p className="etiqueta-dk text-vino">Caso real</p>
-            <TextoRevelado texto="Néstor Pizzas vende con su propia app, no con la de otros." className="font-display mt-4 text-4xl font-semibold leading-[1.02] md:text-5xl" />
-            <Aparecer retraso={0.2}><p className="mt-5 text-lg text-white/65">Carta, pedidos, programa de puntos y avisos a sus clientes con su marca. Sin comisiones por pedido y con sus datos en su casa.</p></Aparecer>
+            <p className="etiqueta-dk text-vino">Hecho con el mismo motor</p>
+            <TextoRevelado texto="Marcas que venden con su propia app, no con la de otros." className="font-display mt-4 text-4xl font-semibold leading-[1.02] md:text-5xl" />
+            <Aparecer retraso={0.2}><p className="mt-5 text-lg text-white/65">Seven Food Fries, Wing Boss y Bokadipan: carta, pedidos, programa de puntos y avisos a sus clientes con su marca. Sin comisiones por pedido y con sus datos en su casa.</p></Aparecer>
             <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-6">
               <div><dt className="font-display text-4xl font-semibold"><Contador hasta={0} sufijo=" %" /></dt><dd className="mt-1 text-xs text-white/50">comisión por pedido</dd></div>
               <div><dt className="font-display text-4xl font-semibold"><Contador hasta={100} sufijo=" %" /></dt><dd className="mt-1 text-xs text-white/50">clientes propios</dd></div>
@@ -163,8 +163,8 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
             <Link href="/casos-de-exito" className="mt-10 inline-flex items-center gap-2 font-semibold">Ver casos de éxito <span className="text-vino">→</span></Link>
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <Aparecer><TarjetaTilt className="relative aspect-[9/16] overflow-hidden rounded-[28px] ring-1 ring-white/15"><Image src="/images/casos-de-exito/nestor-pizza-home.jpg" alt="App de Néstor Pizzas, portada" fill sizes="300px" className="object-cover" /></TarjetaTilt></Aparecer>
-            <Aparecer retraso={0.15}><TarjetaTilt className="relative mt-12 aspect-[9/16] overflow-hidden rounded-[28px] ring-1 ring-white/15"><Image src="/images/casos-de-exito/nestor-pizza-menu.jpg" alt="App de Néstor Pizzas, carta" fill sizes="300px" className="object-cover" /></TarjetaTilt></Aparecer>
+            <Aparecer><TarjetaTilt className="relative aspect-[9/16] overflow-hidden rounded-[28px] ring-1 ring-white/15"><Image src="/images/modelos/sevenfood-movil.jpg" alt="App de Seven Food Fries" fill sizes="300px" className="object-cover object-top" /></TarjetaTilt></Aparecer>
+            <Aparecer retraso={0.15}><TarjetaTilt className="relative mt-12 aspect-[9/16] overflow-hidden rounded-[28px] ring-1 ring-white/15"><Image src="/images/modelos/wingboss-movil.jpg" alt="App de Wing Boss" fill sizes="300px" className="object-cover object-top" /></TarjetaTilt></Aparecer>
           </div>
         </div>
       </section>
@@ -178,7 +178,7 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
         </div>
       </section>
 
-      <section className="bg-crema py-16 md:py-20">
+      <section className="solo-dk bg-crema py-16 md:py-20">
         <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 md:flex-row md:items-center md:px-8">
           <div>
             <p className="etiqueta-dk text-vino">Para emprendedores y agencias</p>
