@@ -109,3 +109,7 @@ a.hover\:bg-vino-hondo:hover, button.hover\:bg-vino-hondo:hover { background-ima
 @keyframes dk-ruta { to { stroke-dashoffset: -90; } }
 .dk-ruta-linea { animation: dk-ruta 3.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .dk-ruta-linea { animation: none; } }
+
+/* Web dual (07/12/2026): con el enlace de un licenciado (?v=CODIGO) no se ve nada de licencias. */
+html[data-vendedor] .solo-dk,
+html[data-vendedor] a[href*="wa.me/34622652659"] { display: none !important; }

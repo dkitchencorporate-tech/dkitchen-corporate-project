@@ -29,6 +29,8 @@ export interface DatosCheckoutAuditoria {
   restauranteNombre?: string;
   /** Origen de la petición (para construir redirect_url). */
   origen: string;
+  /** Código del licenciado si el cliente entró por su enlace (07/12). */
+  vendedor?: string | null;
 }
 
 /**

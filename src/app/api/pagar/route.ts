@@ -1,3 +1,4 @@
+import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { randomUUID } from 'node:crypto';
 import { BASE_OPERATIVA } from '@/lib/pricing-config';
 import { NextResponse } from 'next/server';
@@ -38,6 +39,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Revisa tu nombre, negocio, correo y teléfono.' }, { status: 400 });
   }
 
+  const vendedor = await vendedorDeLaPeticion(request);
   let extraExperience: Record<string, string> | undefined;
   if (p.id === 'experience') {
     let expInput = {
@@ -84,7 +86,7 @@ export async function POST(request: Request) {
       fraccionado: p.id === 'signature' && b.fraccionado === true && BASE_OPERATIVA.fraccionable
         ? { cuotas: BASE_OPERATIVA.fraccionado.cuotas, importeCuota: BASE_OPERATIVA.fraccionado.importeCuota, dias: BASE_OPERATIVA.fraccionado.diasEntreCuotas, ref: randomUUID() }
         : undefined,
-      extra: extraExperience,
+      extra: vendedor ? { ...(extraExperience ?? {}), vendedor, vendedor_origen: 'enlace' } : extraExperience,
     });
     return NextResponse.json({ url });
   } catch (e) {

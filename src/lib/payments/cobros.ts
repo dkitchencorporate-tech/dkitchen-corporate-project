@@ -170,6 +170,7 @@ export async function crearCheckoutAuditoria(datos: DatosCheckoutAuditoria): Pro
     nombreContacto: datos.nombreContacto,
     restauranteNombre: datos.restauranteNombre ?? '',
     destino: '/qr/bienvenida?auditoria=ok',
+    ...(datos.vendedor ? { vendedor: datos.vendedor, vendedor_origen: 'enlace' } : {}),
   };
   const abierta = await buscarFacturaAbierta(cliente, { clave: 'producto', valor: 'auditoria' }, centimosBase, metaCobro);
   if (abierta) return { url: urlPago(datos.origen, abierta) };

@@ -161,8 +161,8 @@ export default async function PaginaSignature() {
             {fundador?.abierto && (
               <Link href="/pagar/signature-fundador" className="mt-6 block rounded-2xl border border-oro/50 bg-oro/10 p-5 transition hover:bg-oro/15">
                 <span className="etiqueta-dk text-oro">Precio de fundador · {fundador.plazas - fundador.quedan >= PLAZAS_PARA_CONTAR ? `quedan ${fundador.quedan} de ${fundador.plazas} plazas` : 'plazas limitadas'}</span>
-                <span className="mt-2 block text-lg font-semibold">Entrada {FUNDADOR.signature.entrada} € y {FUNDADOR.signature.mensual} €/mes el primer año →</span>
-                <span className="mt-1 block text-sm text-white/60">Pago único, sin cuotas · + IVA</span>
+                <span className="mt-2 block text-lg font-semibold">Entrada {FUNDADOR.signature.entrada} €, 2 meses incluidos y {FUNDADOR.signature.mensual} €/mes hasta completar el año →</span>
+                <span className="mt-1 block text-sm text-white/60">La entrada, en un solo pago · + IVA</span>
               </Link>
             )}
             <div className="mt-8 space-y-3">

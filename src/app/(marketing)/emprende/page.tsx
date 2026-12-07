@@ -32,8 +32,8 @@ const PIEZAS: [string, string][] = [
 
 const PASOS: [string, string][] = [
   ['Pides el dossier', 'Te enviamos el acceso privado con todo el sistema explicado por dentro.'],
-  ['Hablamos', 'Una reunión para ver tu zona, tu perfil y la forma de empezar que encaja contigo.'],
-  ['Te lo entregamos listo', 'Sistema configurado, manuales y tres meses de acompañamiento para arrancar.'],
+  ['Hablamos', 'Una reunión para ver tu zona y tu perfil. Recibes el contrato para leerlo antes de pagar.'],
+  ['Empiezas a vender', 'Desde el día 1 tienes tus accesos, tu escaparate limpio y tu cuenta de cobro activa para cerrar Cartas QR y Auditorías.'],
 ];
 
 export default function PaginaEmprende() {
@@ -43,7 +43,7 @@ export default function PaginaEmprende() {
         titulo="Tu propio negocio de apps para hostelería, ya construido."
         sub="Somos un estudio que desarrolla sistemas y los entrega listos. Este es completo: apps de pedidos con marca propia, carta QR, eventos y marcas, con su central, sus cobros y sus manuales. Tú construyes tu cartera de clientes."
         ctas={[{ href: SOLICITUD, t: 'Pedir el dossier' }, { href: '#que-incluye', t: 'Qué incluye', secundario: true }]}
-        nota="El precio se da en la reunión. No prometemos ingresos: te damos la herramienta y el método."
+        nota="El precio va en el dossier. No prometemos ingresos: te damos la herramienta y el método."
         visual={<DispositivoVivo ancho={260} />} />
 
       <Marquesina oscura items={['Apps con marca propia', 'Carta QR', 'Central operativa', 'CRM y prospección', 'Cobros integrados', 'Manuales y método']} />
@@ -67,7 +67,7 @@ export default function PaginaEmprende() {
 
       <section className="bg-crema py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6 md:px-8">
-          <Titulo etiqueta="Qué vendes con él" texto="Un producto principal y tres de apoyo." />
+          <Titulo etiqueta="Qué vendes con él" texto="Cinco productos, un solo sistema." />
           <div className="mt-12 grid gap-4 md:grid-cols-2">
             <Aparecer className="rounded-[28px] bg-noche p-8 text-white md:p-10">
               <p className="text-xs uppercase tracking-[0.18em] text-vino">Producto principal</p>
@@ -76,7 +76,7 @@ export default function PaginaEmprende() {
               <Link href="/signature" className="mt-6 inline-block font-semibold text-white underline decoration-vino decoration-2 underline-offset-4">Ver cómo es</Link>
             </Aparecer>
             <div className="grid gap-4">
-              {([['Marcas de comida a domicilio', 'Para quien tiene cocina con horas libres.', '/marcas'], ['Carta digital QR', 'La entrada más sencilla para cualquier local.', '/qr'], ['Eventos', 'Formatos con su web de entradas para los días flojos.', '/experience']] as const).map(([t, d, h]) => (
+              {([['Carta digital QR', 'La puerta de entrada: plan Local a 1 € el primer mes.', '/qr'], ['Auditoría de canales', 'El abre-puertas: el diagnóstico que le enseña al dueño lo que pierde.', '/auditoria'], ['Eventos', 'Formatos con su web de entradas para los días flojos.', '/experience'], ['Marcas de comida a domicilio', 'Para quien tiene cocina con horas libres.', '/marcas']] as const).map(([t, d, h]) => (
                 <Link key={h} href={h} className="group rounded-[24px] border border-linea bg-white p-6 transition hover:border-tinta">
                   <p className="font-semibold">{t} <span className="inline-block text-vino transition-transform group-hover:translate-x-1">→</span></p>
                   <p className="mt-1 text-sm text-niebla">{d}</p>
@@ -104,11 +104,11 @@ export default function PaginaEmprende() {
       </section>
 
       <Faq fondo="bg-crema" preguntas={[
-        ['¿Necesito saber programar?', 'No. El sistema se entrega configurado y con manuales. Si quieres tocar el código, también es posible.'],
+        ['¿Necesito saber programar?', 'No. El sistema se entrega configurado, con manuales y formación. El motor no se toca: tú vendes y das servicio.'],
         ['¿Tengo que dedicarme a la hostelería?', 'No. Este sistema está pensado para quien sabe o quiere vender: emprendedores, freelances y agencias que construyen su propia cartera de clientes.'],
         ['¿Cuánto voy a ganar?', 'No lo prometemos. Depende de cuánto vendas tú. Te damos la herramienta, los precios de referencia y el método.'],
-        ['¿Cuánto cuesta?', 'Hay varias formas de empezar. El precio se da en la reunión, según la forma que elijas.'],
-        ['¿Qué pasa después de la entrega?', 'Tienes tres meses de acompañamiento incluidos. Después puedes seguir con soporte técnico si lo necesitas.'],
+        ['¿Cuánto cuesta?', 'El precio de la licencia va en el dossier, junto con el contrato. Sin cuotas fijas: DKitchen solo cobra una comisión de lo que vendes.'],
+        ['¿Qué pasa después de la entrega?', 'Tienes soporte gratuito y continuo mientras tengas la licencia, además de la Academia y los manuales.'],
       ]} />
 
       <Cierre titulo="Pide el dossier y lo vemos por dentro." sub="Cuéntanos a qué te dedicas y en qué zona quieres trabajar." cta={{ href: SOLICITUD, t: 'Pedir el dossier' }} secundario={{ href: '/signature', t: 'Ver el producto principal' }} />

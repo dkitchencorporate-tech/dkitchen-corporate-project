@@ -1,3 +1,4 @@
+import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { NextResponse } from 'next/server';
 import { crearTransporte, REMITENTE, BUZON_INTERNO, enviarCorreoCliente } from '@/lib/email';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
 
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return NextResponse.json({ error: 'Solicitud no válida.' }, { status: 400 }); }
+  const vendedor = await vendedorDeLaPeticion(request);
   const tipo = b.tipo === 'partner' ? 'partner' : b.tipo === 'recomendacion' ? 'recomendacion' : null;
   const nombre = txt(b.nombre, 80), email = txt(b.email, 254), telefono = txt(b.telefono, 20).replace(/[^0-9+ ]/g, '');
   if (!tipo || !nombre || !CORREO.test(email) || telefono.replace(/\D/g, '').length < 9 || !b.consentimiento) {
@@ -41,7 +43,7 @@ export async function POST(request: Request) {
   try {
     await crearTransporte().sendMail({
       from: REMITENTE(), to: BUZON_INTERNO(), replyTo: email,
-      subject: tipo === 'partner' ? `NUEVO PARTNER: ${nombre.slice(0, 60)} (${perfil})` : `NUEVA RECOMENDACIÓN de ${nombre.slice(0, 60)}`,
+      subject: prefijoVendedor(vendedor) + (tipo === 'partner' ? `NUEVO PARTNER: ${nombre.slice(0, 60)} (${perfil})` : `NUEVA RECOMENDACIÓN de ${nombre.slice(0, 60)}`),
       html: `<h2>${tipo === 'partner' ? 'Solicitud de partner' : 'Recomendación de un hostelero'}</h2>
         <table cellpadding="6">${filas.map(([k, v]) => `<tr><td><strong>${esc(k)}</strong></td><td>${esc(v) || '—'}</td></tr>`).join('')}</table>
         <p><a href="${wa}" style="display:inline-block;background:#25D366;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Escribirle por WhatsApp</a></p>`,

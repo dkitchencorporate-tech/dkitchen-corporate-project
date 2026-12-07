@@ -1,3 +1,4 @@
+import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { NextResponse } from 'next/server';
 import { crearTransporte, REMITENTE, BUZON_INTERNO } from '@/lib/email';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
@@ -63,6 +64,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
+    const vendedor = await vendedorDeLaPeticion(request);
     const name = String(body?.name ?? '').trim();
     const phone = String(body?.phone ?? '').trim();
     const email = String(body?.email ?? '').trim();
@@ -92,7 +94,7 @@ export async function POST(request: Request) {
       to: BUZON_INTERNO(),
       // El asunto lleva el nombre: se limpian los saltos de línea para que no
       // pueda inyectar cabeceras adicionales en el mensaje.
-      subject: `NUEVO LEAD HOSTELERIA: ${name.replace(/[\r\n]/g, ' ').slice(0, 120)}`,
+      subject: `${prefijoVendedor(vendedor)}NUEVO LEAD HOSTELERIA: ${name.replace(/[\r\n]/g, ' ').slice(0, 120)}`,
       html: `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e5e7eb; border-radius: 10px;">
           <h2 style="color: #6E0C2B; text-align: center;">Nuevo lead captado</h2>

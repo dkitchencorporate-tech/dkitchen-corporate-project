@@ -95,8 +95,10 @@ const jsonLdWeb = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <body className={`${inter.className} ${display.variable} ${serifWeb.variable} bg-background text-foreground antialiased`}>
+        {/* Web dual (07/12): marca el modo licenciado antes de pintar, para que no se vea nada de licencias ni un instante. */}
+        <script dangerouslySetInnerHTML={{ __html: "(function(){try{var v=(new URLSearchParams(location.search).get('v')||'').trim().toUpperCase();if(!/^[A-Z0-9]{3,12}$/.test(v)){var m=document.cookie.match(/(?:^|; )dk_v=([A-Z0-9]{3,12})/);v=m?m[1]:(sessionStorage.getItem('dk_v_sesion')||'');}if(/^[A-Z0-9]{3,12}$/.test(v)){document.documentElement.setAttribute('data-vendedor',v);sessionStorage.setItem('dk_v_sesion',v);if(location.pathname.indexOf('/emprende')===0)location.replace('/');}}catch(e){}})();" }} />
         <script
           type="application/ld+json"
           // eslint-disable-next-line react/no-danger
