@@ -279,7 +279,7 @@ export async function crearEnlaceAction(d: { restauranteId: string; plan: string
     ({ url } = await enCuentaDeRestaurante(d.restauranteId, () => crearCheckoutEnlaceAdmin({
       enlaceId: id, restauranteId: d.restauranteId, restauranteNombre: ficha.restaurante.nombre, email: ficha.email,
       concepto, primerCentimos: primer, mensualCentimos: mensual, origen: process.env.NEXT_PUBLIC_SITE_URL || 'https://dkitchencorporate.es',
-    }));
+    })));
   } catch (e) {
     await anularEnlace(jwt, id).catch(() => {});
     return { error: e instanceof Error ? e.message : 'Stripe no respondió.' };
@@ -689,7 +689,7 @@ export async function altaUnica4PasosAction(d: DatosAlta4Pasos, modo: 'previa' |
       origen: 'https://dkitchencorporate.es',
       prueba: esPrueba,
       metadata: { ...(calc.esFundadorQrValido ? { fundador_qr: '1' } : {}), plan: planElegido, servicios: d.servicios.filter((s) => ['qr', 'signature', 'experience', 'auditoria'].includes(s)).join(','), nombreContacto: contacto, ...(telefono ? { telefono } : {}) },
-    });
+    }));
 
     urlPago = chk.url;
     await fijarUrlEnlace(jwt, enlaceId, urlPago);
