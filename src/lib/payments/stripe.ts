@@ -1,5 +1,6 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { FUNDADOR } from '@/lib/pricing-config';
 import { enviarCorreoInterno } from '@/lib/email';
 
@@ -19,6 +20,26 @@ import { enviarCorreoInterno } from '@/lib/email';
  */
 
 const BASE = 'https://api.stripe.com/v1';
+
+// ─────────────────────────────────────────────────────────────
+// Cuenta del licenciado (0136, 09/12/2026 · contrato de licencia v3, cláusulas 6.1 y 6.3)
+// El cliente de un licenciado con su Stripe conectado se cobra EN LA CUENTA DEL LICENCIADO
+// (cargo directo: factura con sus datos; DKitchen no toca el dinero). Todo lo que se ejecuta
+// dentro de enCuenta(acct, …) va a esa cuenta (cabecera Stripe-Account) sin tocar cada función.
+// Las referencias de pago llevan la cuenta: «acct_…~in_…» (firmadas, como siempre).
+// ─────────────────────────────────────────────────────────────
+const cuentaActiva = new AsyncLocalStorage<string>();
+export const cuentaActual = (): string | null => cuentaActiva.getStore() ?? null;
+export function enCuenta<T>(cuenta: string | null | undefined, fn: () => Promise<T>): Promise<T> {
+  return cuenta && /^acct_[A-Za-z0-9]+$/.test(cuenta) ? cuentaActiva.run(cuenta, fn) : fn();
+}
+/** «acct_x~in_y» → ['acct_x', 'in_y']; un id normal → [null, id]. */
+export function partirId(id: string): [string | null, string] {
+  const m = /^(acct_[A-Za-z0-9]+)~(.+)$/.exec(id);
+  return m ? [m[1], m[2]] : [null, id];
+}
+/** Id con su cuenta delante si se está trabajando en la cuenta de un licenciado. */
+export const idConCuenta = (id: string): string => { const c = cuentaActual(); return c && !id.includes('~') ? `${c}~${id}` : id; };
 
 /**
  * Interruptor de cobros: con true (como del 25 al 30/10, sin pasarela) todo checkout
@@ -80,6 +101,7 @@ export async function stripe(
   /** Cuenta conectada (Connect): la operación se hace en la cuenta del local (entradas de Experience). */
   cuenta?: string
 ): Promise<ObjetoStripe> {
+  cuenta = cuenta ?? cuentaActiva.getStore();
   // Pausa: nada se escribe en la cuenta propia; las entradas de Experience (Connect, cuenta del local) siguen.
   if (pagosPausados() && metodo !== 'GET' && !cuenta) throw new Error('Cobros en pausa (PAGOS_PAUSADOS).');
   const cuerpo = codificar(params);
@@ -111,7 +133,8 @@ const productosVistos = new Set<string>();
 
 /** Producto con id propio (dk_…): idempotente, se crea la primera vez. */
 export async function asegurarProducto(id: string, nombre: string): Promise<string> {
-  if (productosVistos.has(id)) return id;
+  const k = `${cuentaActual() ?? ''}:${id}`;
+  if (productosVistos.has(k)) return id;
   try {
     await stripe('GET', `/products/${id}`);
   } catch (e) {
@@ -123,7 +146,7 @@ export async function asegurarProducto(id: string, nombre: string): Promise<stri
       if (!(e2 instanceof ErrorStripe) || e2.codigo !== 'resource_already_exists') throw e2;
     }
   }
-  productosVistos.add(id);
+  productosVistos.add(k);
   return id;
 }
 
@@ -133,32 +156,37 @@ export async function prepararCatalogo(productos: { producto: string; nombre: st
   await Promise.all([tipoIva(), ...productos.map((p) => asegurarProducto(p.producto, p.nombre))]);
 }
 
-let ivaEnCache: string | null = null;
+// Por cuenta: la de DKitchen ('') y la de cada licenciado.
+const ivaEnCache = new Map<string, string>();
 
 /** Tipo de IVA del 21 % añadido aparte (exclusive), marcado con metadata dk=iva21. */
 export async function tipoIva(): Promise<string> {
-  if (ivaEnCache) return ivaEnCache;
+  const c = cuentaActual() ?? '';
+  if (ivaEnCache.has(c)) return ivaEnCache.get(c)!;
   const lista = await stripe('GET', '/tax_rates', { active: true, inclusive: false, limit: 100 });
   const hallado = (lista.data as ObjetoStripe[]).find((t) => t.metadata?.dk === 'iva21' && Number(t.percentage) === IVA_PORCENTAJE);
-  ivaEnCache = hallado?.id ?? (await stripe('POST', '/tax_rates', {
+  const id = hallado?.id ?? (await stripe('POST', '/tax_rates', {
     display_name: 'IVA', description: 'IVA España 21 %', jurisdiction: 'ES', country: 'ES',
     percentage: IVA_PORCENTAJE, inclusive: false, tax_type: 'vat', metadata: { dk: 'iva21' },
-  }, 'dk-iva21-v1')).id;
-  return ivaEnCache!;
+  }, c ? `dk-iva21-v1-${c}` : 'dk-iva21-v1')).id;
+  ivaEnCache.set(c, id);
+  return id;
 }
 
-let ivaIncluidoEnCache: string | null = null;
+const ivaIncluidoEnCache = new Map<string, string>();
 
 /** Tipo de IVA del 21 % INCLUIDO en el precio (inclusive), marcado con metadata dk=iva21inc (licencia, 09/12). */
 export async function tipoIvaIncluido(): Promise<string> {
-  if (ivaIncluidoEnCache) return ivaIncluidoEnCache;
+  const c = cuentaActual() ?? '';
+  if (ivaIncluidoEnCache.has(c)) return ivaIncluidoEnCache.get(c)!;
   const lista = await stripe('GET', '/tax_rates', { active: true, inclusive: true, limit: 100 });
   const hallado = (lista.data as ObjetoStripe[]).find((t) => t.metadata?.dk === 'iva21inc' && Number(t.percentage) === IVA_PORCENTAJE);
-  ivaIncluidoEnCache = hallado?.id ?? (await stripe('POST', '/tax_rates', {
+  const id = hallado?.id ?? (await stripe('POST', '/tax_rates', {
     display_name: 'IVA', description: 'IVA España 21 % incluido', jurisdiction: 'ES', country: 'ES',
     percentage: IVA_PORCENTAJE, inclusive: true, tax_type: 'vat', metadata: { dk: 'iva21inc' },
-  }, 'dk-iva21inc-v1')).id;
-  return ivaIncluidoEnCache!;
+  }, c ? `dk-iva21inc-v1-${c}` : 'dk-iva21inc-v1')).id;
+  ivaIncluidoEnCache.set(c, id);
+  return id;
 }
 
 export const conIva = (centimos: number) => Math.round(centimos * (1 + IVA_PORCENTAJE / 100));
@@ -225,11 +253,11 @@ function firma(id: string): string {
   return createHmac('sha256', `dk-pago:${clave()}`).update(id).digest('base64url').slice(0, 22);
 }
 
-export const refPago = (id: string) => `${id}.${firma(id)}`;
+export const refPago = (id: string) => { const t = idConCuenta(id); return `${t}.${firma(t)}`; };
 
 export function leerRefPago(ref: string | null | undefined): string | null {
   const [id, f] = String(ref ?? '').split('.');
-  if (!id || !f || !/^(in|sub)_[A-Za-z0-9]+$/.test(id)) return null;
+  if (!id || !f || !/^(acct_[A-Za-z0-9]+~)?(in|sub)_[A-Za-z0-9]+$/.test(id)) return null;
   const a = Buffer.from(firma(id));
   const b = Buffer.from(f);
   return a.length === b.length && timingSafeEqual(a, b) ? id : null;
@@ -512,6 +540,8 @@ export interface ResumenPago {
   email: string | null;
   /** Cliente de Stripe (cus_…). */
   cliente: string | null;
+  /** Cuenta del licenciado donde se cobra (acct_…); null = cuenta de DKitchen. */
+  cuenta: string | null;
   /** Código promocional aplicado (importe descontado hoy, sin IVA). */
   descuento: { codigo: string; centimos: number; texto: string } | null;
   /** Si el cobro admite códigos (los creados antes del 07/10 no llevan receta). */
@@ -563,7 +593,10 @@ async function descuentoDe(lista: unknown, factura: ObjetoStripe | undefined): P
   return { codigo: String(pc.code ?? ''), centimos, texto: cuanto ? `−${cuanto} ${cuando}` : '' };
 }
 
-export async function resumenPago(id: string): Promise<ResumenPago | null> {
+export async function resumenPago(idRef: string): Promise<ResumenPago | null> {
+  const [cuentaRef, id] = partirId(idRef);
+  if (cuentaRef) return enCuenta(cuentaRef, () => resumenPago(id));
+  const cuenta = cuentaActual();
   try {
     if (id.startsWith('in_')) {
       const f = await stripe('GET', `/invoices/${id}`, { expand: ['confirmation_secret', 'customer', 'discounts.promotion_code.promotion.coupon'] });
@@ -571,7 +604,7 @@ export async function resumenPago(id: string): Promise<ResumenPago | null> {
         id, tipo: 'pago', secreto: f.confirmation_secret?.client_secret ?? null,
         estado: f.status === 'paid' ? 'pagado' : f.status === 'open' ? 'pendiente' : 'caducado',
         lineas: lineasDe(f), ...totalesDe(f), recurrente: null, metadata: f.metadata ?? {},
-        email: f.customer_email ?? f.customer?.email ?? null, cliente: f.customer?.id ?? (typeof f.customer === 'string' ? f.customer : null),
+        email: f.customer_email ?? f.customer?.email ?? null, cliente: f.customer?.id ?? (typeof f.customer === 'string' ? f.customer : null), cuenta,
         descuento: await descuentoDe(f.discounts, f), admiteCodigo: Boolean(recetaDe(f.metadata) && !recetaDe(f.metadata)?.k),
         rehacible: Boolean(recetaDe(f.metadata)), fiscal: fiscalDe(f),
       };
@@ -602,7 +635,7 @@ export async function resumenPago(id: string): Promise<ResumenPago | null> {
         mesesDescuento: s.metadata?.primeros_pro === '1' ? 2 : undefined,
       },
       metadata: s.metadata ?? {},
-      email: s.customer?.email ?? null, cliente: s.customer?.id ?? (typeof s.customer === 'string' ? s.customer : null),
+      email: s.customer?.email ?? null, cliente: s.customer?.id ?? (typeof s.customer === 'string' ? s.customer : null), cuenta,
       descuento, admiteCodigo: Boolean(recetaDe(s.metadata) && !recetaDe(s.metadata)?.k),
       rehacible: Boolean(recetaDe(s.metadata)), fiscal: fiscalDe(f),
     };
@@ -637,7 +670,9 @@ const metaCopiable = (m: Record<string, string> | undefined) => Object.fromEntri
  * responder (after), para que el cliente no espere a esa limpieza (08/10).
  * Nunca lanza: los errores vuelven como texto para el cliente.
  */
-export async function aplicarCodigo(id: string, codigo: string): Promise<{ ok: true; id: string; retirar: () => Promise<void> } | { ok: false; error: string }> {
+export async function aplicarCodigo(idRef: string, codigo: string): Promise<{ ok: true; id: string; retirar: () => Promise<void> } | { ok: false; error: string }> {
+  const [cuentaRef, id] = partirId(idRef);
+  if (cuentaRef) return enCuenta(cuentaRef, () => aplicarCodigo(id, codigo));
   try {
     const [actual, promo] = await Promise.all([resumenPago(id), codigo.trim() ? buscarCodigo(codigo) : null]);
     if (!actual || actual.estado !== 'pendiente') return { ok: false, error: 'Este pago ya no se puede modificar.' };
@@ -656,7 +691,9 @@ export async function aplicarCodigo(id: string, codigo: string): Promise<{ ok: t
  * cliente, así que se guardan en el cliente de Stripe y el cobro se rehace idéntico (mismas líneas,
  * cupón fijo y código promocional). Nunca lanza.
  */
-export async function rehacerConDatosFiscales(id: string, d: { razon: string; nif: string; calle: string; cp: string; localidad: string }): Promise<{ ok: true; id: string; retirar: () => Promise<void> } | { ok: false; error: string }> {
+export async function rehacerConDatosFiscales(idRef: string, d: { razon: string; nif: string; calle: string; cp: string; localidad: string }): Promise<{ ok: true; id: string; retirar: () => Promise<void> } | { ok: false; error: string }> {
+  const [cuentaRef, id] = partirId(idRef);
+  if (cuentaRef) return enCuenta(cuentaRef, () => rehacerConDatosFiscales(id, d));
   try {
     const actual = await resumenPago(id);
     if (!actual || actual.estado !== 'pendiente' || !actual.cliente) return { ok: false, error: 'Este pago ya no se puede modificar.' };
@@ -672,25 +709,29 @@ export async function rehacerConDatosFiscales(id: string, d: { razon: string; ni
 
 /** Rehace un cobro sin pagar idéntico (líneas, prueba, intervalo y cupón fijo) con el código indicado. */
 async function rehacer(id: string, actual: ResumenPago, promocion?: string): Promise<{ id: string; retirar: () => Promise<void> }> {
+    // La limpieza corre después de responder (after): se lleva la cuenta consigo.
+    const c = cuentaActual();
     const rec = recetaDe(actual.metadata) ?? {};
     if (id.startsWith('in_')) {
       const f = await stripe('GET', `/invoices/${id}`);
       const nuevo = await crearFacturaUnica(String(f.customer), rec.l ?? [], metaCopiable(f.metadata), String(f.description ?? ''), promocion);
-      return { id: nuevo, retirar: async () => {
+      return { id: idConCuenta(nuevo), retirar: () => enCuenta(c, async () => {
         await stripe('POST', `/invoices/${id}/void`).catch((e) => console.error(`No se pudo anular la factura ${id}:`, e));
-      } };
+      }) };
     }
     if (!actual.cliente || !rec.c) throw new Error(`La suscripción ${id} no tiene cliente o receta.`);
     const nuevo = await crearSuscripcion({ cliente: actual.cliente, cuota: rec.c, hoy: rec.h, finPrueba: rec.t ?? undefined, intervaloMeses: rec.m ?? 1, metadata: metaCopiable(actual.metadata), promocion, cupon: rec.k });
-    return { id: nuevo, retirar: async () => {
+    return { id: idConCuenta(nuevo), retirar: () => enCuenta(c, async () => {
       // Marca para que el webhook no avise de una «suscripción terminada» que solo se ha sustituido.
       await stripe('POST', `/subscriptions/${id}`, { metadata: { sustituida_por: nuevo } }).catch(() => {});
       await stripe('DELETE', `/subscriptions/${id}`).catch((e) => console.error(`No se pudo cancelar la suscripción ${id}:`, e));
-    } };
+    }) };
 }
 
 /** Registra la aceptación de los términos (A4) en el objeto que se paga: fecha, IP y versión. */
-export async function registrarTerminos(id: string, ip: string, version: string): Promise<void> {
+export async function registrarTerminos(idRef: string, ip: string, version: string): Promise<void> {
+  const [cuentaRef, id] = partirId(idRef);
+  if (cuentaRef) return enCuenta(cuentaRef, () => registrarTerminos(id, ip, version));
   const ruta = id.startsWith('in_') ? `/invoices/${id}` : `/subscriptions/${id}`;
   await stripe('POST', ruta, { metadata: { terminos_version: version, terminos_aceptados: new Date().toISOString(), terminos_ip: ip.slice(0, 60) } });
 }

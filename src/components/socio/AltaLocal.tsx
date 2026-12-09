@@ -9,7 +9,8 @@ const PRODUCTOS = [
   { id: 'experience', titulo: 'Experience', texto: 'Un evento con entradas. El dueño elige formato, fecha y aforo y paga.', ruta: '/experience', mensaje: 'Aquí tienes los eventos Experience para llenar tus días flojos:' },
 ] as const;
 
-export default function AltaLocal({ sitio, codigo }: { sitio: string; codigo: string }) {
+/** cobro: true = su Stripe activo · false = licenciado sin cobro conectado · null = socio sin licencia (agente). */
+export default function AltaLocal({ sitio, codigo, cobro = null }: { sitio: string; codigo: string; cobro?: boolean | null }) {
   const enlace = (ruta: string) => {
     const [camino, ancla] = ruta.split('#');
     return `${sitio}${camino}?v=${codigo}${ancla ? `#${ancla}` : ''}`;
@@ -18,6 +19,11 @@ export default function AltaLocal({ sitio, codigo }: { sitio: string; codigo: st
     <section className="rounded-[22px] border border-tinta bg-noche p-5 text-white sm:p-6">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">Dar de alta a un local</p>
       <p className="mt-2 max-w-2xl text-sm text-white/70">Ábrelo delante del dueño (paga en su móvil o en el tuyo) o mándaselo por WhatsApp. Lleva tu código: el alta y el cobro quedan a tu nombre y lo ves en «Clientes».</p>
+      {cobro === false && (
+        <a href="/socio/cobro" className="mt-4 block rounded-2xl bg-oro/15 px-4 py-3 text-sm text-white ring-1 ring-oro/40">
+          <strong className="text-oro">Antes de tu primera alta, conecta tu cobro.</strong> Sin tu Stripe activo, el pago no puede entrar a tu nombre. Son unos minutos: <span className="underline">ir a Cobro →</span>
+        </a>
+      )}
       <div className="mt-5 grid gap-3 md:grid-cols-3">
         {PRODUCTOS.map((p) => {
           const url = enlace(p.ruta);

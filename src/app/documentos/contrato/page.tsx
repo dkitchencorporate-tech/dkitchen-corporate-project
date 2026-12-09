@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { leerRefPago } from '@/lib/payments/stripe';
+import { enCuenta, leerRefPago, partirId } from '@/lib/payments/stripe';
 import { CONTRATOS, PUBLICOS, contratoDe, type Contrato } from '@/lib/contratos';
 import { cobroDocumentado, contratoRellenado } from '@/lib/documentos-cliente';
 import HojaContrato from '@/components/contratos/HojaContrato';
@@ -18,7 +18,9 @@ export const dynamic = 'force-dynamic';
 export default async function ContratoCliente({ searchParams }: { searchParams: Promise<{ r?: string; c?: string; modelo?: string }> }) {
   const sp = await searchParams;
   const factura = leerRefPago(sp.r);
-  const cobro = factura?.startsWith('in_') ? await cobroDocumentado(factura) : null;
+  // 0136: el cobro de un licenciado vive en su cuenta Stripe («acct_…~in_…»).
+  const [cuentaCobro, idFactura] = factura ? partirId(factura) : [null, ''];
+  const cobro = idFactura.startsWith('in_') ? await enCuenta(cuentaCobro, () => cobroDocumentado(idFactura)) : null;
   const modelo = !sp.r && sp.modelo && PUBLICOS.has(sp.modelo as Contrato['id']) ? contratoDe(sp.modelo) : null;
 
   if (!cobro && !modelo) {

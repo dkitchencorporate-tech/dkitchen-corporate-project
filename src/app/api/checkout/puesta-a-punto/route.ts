@@ -2,7 +2,8 @@ import { NextResponse } from 'next/server';
 import { comoAprovisionamiento, comoCliente } from '@/lib/db';
 import { obtenerJwtDeSesion, identidadActual } from '@/lib/sesion';
 import { crearCheckoutServicio } from '@/lib/payments/cobros';
-import { leerRefPago, resumenPago } from '@/lib/payments/stripe';
+import { enCuenta, leerRefPago, resumenPago } from '@/lib/payments/stripe';
+import { enCuentaDeRestaurante } from '@/lib/cuenta-licenciado';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
 import { SERVICIOS_QR } from '@/lib/pricing-config';
 
@@ -42,7 +43,8 @@ export async function POST(request: Request) {
 
   const email = String(pago.metadata.email ?? pago.email ?? '');
   try {
-    const { url } = await crearCheckoutServicio({
+    // 0136: el cliente de un licenciado paga la puesta a punto en la misma cuenta que su alta.
+    const { url } = await enCuenta(pago.cuenta, () => crearCheckoutServicio({
       servicio: 'setup_esencial',
       nombre: 'Puesta a punto (oferta de bienvenida)',
       tipo: 'unico',
@@ -51,9 +53,9 @@ export async function POST(request: Request) {
       restauranteNombre: local.nombre,
       email,
       origen: new URL(request.url).origin,
-      clienteStripe: pago.cliente,
+      clienteStripe: pago.cliente!,
       destino: `/qr/bienvenida?puesta=ok&email=${encodeURIComponent(email)}&restaurante=${encodeURIComponent(local.nombre)}`,
-    });
+    }));
     return NextResponse.json({ url });
   } catch (error) {
     console.error('Error creando el cobro de la puesta a punto de bienvenida:', error);
@@ -74,7 +76,7 @@ async function desdeElPanel(request: Request) {
     return NextResponse.json({ error: 'La oferta de bienvenida termina cuando empiezas a montar tu carta. Puedes contratar la puesta a punto en Mejoras.' }, { status: 400 });
   }
   try {
-    const { url } = await crearCheckoutServicio({
+    const { url } = await enCuentaDeRestaurante(local.id, () => crearCheckoutServicio({
       servicio: 'setup_esencial',
       nombre: 'Puesta a punto (oferta de bienvenida)',
       tipo: 'unico',
@@ -83,7 +85,7 @@ async function desdeElPanel(request: Request) {
       restauranteNombre: local.nombre,
       email: identidad.email,
       origen: new URL(request.url).origin,
-    });
+    }));
     return NextResponse.json({ url });
   } catch (error) {
     console.error('Error creando el cobro de la puesta a punto desde el panel:', error);

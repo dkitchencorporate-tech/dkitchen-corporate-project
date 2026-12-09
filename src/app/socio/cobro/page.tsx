@@ -1,0 +1,171 @@
+import Link from 'next/link';
+import { exigirSocio } from '@/lib/guard-admin';
+import { comprobarVuelta, miLicencia } from '@/lib/licencia-cobro';
+import { LICENCIA } from '@/lib/pricing-config';
+import { calcularMes, NOMBRE_CATEGORIA, porcentajeTarifa, type Categoria } from '@/lib/tarifa-uso';
+import { conectarStripeAction, domiciliarTarjetaAction, pedirPasarelaAction } from './actions';
+
+export const dynamic = 'force-dynamic';
+
+const eur = (c: number) => (c / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
+const mesNombre = (p: string) => new Date(`${p.slice(0, 7)}-15T12:00:00Z`).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+const ERRORES: Record<string, string> = {
+  licencia: 'Tu licencia no está activa. Escríbenos y lo revisamos.',
+  stripe: 'Stripe no ha podido abrir el alta ahora mismo. Vuelve a intentarlo en unos minutos.',
+  tarjeta: 'No se pudo abrir la domiciliación. Vuelve a intentarlo en unos minutos.',
+  cliente: 'No encontramos el pago de tu licencia. Escríbenos y lo resolvemos.',
+  pasarela: 'No se pudo enviar la solicitud. Revisa los datos y vuelve a intentarlo.',
+  muchas: 'Ya tienes solicitudes pendientes: te respondemos antes de abrir otra.',
+};
+const ESTADO_LIQ: Record<string, string> = { calculada: 'Calculada', sin_tarifa: 'Sin tarifa', facturada: 'Facturada · cargo en curso', pagada: 'Pagada', impagada: 'Pendiente de pago', error: 'En revisión' };
+const PASARELA: Record<string, string> = { sumup: 'SumUp', revolut: 'Revolut Business', kungfupay: 'KungfuPay', otra: 'Otra' };
+
+/**
+ * «Cobro» en la Central del licenciado (0136 · contrato de licencia v3):
+ * 1) su pasarela (su Stripe, a su nombre), 2) la tarjeta para la tarifa de uso, 3) el detalle mensual
+ * de la tarifa (5.3: «el Licenciado ve el detalle en todo momento») y 4) solicitar otra pasarela.
+ */
+export default async function CobroLicenciado({ searchParams }: { searchParams: Promise<{ vuelta?: string; reintentar?: string; tarjeta?: string; e?: string; ok?: string }> }) {
+  const sp = await searchParams;
+  const jwt = await exigirSocio();
+  if (sp.vuelta || sp.reintentar || sp.tarjeta) await comprobarVuelta(jwt, sp.tarjeta).catch((e) => console.error('Cobro: comprobación al volver', e));
+  const lic = await miLicencia(jwt);
+
+  if (!lic) {
+    return (
+      <div className="rounded-[22px] border border-linea bg-white p-6">
+        <h1 className="text-xl font-bold">Cobro</h1>
+        <p className="mt-2 text-sm text-pizarra">Esta sección es para quien tiene la licencia de Agencia DKitchen. Si acabas de pagarla y no la ves, cierra sesión y vuelve a entrar; si sigue igual, escríbenos.</p>
+      </div>
+    );
+  }
+
+  const plan = lic.plan;
+  const esteMes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 7);
+  const enCurso = lic.stripe_cuenta && lic.cobro_listo ? await calcularMes(lic.stripe_cuenta, plan, esteMes).catch(() => null) : null;
+  const paso = !lic.stripe_cuenta ? 0 : !lic.cobro_listo ? 1 : 2;
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Tu cobro</p>
+        <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Cobras tú, con tu pasarela y a tu nombre</h1>
+        <p className="mt-2 max-w-2xl text-sm text-pizarra">Tus clientes te pagan a ti: el dinero entra en tu cuenta y la factura sale con tus datos. DKitchen nunca toca ese dinero; cada mes te factura solo la tarifa de uso de la Plataforma sobre lo que hayas cobrado.</p>
+      </div>
+
+      {sp.e && ERRORES[sp.e] && <p role="alert" className="rounded-2xl bg-vino/10 px-4 py-3 text-sm font-medium text-vino">{ERRORES[sp.e]}</p>}
+      {sp.ok === 'pasarela' && <p role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">Solicitud enviada. Te respondemos por correo y la verás aquí abajo.</p>}
+
+      {/* 1 · Pasarela */}
+      <section className="rounded-[22px] border border-tinta bg-noche p-5 text-white sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">1 · Tu pasarela de cobro (Stripe)</p>
+            <h2 className="mt-1 text-lg font-bold">{paso === 2 ? 'Cobro activo: tus altas se cobran en tu Stripe' : paso === 1 ? 'Te falta terminar tu alta en Stripe' : 'Conecta tu Stripe antes de tu primera alta'}</h2>
+          </div>
+          <span className={`rounded-full px-3 py-1 text-xs font-semibold ${paso === 2 ? 'bg-emerald-400/20 text-emerald-200' : 'bg-oro/20 text-oro'}`}>{paso === 2 ? 'Activo' : paso === 1 ? 'A medias' : 'Sin conectar'}</span>
+        </div>
+        {paso < 2 ? (
+          <>
+            <ol className="mt-4 space-y-2 text-sm text-white/75">
+              <li>1. Pulsa el botón: se abre Stripe con tu correo ya puesto.</li>
+              <li>2. Rellena tus datos (DNI o NIE, IBAN de tu cuenta y actividad). Tus credenciales son tuyas: DKitchen no las ve ni las guarda.</li>
+              <li>3. Al terminar, Stripe te devuelve aquí y verás «Activo». Si Stripe pide revisar algo, te avisa por correo.</li>
+            </ol>
+            <form action={conectarStripeAction} className="mt-5">
+              <button className="rounded-full bg-vino px-5 py-3 text-sm font-semibold text-white">{paso === 1 ? 'Continuar mi alta en Stripe' : 'Conectar mi Stripe'}</button>
+            </form>
+            <p className="mt-3 text-xs text-white/50">Mientras no esté activo, las altas con tu código no se pueden cobrar a tu nombre. Termínalo antes de enseñar el alta a un local.</p>
+          </>
+        ) : (
+          <div className="mt-4 space-y-2 text-sm text-white/75">
+            <p>Las altas con tu código (Carta QR, Signature, Experience y Auditoría) se cobran en tu cuenta, y las cuotas de esos locales también.</p>
+            <p>Ves tus cobros, facturas y transferencias en tu propio panel de Stripe. <strong className="text-white">Revolut Pay</strong>, Apple Pay o Google Pay se activan allí: Ajustes → Métodos de pago. Los que actives aparecen solos en el pago de tus clientes.</p>
+            <a href="https://dashboard.stripe.com" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block rounded-full px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 hover:ring-white/50">Abrir mi panel de Stripe</a>
+          </div>
+        )}
+      </section>
+
+      {/* 2 · Tarjeta para la tarifa */}
+      <section className="rounded-[22px] border border-linea bg-white p-5 sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">2 · Tarjeta para tu tarifa de uso</p>
+        <h2 className="mt-1 text-lg font-bold">{lic.tarjeta_lista ? 'Tarjeta domiciliada' : 'Domicilia una tarjeta'}</h2>
+        <p className="mt-2 text-sm text-pizarra">Entre el día 1 y el 5 de cada mes te llega la factura de la tarifa de uso del mes anterior y se carga sola en esta tarjeta (cláusula 5.3 de tu contrato). {plan === 'pro' ? 'Con la licencia Pro usamos la misma tarjeta de tu cuota si no eliges otra.' : ''}</p>
+        <form action={domiciliarTarjetaAction} className="mt-4">
+          <button className="rounded-full bg-carbon px-5 py-3 text-sm font-semibold text-white">{lic.tarjeta_lista ? 'Cambiar la tarjeta' : 'Domiciliar mi tarjeta'}</button>
+        </form>
+      </section>
+
+      {/* 3 · Tarifa de uso */}
+      <section className="rounded-[22px] border border-linea bg-white p-5 sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">3 · Tu tarifa de uso</p>
+        <h2 className="mt-1 text-lg font-bold">Lo que te quedas y lo que se factura</h2>
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full min-w-[420px] text-left text-sm">
+            <thead className="text-xs uppercase tracking-wide text-pizarra"><tr><th className="py-2 pr-3">Producto</th><th className="py-2 pr-3">Te quedas</th><th className="py-2 pr-3">Tarifa de uso</th>{enCurso && <th className="py-2">Este mes (sin IVA)</th>}</tr></thead>
+            <tbody>
+              {(Object.keys(NOMBRE_CATEGORIA) as Categoria[]).map((c) => (
+                <tr key={c} className="border-t border-linea">
+                  <td className="py-2.5 pr-3 font-medium">{NOMBRE_CATEGORIA[c]}</td>
+                  <td className="py-2.5 pr-3">{LICENCIA.reparto[plan][c]} %</td>
+                  <td className="py-2.5 pr-3">{porcentajeTarifa(plan, c)} %</td>
+                  {enCurso && <td className="py-2.5">{eur(enCurso.porCategoria[c].base)} cobrado · {eur(enCurso.porCategoria[c].tarifa)} de tarifa</td>}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-xs text-pizarra">Sobre lo cobrado sin IVA y antes de las comisiones de tu pasarela. Lo que un cliente no te paga no genera tarifa, y los 2 meses incluidos de Signature tampoco (cláusulas 5.1, 5.2 y 5.4). La tarifa se factura con IVA.</p>
+        {enCurso && <p className="mt-3 rounded-2xl bg-crema px-4 py-3 text-sm">Este mes llevas <strong>{eur(enCurso.base)}</strong> cobrados de productos DKitchen: te quedas <strong>{eur(enCurso.base - enCurso.tarifa)}</strong> y la tarifa estimada es <strong>{eur(enCurso.tarifa)}</strong> + IVA.</p>}
+        <h3 className="mt-6 text-sm font-semibold">Liquidaciones</h3>
+        {lic.liquidaciones.length === 0 ? (
+          <p className="mt-2 text-sm text-pizarra">Aún no hay ninguna. La primera llega entre el 1 y el 5 del mes siguiente a tu primer cobro.</p>
+        ) : (
+          <ul className="mt-2 divide-y divide-linea">
+            {lic.liquidaciones.map((q) => (
+              <li key={q.periodo} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
+                <span className="font-medium capitalize">{mesNombre(q.periodo)}</span>
+                <span className="text-pizarra">{eur(q.base)} cobrado · tarifa {eur(q.tarifa)} + IVA</span>
+                <span className={`rounded-full px-3 py-1 text-xs font-semibold ${q.estado === 'pagada' ? 'bg-emerald-50 text-emerald-800' : q.estado === 'impagada' ? 'bg-vino/10 text-vino' : 'bg-papel text-carbon'}`}>{ESTADO_LIQ[q.estado] ?? q.estado}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* 4 · Otra pasarela */}
+      <section className="rounded-[22px] border border-linea bg-white p-5 sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">4 · ¿Quieres cobrar también con otra pasarela?</p>
+        <p className="mt-2 text-sm text-pizarra">Stripe es la pasarela que la Plataforma conecta sola. Si además quieres cobrar con SumUp, Revolut Business, KungfuPay u otra a tu nombre, pídelo aquí: dirección lo revisa y te responde. Si se aprueba, lo que cobres por ella se suma a tu liquidación mensual. Revolut Pay no hace falta pedirlo: se activa dentro de tu Stripe.</p>
+        <form action={pedirPasarelaAction} className="mt-4 grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
+          <label className="text-sm font-medium">Pasarela
+            <select name="pasarela" required className="mt-1 w-full rounded-xl border border-linea bg-white px-3 py-2.5 text-sm">
+              <option value="sumup">SumUp</option>
+              <option value="revolut">Revolut Business</option>
+              <option value="kungfupay">KungfuPay</option>
+              <option value="otra">Otra</option>
+            </select>
+          </label>
+          <label className="text-sm font-medium">Para qué la quieres (opcional)
+            <input name="detalle" maxLength={600} placeholder="Ej.: mis clientes pagan en datáfono SumUp" className="mt-1 w-full rounded-xl border border-linea px-3 py-2.5 text-sm" />
+          </label>
+          <button className="rounded-full bg-carbon px-5 py-3 text-sm font-semibold text-white">Enviar solicitud</button>
+        </form>
+        {lic.pasarelas.length > 0 && (
+          <ul className="mt-4 divide-y divide-linea text-sm">
+            {lic.pasarelas.map((p, i) => (
+              <li key={i} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                <span className="font-medium">{PASARELA[p.pasarela] ?? p.pasarela}</span>
+                <span className="text-pizarra">{new Date(p.creado_en).toLocaleDateString('es-ES')}</span>
+                <span className="rounded-full bg-papel px-3 py-1 text-xs font-semibold">{p.estado === 'pendiente' ? 'Pendiente' : p.estado === 'aprobada' ? 'Aprobada' : 'No aprobada'}</span>
+                {p.respuesta && <span className="w-full text-xs text-pizarra">{p.respuesta}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <p className="text-xs text-pizarra">¿Dudas? Lo tienes paso a paso en la <Link href="/academia" className="font-semibold text-vino underline">Academia</Link>, lección «Tu cobro y tu tarifa de uso».</p>
+    </div>
+  );
+}

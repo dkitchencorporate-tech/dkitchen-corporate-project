@@ -1,0 +1,95 @@
+'use server';
+
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
+import { exigirSocio } from '@/lib/guard-admin';
+import { comoCliente } from '@/lib/db';
+import { stripe } from '@/lib/payments/stripe';
+import { enviarCorreoInterno, escaparHtml, filasCorreo } from '@/lib/email';
+import { miLicencia } from '@/lib/licencia-cobro';
+
+/**
+ * Cobro del licenciado (0136 · contrato de licencia v3, cláusulas 4.2, 5.3 y 6).
+ * Su pasarela es SU cuenta Stripe (Standard): la abre y la completa él en Stripe con sus datos.
+ * DKitchen nunca ve sus credenciales ni toca su dinero; solo guarda el id de la cuenta (acct_…).
+ */
+
+async function origen(): Promise<string> {
+  const h = await headers();
+  const host = h.get('x-forwarded-host') ?? h.get('host') ?? 'dkitchencorporate.es';
+  return `${host.startsWith('localhost') ? 'http' : 'https'}://${host}`;
+}
+
+/** Abre (o retoma) el alta de su Stripe y le lleva a la página de Stripe para completarla. */
+export async function conectarStripeAction() {
+  const jwt = await exigirSocio();
+  const lic = await miLicencia(jwt);
+  if (!lic || lic.estado !== 'activa') redirect('/socio/cobro?e=licencia');
+  let destino = '';
+  try {
+    let cuenta = lic.stripe_cuenta;
+    if (!cuenta) {
+      const a = await stripe('POST', '/accounts', {
+        type: 'standard', country: 'ES', email: lic.email, default_currency: 'eur',
+        business_profile: { product_description: 'Servicios digitales para hostelería (Agencia DKitchen)' },
+        metadata: { dk_licencia: lic.id, dk_codigo: lic.codigo },
+      }, `dk-cuenta-licencia-${lic.id}`);
+      cuenta = await comoCliente(jwt, async (c) => (await c.query<{ v: string }>('SELECT dk.licencia_fijar_cuenta($1) AS v', [String(a.id)])).rows[0].v);
+    }
+    const base = await origen();
+    const enlace = await stripe('POST', '/account_links', {
+      account: cuenta!, type: 'account_onboarding',
+      refresh_url: `${base}/socio/cobro?reintentar=1`, return_url: `${base}/socio/cobro?vuelta=1`,
+    });
+    destino = String(enlace.url);
+  } catch (e) {
+    console.error('Cobro: no se pudo abrir el alta de Stripe del licenciado', e);
+    redirect('/socio/cobro?e=stripe');
+  }
+  redirect(destino);
+}
+
+/** Domiciliar la tarjeta con la que DKitchen le carga la tarifa de uso (5.3). Página segura de Stripe. */
+export async function domiciliarTarjetaAction() {
+  const jwt = await exigirSocio();
+  const lic = await miLicencia(jwt);
+  if (!lic?.stripe_cliente) redirect('/socio/cobro?e=cliente');
+  let destino = '';
+  try {
+    const base = await origen();
+    const s = await stripe('POST', '/checkout/sessions', {
+      mode: 'setup', customer: lic.stripe_cliente!, currency: 'eur', payment_method_types: ['card'], locale: 'es',
+      success_url: `${base}/socio/cobro?tarjeta={CHECKOUT_SESSION_ID}`, cancel_url: `${base}/socio/cobro`,
+      metadata: { dk_licencia: lic.id, uso: 'tarifa-uso' },
+    });
+    destino = String(s.url);
+  } catch (e) {
+    console.error('Cobro: no se pudo abrir la domiciliación', e);
+    redirect('/socio/cobro?e=tarjeta');
+  }
+  redirect(destino);
+}
+
+const PASARELAS = { sumup: 'SumUp', revolut: 'Revolut Business', kungfupay: 'KungfuPay', otra: 'Otra' } as const;
+
+/** Solicitar otra pasarela además de Stripe: la revisa dirección; si se aprueba, se liquida en la factura mensual. */
+export async function pedirPasarelaAction(formulario: FormData) {
+  const jwt = await exigirSocio();
+  const pasarela = String(formulario.get('pasarela') ?? '') as keyof typeof PASARELAS;
+  const detalle = String(formulario.get('detalle') ?? '').trim().slice(0, 600);
+  if (!(pasarela in PASARELAS)) redirect('/socio/cobro?e=pasarela');
+  const lic = await miLicencia(jwt);
+  if (!lic) redirect('/socio/cobro?e=licencia');
+  try {
+    await comoCliente(jwt, (c) => c.query('SELECT dk.licencia_pedir_pasarela($1, $2)', [pasarela, detalle]));
+  } catch (e) {
+    const m = e instanceof Error ? e.message : '';
+    console.error('Cobro: no se pudo guardar la solicitud de pasarela', e);
+    redirect(`/socio/cobro?e=${/pendientes/.test(m) ? 'muchas' : 'pasarela'}`);
+  }
+  await enviarCorreoInterno(`LICENCIADO PIDE PASARELA: ${PASARELAS[pasarela]} · ${lic.nombre}`,
+    `<p>${escaparHtml(lic.nombre)} (código ${escaparHtml(lic.codigo)}) quiere cobrar también con <strong>${escaparHtml(PASARELAS[pasarela])}</strong>.</p>${filasCorreo([
+      ['Correo', lic.email], ['Licencia', lic.plan], ['Su Stripe', lic.cobro_listo ? 'conectado y activo' : lic.stripe_cuenta ? 'empezado, sin terminar' : 'sin conectar'], ['Detalle', detalle || '—']])}
+     <p>Si se aprueba, lo que cobre por esa pasarela se declara en Central y se liquida en su factura mensual de la tarifa de uso.</p>`).catch((e) => console.error('Cobro: aviso de pasarela no enviado', e));
+  redirect('/socio/cobro?ok=pasarela');
+}

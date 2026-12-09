@@ -3,8 +3,9 @@ import { exigirSocio } from '@/lib/guard-admin';
 import { fichaSocio, misClientes, ticketsDeMisClientes } from '@/lib/socio';
 import { estadoFundador } from '@/lib/fundador';
 import { nombrePlan } from '@/lib/pricing-config';
-import { entrarPuestaAction } from './actions';
+import { entrarPuestaAction, responderTicketSocioAction } from './actions';
 import AltaLocal from '@/components/socio/AltaLocal';
+import { miLicencia } from '@/lib/licencia-cobro';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,10 +15,10 @@ const fecha = (s: string) => new Date(s).toLocaleDateString('es-ES', { day: 'num
 const ESTADO: Record<string, string> = { activo: 'Activo', gracia: 'Pago pendiente', solo_lectura: 'Solo lectura', suspendido: 'Suspendido' };
 
 /** Inicio del socio: su código y QR, sus clientes (puesta a punto) y sus tickets. */
-export default async function SocioInicio({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
+export default async function SocioInicio({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string }> }) {
   const jwt = await exigirSocio();
-  const { e } = await searchParams;
-  const [ficha, clientes, tickets, fundador] = await Promise.all([fichaSocio(jwt), misClientes(jwt), ticketsDeMisClientes(jwt), estadoFundador()]);
+  const { e, ok } = await searchParams;
+  const [ficha, clientes, tickets, fundador, licencia] = await Promise.all([fichaSocio(jwt), misClientes(jwt), ticketsDeMisClientes(jwt), estadoFundador(), miLicencia(jwt)]);
   if (!ficha) return <p className="text-sm text-niebla">No encontramos tu ficha de socio. Escribe a DKitchen.</p>;
   const enlaceQr = `${SITIO}/qr?v=${ficha.codigo}`;
   const enlaceFundador = `${SITIO}/fundador?v=${ficha.codigo}`;
@@ -29,7 +30,7 @@ export default async function SocioInicio({ searchParams }: { searchParams: Prom
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Hola, {ficha.nombre.split(' ')[0]}</p>
         <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">Tus clientes</h1>
       </div>
-      <AltaLocal sitio={SITIO} codigo={ficha.codigo} />
+      <AltaLocal sitio={SITIO} codigo={ficha.codigo} cobro={licencia ? licencia.cobro_listo : null} />
 
       {e === 'permiso' && <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Ese local no es tuyo o su dueño te ha retirado el permiso de edición.</p>}
 
@@ -86,16 +87,37 @@ export default async function SocioInicio({ searchParams }: { searchParams: Prom
         )}
       </section>
 
-      <section className={tarjeta}>
+      <section id="tickets" className={tarjeta}>
         <p className="text-sm font-semibold">Tickets de tus clientes</p>
+        {e === 'ticket' && <p role="alert" className="mt-2 rounded-xl bg-vino/10 px-3 py-2 text-sm text-vino">No se pudo enviar la respuesta. Revisa el texto (máximo 4.000 caracteres) y vuelve a intentarlo.</p>}
+        {ok === 'ticket' && <p role="status" className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Respuesta enviada: tu cliente la tiene en su panel y en su correo.</p>}
         {tickets.length === 0 ? (
-          <p className="mt-2 text-sm text-niebla">Ninguno. Los responde DKitchen; aquí los ves para estar al tanto.</p>
+          <p className="mt-2 text-sm text-niebla">Ninguno. {licencia ? 'Cuando un cliente tuyo pida ayuda y el asistente no lo resuelva, el ticket llega aquí y lo respondes tú (DKitchen también lo ve por si necesitas apoyo técnico).' : 'Los responde DKitchen; aquí los ves para estar al tanto.'}</p>
         ) : (
           <ul className="mt-3 divide-y divide-linea text-sm">
             {tickets.map((t) => (
-              <li key={t.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                <span className="min-w-0"><span className="font-medium">{t.restaurante}</span> <span className="text-niebla">· {t.asunto}</span></span>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${t.estado === 'abierto' ? 'bg-vino/10 text-vino' : 'bg-papel text-niebla'}`}>{t.estado} · {fecha(t.creado_en)}</span>
+              <li key={t.id} className="py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0"><span className="font-medium">{t.restaurante}</span> <span className="text-niebla">· {t.asunto}</span></span>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${t.estado === 'abierto' ? 'bg-vino/10 text-vino' : 'bg-papel text-niebla'}`}>{t.estado} · {fecha(t.creado_en)}</span>
+                </div>
+                {licencia && (
+                  <details className="mt-2" open={t.estado === 'abierto'}>
+                    <summary className="cursor-pointer text-xs font-semibold text-vino">{t.estado === 'abierto' ? 'Leer y responder' : 'Ver conversación'}</summary>
+                    <p className="mt-2 whitespace-pre-wrap rounded-xl bg-papel px-3 py-2 text-niebla">{t.mensaje}</p>
+                    {t.respuesta && <p className="mt-2 whitespace-pre-wrap rounded-xl border-l-2 border-vino bg-crema px-3 py-2">{t.respuesta}</p>}
+                    {t.estado !== 'cerrado' && (
+                      <form action={responderTicketSocioAction} className="mt-2 space-y-2">
+                        <input type="hidden" name="ticketId" value={t.id} />
+                        <textarea name="respuesta" required maxLength={4000} rows={3} placeholder="Tu respuesta al cliente" className="w-full rounded-xl border border-linea px-3 py-2 text-sm" />
+                        <div className="flex flex-wrap items-center gap-3">
+                          <button className="rounded-full bg-vino px-4 py-2 text-sm font-semibold text-white">Enviar respuesta</button>
+                          <label className="flex items-center gap-2 text-xs text-niebla"><input type="checkbox" name="cerrar" /> Dar el ticket por resuelto</label>
+                        </div>
+                      </form>
+                    )}
+                  </details>
+                )}
               </li>
             ))}
           </ul>

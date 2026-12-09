@@ -89,10 +89,12 @@ function Formulario({ r, tipo, boton, terminosVersion, email, extras }: { r: str
   );
 }
 
-export default function CheckoutStripe({ clavePublica, secreto, r, tipo, boton, terminosVersion, email, extras }: {
+export default function CheckoutStripe({ clavePublica, secreto, r, tipo, boton, terminosVersion, email, extras, cuenta }: {
   clavePublica: string; secreto: string; r: string; tipo: 'pago' | 'tarjeta'; boton: string; terminosVersion: string; email?: string | null; extras: ExtrasPago;
+  /** 0136: cobro en la cuenta Stripe del licenciado (cargo directo). */
+  cuenta?: string | null;
 }) {
-  const promesa = useMemo(() => loadStripe(clavePublica, { locale: 'es' }), [clavePublica]);
+  const promesa = useMemo(() => loadStripe(clavePublica, { locale: 'es', ...(cuenta ? { stripeAccount: cuenta } : {}) }), [clavePublica, cuenta]);
   return (
     <Elements stripe={promesa} options={{ clientSecret: secreto, appearance: APARIENCIA, locale: 'es' }}>
       <Formulario r={r} tipo={tipo} boton={boton} terminosVersion={terminosVersion} email={email} extras={extras} />

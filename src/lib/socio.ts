@@ -58,8 +58,8 @@ export async function misClientes(jwt: string): Promise<ClienteSocio[]> {
 
 /** Tickets de sus clientes (la política ticket_del_propietario usa dk.gestiona). */
 export async function ticketsDeMisClientes(jwt: string) {
-  return comoCliente(jwt, async (c) => (await c.query<{ id: string; restaurante: string; asunto: string; estado: string; creado_en: string }>(
-    `SELECT t.id, r.nombre AS restaurante, t.asunto, t.estado, t.creado_en
+  return comoCliente(jwt, async (c) => (await c.query<{ id: string; restaurante: string; asunto: string; mensaje: string; respuesta: string | null; estado: string; creado_en: string }>(
+    `SELECT t.id, r.nombre AS restaurante, t.asunto, t.mensaje, t.respuesta, t.estado, t.creado_en
        FROM tickets_soporte t JOIN restaurantes r ON r.id = t.restaurante_id
       WHERE r.socio_id = dk.identidad_actual()
       ORDER BY (t.estado = 'abierto') DESC, t.creado_en DESC LIMIT 30`)).rows);

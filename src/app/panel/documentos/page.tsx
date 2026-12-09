@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { obtenerJwtDeSesion, identidadActual } from '@/lib/sesion';
-import { stripe, stripeConfigurado } from '@/lib/payments/stripe';
+import { enCuenta, stripe, stripeConfigurado } from '@/lib/payments/stripe';
+import { comoCliente } from '@/lib/db';
+import { cuentaDeRestaurante } from '@/lib/cuenta-licenciado';
 import { documentosDelCliente } from '@/lib/documentos-cliente';
 
 export const dynamic = 'force-dynamic';
@@ -20,9 +22,15 @@ export default async function MisDocumentos() {
   let docs: Awaited<ReturnType<typeof documentosDelCliente>> | null = [];
   if (stripeConfigurado()) {
     try {
-      const l = await stripe('GET', '/customers', { email: yo.email.toLowerCase(), limit: 1 });
-      const cliente = (l.data as { id: string }[])[0]?.id;
-      docs = cliente ? await documentosDelCliente(cliente) : [];
+      const buscar = async () => {
+        const l = await stripe('GET', '/customers', { email: yo.email.toLowerCase(), limit: 1 });
+        const cliente = (l.data as { id: string }[])[0]?.id;
+        return cliente ? await documentosDelCliente(cliente) : [];
+      };
+      // 0136: si su local es cliente de un licenciado, sus facturas están en la cuenta Stripe del licenciado.
+      const local = await comoCliente(jwt, async (c) => (await c.query<{ id: string }>('SELECT id FROM restaurantes WHERE propietario = dk.identidad_actual() ORDER BY creado_en LIMIT 1')).rows[0]?.id).catch(() => undefined);
+      const cuenta = await cuentaDeRestaurante(local);
+      docs = [...(await buscar()), ...(cuenta ? await enCuenta(cuenta, buscar) : [])];
     } catch (e) {
       console.error('Mis documentos: no se pudieron leer', e);
       docs = null;

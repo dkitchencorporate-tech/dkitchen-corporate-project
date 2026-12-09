@@ -14,7 +14,7 @@ import { PRODUCTOS_PAGO, PRODUCTOS_WEBHOOK_GENERICO } from '@/lib/productos-pago
 import { crearPedidoNivelB } from '@/lib/pedidos-nivel-b';
 import { dispararTuberiaPostPago } from '@/lib/tuberia-nivel-b';
 import { BASE_OPERATIVA, FUNDADOR, esPlanQr, nombrePlan } from '@/lib/pricing-config';
-import { firmaWebhookValida, stripe, type ObjetoStripe } from '@/lib/payments/stripe';
+import { enCuenta, firmaWebhookValida, stripe, type ObjetoStripe } from '@/lib/payments/stripe';
 import { pasarSignatureAMantenimiento } from '@/lib/payments/cobros';
 import { avisarCobroFallido } from '@/lib/avisos-impago';
 import { crearProyecto, type AltaProyecto } from '@/lib/proyectos';
@@ -67,7 +67,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'No configurado' }, { status: 500 });
   }
   const cuerpo = await request.text();
-  if (!firmaWebhookValida(cuerpo, request.headers.get('stripe-signature'), secreto)) {
+  // 0136: los cobros en la cuenta de cada licenciado llegan por el endpoint de Connect, con su propio secreto.
+  const secretoConnect = process.env.STRIPE_WEBHOOK_SECRET_CONNECT;
+  const firma = request.headers.get('stripe-signature');
+  if (!firmaWebhookValida(cuerpo, firma, secreto) && !(secretoConnect && firmaWebhookValida(cuerpo, firma, secretoConnect))) {
     console.error('Firma de webhook de Stripe inválida.');
     return NextResponse.json({ error: 'Firma inválida' }, { status: 400 });
   }
@@ -75,10 +78,44 @@ export async function POST(request: Request) {
   try { evento = JSON.parse(cuerpo); } catch { return NextResponse.json({ error: 'Cuerpo inválido' }, { status: 400 }); }
 
   const o = evento.data?.object as ObjetoStripe;
-  const respuesta = await procesar(evento, o, new URL(request.url).origin);
-  await anotarParaElMando(evento, o, respuesta);
+  // 0136: evento de la cuenta de un licenciado (cargo directo). Su Stripe es suyo: solo se atiende lo que
+  // sale de nuestros cobros (metadata «producto»); el resto de su negocio no nos incumbe.
+  const cuenta = typeof evento.account === 'string' && evento.account.startsWith('acct_') ? evento.account : null;
+  if (cuenta) {
+    // Solo cuentas de licenciados (las de Experience de cada local tienen su propio flujo, lib/entradas).
+    const esLicencia = await comoAprovisionamiento(async (c) => (await c.query<{ s: boolean }>('SELECT dk.es_cuenta_licencia($1) AS s', [cuenta])).rows[0]?.s === true)
+      .catch((e) => { console.error('Licencia: no se pudo comprobar la cuenta del evento', e); return null; });
+    if (esLicencia === null) return NextResponse.json({ error: 'Base no disponible' }, { status: 500 });
+    if (!esLicencia) return NextResponse.json({ recibido: true, ignorado: 'cuenta que no es de un licenciado' });
+    // Stripe le habilita o le para los cobros: «cobro listo» sigue a charges_enabled.
+    if (evento.type === 'account.updated') {
+      await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_marcar_cobro($1, $2)', [cuenta, o?.charges_enabled === true && o?.details_submitted === true]))
+        .catch((e) => console.error('Licencia: no se pudo anotar el estado de cobro', e));
+      return NextResponse.json({ recibido: true });
+    }
+    const m = { ...(o?.metadata ?? {}), ...(o?.parent?.subscription_details?.metadata ?? {}) } as Record<string, string>;
+    if (!m.producto && !o?.metadata?.suscripcion) return NextResponse.json({ recibido: true, ignorado: 'cobro ajeno del licenciado' });
+  } else if ((evento.type === 'invoice.paid' || evento.type === 'invoice.payment_failed') && o?.metadata?.producto === 'tarifa-uso') {
+    // Factura de la tarifa de uso al licenciado (cuenta de DKitchen): solo se anota.
+    await comoAprovisionamiento((c) => c.query('SELECT dk.liquidacion_por_factura($1, $2)', [String(o.id), evento.type === 'invoice.paid' ? 'pagada' : 'impagada']))
+      .catch((e) => console.error('Tarifa de uso: no se pudo anotar la factura', e));
+    if (evento.type === 'invoice.payment_failed') {
+      await enviarCorreoInterno(`TARIFA DE USO IMPAGADA: ${o.customer_email ?? o.customer}`, `<p>No se ha podido cobrar la factura ${escaparHtml(String(o.number ?? o.id))} de la tarifa de uso (${o.metadata?.periodo ?? ''}). Stripe reintentará; revisa en Central.</p>`).catch(() => {});
+    }
+    await anotarParaElMando(evento, o, NextResponse.json({ recibido: true }));
+    return NextResponse.json({ recibido: true });
+  }
+  const respuesta = await enCuenta(cuenta, () => procesar(evento, o, new URL(request.url).origin));
+  if (cuenta) {
+    // El local queda ligado a la cuenta del licenciado: su panel (cambios de plan, portal, bajas) opera allí.
+    if (o?.customer) await comoAprovisionamiento((c) => c.query('SELECT dk.restaurante_marcar_cuenta($1, $2)', [String(o.customer), cuenta]))
+      .catch((e) => console.error('Licencia: no se pudo ligar el local a la cuenta del licenciado', e));
+  } else {
+    // Los cobros de los licenciados no son ingresos de DKitchen: no van al panel de mando.
+    await anotarParaElMando(evento, o, respuesta);
+  }
   // 01/11 (Alex): factura y contrato al cliente en CADA cobro, sea cual sea el producto (después de responder).
-  if (evento.type === 'invoice.paid' && respuesta.status < 300) after(() => enviarDocumentos(o));
+  if (evento.type === 'invoice.paid' && respuesta.status < 300) after(() => enCuenta(cuenta, () => enviarDocumentos(o)));
   return respuesta;
 }
 

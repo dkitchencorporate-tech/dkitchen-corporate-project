@@ -1,3 +1,4 @@
+import { enCuentaDeVendedor } from '@/lib/cuenta-licenciado';
 import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { NextResponse } from 'next/server';
 import { crearCheckoutAuditoria } from '@/lib/payments/cobros';
@@ -52,13 +53,13 @@ export async function POST(request: Request) {
 
   try {
     const vendedor = await vendedorDeLaPeticion(request);
-    const { url } = await crearCheckoutAuditoria({
+    const { url } = await enCuentaDeVendedor(vendedor, () => crearCheckoutAuditoria({
       vendedor,
       email,
       nombreContacto,
       restauranteNombre: restauranteNombre || undefined,
       origen,
-    });
+    }));
     return NextResponse.json({ url });
   } catch (error) {
     console.error('Error creando el checkout de Auditoría (order-bump):', error);

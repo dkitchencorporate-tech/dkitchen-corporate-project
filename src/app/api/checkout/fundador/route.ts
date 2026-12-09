@@ -1,3 +1,4 @@
+import { enCuentaDeVendedor } from '@/lib/cuenta-licenciado';
 import { NextResponse } from 'next/server';
 import { crearCheckoutFundador } from '@/lib/payments/cobros';
 import { leerAlta } from '@/lib/payments/alta';
@@ -20,7 +21,7 @@ export async function POST(request: Request) {
   if (!alta.ok) return alta.respuesta;
 
   try {
-    const { url } = await crearCheckoutFundador(alta.datos);
+    const { url } = await enCuentaDeVendedor(alta.datos.vendedor?.codigo, () => crearCheckoutFundador(alta.datos));
     return NextResponse.json({ url });
   } catch (error) {
     console.error('Error creando el checkout de Fundador:', error);

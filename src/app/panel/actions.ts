@@ -1,5 +1,6 @@
 'use server';
 
+import { enCuentaDeRestaurante } from '@/lib/cuenta-licenciado';
 import { PLANTILLAS, limpiarFirma } from '@/lib/composiciones';
 import { revalidatePath } from 'next/cache';
 import { claveDeLimite, limiteSuperado } from '@/lib/limite-frecuencia';
@@ -284,6 +285,8 @@ export async function iniciarCambioPlanAction(destino: 'ampliado' | 'sala'): Pro
   const actual = esPlanQr(restaurante.plan) ? restaurante.plan : 'basico';
   if (PLANES_QR.indexOf(destino) <= PLANES_QR.indexOf(actual)) throw new Error('Ya tienes ese plan o uno superior.');
   // La suscripción viva en Stripe: la nueva conserva su día de cobro y el webhook la cancela.
+  // 0136: si el local es cliente de un licenciado, todo ocurre en la cuenta Stripe del licenciado.
+  return enCuentaDeRestaurante(restaurante.id, async () => {
   const cliente = await clienteStripe(jwt, restaurante.id);
   const basica = cliente ? (await suscripcionesVivas(cliente).catch(() => [])).find((x) => ['qr-menu', 'enlace-admin', 'qr-upgrade'].includes(String(x.metadata?.producto))) : undefined;
   return crearCheckoutCambioPlan({
@@ -295,6 +298,7 @@ export async function iniciarCambioPlanAction(destino: 'ampliado' | 'sala'): Pro
     nombreContacto: identidad.nombre,
     origen: 'https://dkitchencorporate.es',
     suscripcionActual: basica?.id ?? null,
+  });
   });
 }
 
@@ -311,7 +315,7 @@ export async function portalFacturasAction(): Promise<{ url?: string; error?: st
     const { jwt, restaurante } = await requerirDueno();
     const cliente = await clienteStripe(jwt, restaurante.id);
     if (!cliente) return { error: 'Tu plan no tiene pagos con tarjeta todavía. Si necesitas una factura, escríbenos desde Soporte.' };
-    return { url: await urlPortalCliente(cliente, `${process.env.NEXT_PUBLIC_SITE_URL || 'https://dkitchencorporate.es'}/panel?pestana=plan`) };
+    return { url: await enCuentaDeRestaurante(restaurante.id, () => urlPortalCliente(cliente, `${process.env.NEXT_PUBLIC_SITE_URL || 'https://dkitchencorporate.es'}/panel?pestana=plan`)) };
   } catch (e) {
     console.error('Portal de Stripe falló', e);
     return { error: 'No se pudo abrir la gestión de pagos. Inténtalo en unos minutos.' };
@@ -328,12 +332,12 @@ export async function quedarmeConTodoAction(): Promise<{ url?: string; error?: s
     const { jwt, identidad, restaurante } = await requerirDueno();
     const p = await quedarmeConTodo(jwt, restaurante.id);
     const nombres: Record<string, string> = { pack_sala: 'Pack Sala', plano_mesas: 'Plano de mesas', app_sala: 'App de sala', conexion_tpv: 'Conexión TPV' };
-    const { url } = await crearCheckoutEnlaceAdmin({
+    const { url } = await enCuentaDeRestaurante(restaurante.id, () => crearCheckoutEnlaceAdmin({
       enlaceId: p.enlace, restauranteId: restaurante.id, restauranteNombre: restaurante.nombre, email: identidad.email,
       concepto: ['Plan Sala', ...p.servicios.map((x) => nombres[x] ?? x)].join(' + '),
       primerCentimos: p.primer, mensualCentimos: p.mensual, diasGratis: p.dias,
       origen: process.env.NEXT_PUBLIC_SITE_URL || 'https://dkitchencorporate.es',
-    });
+    }));
     await fijarUrlPrueba(jwt, p.enlace, url);
     return { url };
   } catch (e) {
@@ -524,10 +528,10 @@ export async function comprarServicioAction(servicio: Servicio): Promise<{ url: 
   if (item.requiereAmpliado && restaurante.plan === 'basico') throw new Error('Este extra requiere el plan Local.');
   const origen = process.env.NEXT_PUBLIC_SITE_URL || 'https://dkitchencorporate.es';
   await dbRegistrarOferta(jwt, servicio, 'aceptada').catch(() => {});
-  return crearCheckoutServicio({
+  return enCuentaDeRestaurante(restaurante.id, () => crearCheckoutServicio({
     servicio, nombre: item.nombre, tipo: item.tipo, precioCentimos: item.precioCentimos,
     restauranteId: restaurante.id, restauranteNombre: restaurante.nombre, email: identidad.email, origen,
-  });
+  }));
 }
 
 /**
@@ -542,11 +546,11 @@ export async function solicitarOfertaFechaAction(id: string): Promise<{ ok: true
     const s = await dbSolicitarOfertaFecha(jwt, id);
     const { pagosPausados } = await import('@/lib/payments/stripe');
     if (!pagosPausados()) {
-      const { url } = await crearCheckoutServicio({
+      const { url } = await enCuentaDeRestaurante(restaurante.id, () => crearCheckoutServicio({
         servicio: 'oferta_fecha', nombre: s.titulo, tipo: 'unico', precioCentimos: s.precio_centimos,
         restauranteId: restaurante.id, restauranteNombre: restaurante.nombre, email: identidad.email,
         origen: process.env.NEXT_PUBLIC_SITE_URL || 'https://dkitchencorporate.es',
-      });
+      }));
       return { ok: true, url };
     }
     const { enviarCorreoInterno, filasCorreo, escaparHtml } = await import('@/lib/email');
@@ -691,7 +695,7 @@ export async function solicitarBajaAction(motivo: string) {
   let cancelada: { ok: true; finPeriodo: number | null } | { ok: false; error: string } = { ok: false, error: 'Sin cliente de Stripe asociado' };
   try {
     const cliente = await clienteStripe(jwt, restaurante.id);
-    if (cliente) cancelada = await cancelarTodoAlFinalDelPeriodo(cliente);
+    if (cliente) cancelada = await enCuentaDeRestaurante(restaurante.id, () => cancelarTodoAlFinalDelPeriodo(cliente));
   } catch (e) {
     cancelada = { ok: false, error: `No se pudo leer el cliente de Stripe: ${e instanceof Error ? e.message : String(e)}` };
   }

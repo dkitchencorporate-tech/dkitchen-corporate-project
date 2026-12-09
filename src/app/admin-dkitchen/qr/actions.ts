@@ -1,5 +1,6 @@
 'use server';
 
+import { enCuentaDeRestaurante } from '@/lib/cuenta-licenciado';
 import { PLANTILLAS, limpiarFirma } from '@/lib/composiciones';
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
@@ -275,7 +276,7 @@ export async function crearEnlaceAction(d: { restauranteId: string; plan: string
   const concepto = [plan ? `Plan ${nombrePlan(plan)}` : null, ...servicios.map((s) => NOMBRES[s])].filter(Boolean).join(' + ');
   let url: string;
   try {
-    ({ url } = await crearCheckoutEnlaceAdmin({
+    ({ url } = await enCuentaDeRestaurante(d.restauranteId, () => crearCheckoutEnlaceAdmin({
       enlaceId: id, restauranteId: d.restauranteId, restauranteNombre: ficha.restaurante.nombre, email: ficha.email,
       concepto, primerCentimos: primer, mensualCentimos: mensual, origen: process.env.NEXT_PUBLIC_SITE_URL || 'https://dkitchencorporate.es',
     }));
@@ -333,7 +334,7 @@ export async function darDeBajaAction(formulario: FormData) {
   let stripeTxt = 'Sin suscripción en Stripe: baja inmediata.';
   const cliente = await clienteStripeAdmin(jwt, id);
   if (cliente) {
-    const r = await cancelarTodoAlFinalDelPeriodo(cliente);
+    const r = await enCuentaDeRestaurante(id, () => cancelarTodoAlFinalDelPeriodo(cliente));
     if (r.ok && r.finPeriodo) {
       fecha = new Date(r.finPeriodo * 1000).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
       stripeTxt = `Stripe: ${r.n} suscripción(es) cancelada(s) al final del periodo.`;
@@ -369,7 +370,7 @@ export async function anularBajaAction(formulario: FormData) {
   const id = uuid(formulario.get('restauranteId'));
   const cliente = await clienteStripeAdmin(jwt, id);
   if (cliente) {
-    const r = await reanudarTodo(cliente);
+    const r = await enCuentaDeRestaurante(id, () => reanudarTodo(cliente));
     if (!r.ok) throw new Error(`Stripe no respondió y la baja sigue programada: ${r.error}`);
   }
   await anularBaja(jwt, id);
@@ -385,7 +386,7 @@ export async function archivarAction(formulario: FormData) {
   // Cliente de PRUEBA archivado: sus suscripciones (cupón del 100 %) se cancelan ya en Stripe.
   if (archivar) {
     const cliente = await clienteStripeAdmin(jwt, id).catch(() => null);
-    if (cliente) await cancelarSuscripcionesDePrueba(cliente);
+    if (cliente) await enCuentaDeRestaurante(id, () => cancelarSuscripcionesDePrueba(cliente));
   }
   revalidatePath('/admin-dkitchen/qr');
   revalidatePath(`/admin-dkitchen/qr/${id}`);
@@ -673,7 +674,7 @@ export async function altaUnica4PasosAction(d: DatosAlta4Pasos, modo: 'previa' |
     });
 
     // B2.5 & C3: Convención sin IVA + soporte de mesesGratis, cupon y cuotas de Signature
-    const chk = await crearCheckoutEnlaceAdmin({
+    const chk = await enCuentaDeRestaurante(restauranteId, () => crearCheckoutEnlaceAdmin({
       enlaceId,
       restauranteId,
       restauranteNombre: local,

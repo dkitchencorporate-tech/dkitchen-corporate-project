@@ -1,3 +1,4 @@
+import { enCuentaDeVendedor } from '@/lib/cuenta-licenciado';
 import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { randomUUID } from 'node:crypto';
 import { BASE_OPERATIVA } from '@/lib/pricing-config';
@@ -79,7 +80,8 @@ export async function POST(request: Request) {
   }
 
   try {
-    const { url } = await crearCheckoutProductoDirecto({
+    // 0136: con el código de un licenciado con su cobro conectado, se cobra en SU cuenta (la licencia, nunca).
+    const { url } = await enCuentaDeVendedor(p.contrato === 'licencia' ? null : vendedor, () => crearCheckoutProductoDirecto({
       id: p.id, metadataPago: p.metadataPago, titulo: p.nombre, precio: p.precio, email, nombreContacto: nombre,
       restauranteNombre: negocio, telefono, detalle: txt(b.detalle, 60).replace(/[^a-z0-9 áéíóúñ-]/gi, ''),
       origen: new URL(request.url).origin,
@@ -88,7 +90,7 @@ export async function POST(request: Request) {
         : undefined,
       extra: vendedor ? { ...(extraExperience ?? {}), vendedor, vendedor_origen: 'enlace' } : extraExperience,
       ivaIncluido: p.ivaIncluido, mensual: p.mensual,
-    });
+    }));
     return NextResponse.json({ url });
   } catch (e) {
     console.error(`Error creando el checkout directo (${p.id}):`, e);

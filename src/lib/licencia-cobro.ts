@@ -1,0 +1,51 @@
+import 'server-only';
+import { comoAprovisionamiento, comoCliente } from '@/lib/db';
+import { stripe } from '@/lib/payments/stripe';
+
+export interface MiLicencia {
+  id: string; plan: 'vitalicia' | 'pro'; estado: string; codigo: string; nombre: string; email: string;
+  stripe_cuenta: string | null; cobro_listo: boolean; tarjeta_lista: boolean;
+  stripe_cliente: string | null; stripe_suscripcion: string | null;
+  garantia_hasta: string; pagado_en: string;
+  pasarelas: { pasarela: string; detalle: string; estado: string; respuesta: string | null; creado_en: string }[];
+  liquidaciones: { periodo: string; base: number; tarifa: number; estado: string; factura: string | null; detalle: { porCategoria?: Record<string, { base: number; pct: number; tarifa: number }> } }[];
+}
+
+/** La licencia del socio con sesión y 2FA (dk.licencia_mia, 0136). null = no es licenciado (o no hay base). */
+export async function miLicencia(jwt: string): Promise<MiLicencia | null> {
+  try {
+    return (await comoCliente(jwt, async (c) => (await c.query<{ l: MiLicencia | null }>('SELECT dk.licencia_mia() AS l')).rows[0]?.l ?? null));
+  } catch (e) {
+    console.error('Licencia: no se pudo leer la licencia del socio', e);
+    return null;
+  }
+}
+
+/** Comprobación al volver de Stripe (alta o tarjeta). Solo lectura en Stripe + anotación en la base. */
+export async function comprobarVuelta(jwt: string, sesionTarjeta?: string): Promise<void> {
+  const lic = await miLicencia(jwt);
+  if (!lic) return;
+  if (lic.stripe_cuenta) {
+    const a = await stripe('GET', `/accounts/${lic.stripe_cuenta}`).catch(() => null);
+    if (a) await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_marcar_cobro($1, $2)', [lic.stripe_cuenta, a.charges_enabled === true && a.details_submitted === true]));
+  }
+  if (lic.stripe_cliente) {
+    let pm: string | null = null;
+    if (sesionTarjeta && /^cs_[A-Za-z0-9_]+$/.test(sesionTarjeta)) {
+      const s = await stripe('GET', `/checkout/sessions/${sesionTarjeta}`, { expand: ['setup_intent'] }).catch(() => null);
+      if (s?.customer === lic.stripe_cliente && s.setup_intent?.status === 'succeeded') pm = String(s.setup_intent.payment_method);
+    }
+    const cli = await stripe('GET', `/customers/${lic.stripe_cliente}`).catch(() => null);
+    let actual: string | null = cli?.invoice_settings?.default_payment_method ?? null;
+    // Licencia Pro: la tarjeta de su cuota ya vale para la tarifa (sin pedirla otra vez).
+    if (!pm && !actual && lic.stripe_suscripcion) {
+      const sub = await stripe('GET', `/subscriptions/${lic.stripe_suscripcion}`).catch(() => null);
+      pm = sub?.default_payment_method ?? null;
+    }
+    if (pm && pm !== actual) {
+      await stripe('POST', `/customers/${lic.stripe_cliente}`, { invoice_settings: { default_payment_method: pm } });
+      actual = pm;
+    }
+    await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_marcar_tarjeta($1, $2)', [lic.id, Boolean(actual)]));
+  }
+}

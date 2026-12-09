@@ -1,5 +1,6 @@
 'use server';
 
+import { enCuentaDeRestaurante } from '@/lib/cuenta-licenciado';
 import { redirect } from 'next/navigation';
 import { comoAprovisionamiento } from '@/lib/db';
 import { crearCheckoutEnlaceAdmin } from '@/lib/payments/cobros';
@@ -26,7 +27,7 @@ export async function volverConMiCartaAction(formulario: FormData) {
     const p = await comoAprovisionamiento(async (c) => (await c.query<Preparado>('SELECT * FROM dk.vuelta_preparar($1)', [token])).rows[0]);
     if (!p?.email) throw new Error('La cuenta no tiene correo');
     // Una suscripción vieja todavía viva (p. ej. suspensión por impago) = doble cobro: lo resuelve una persona.
-    const vivas = p.cliente_stripe?.startsWith('cus_') ? await suscripcionesVivas(p.cliente_stripe) : [];
+    const vivas = p.cliente_stripe?.startsWith('cus_') ? await enCuentaDeRestaurante(p.restaurante_id, () => suscripcionesVivas(p.cliente_stripe!)) : [];
     if (vivas.length) {
       await enviarCorreoInterno(`VUELTA BLOQUEADA: ${p.nombre}`,
         `<p><strong>${escaparHtml(p.nombre)}</strong> (${escaparHtml(p.email)}) quiere volver, pero aún tiene ${vivas.length} suscripción(es) viva(s) en Stripe. Revisa el cobro y reactívalo desde Central.</p>`).catch(() => {});
@@ -34,10 +35,10 @@ export async function volverConMiCartaAction(formulario: FormData) {
     } else if (p.url) {
       destino = p.url;
     } else {
-      ({ url: destino } = await crearCheckoutEnlaceAdmin({
+      ({ url: destino } = await enCuentaDeRestaurante(p.restaurante_id, () => crearCheckoutEnlaceAdmin({
         enlaceId: p.enlace, restauranteId: p.restaurante_id, restauranteNombre: p.nombre, email: p.email,
         concepto: `Plan ${nombrePlan(p.plan)} · vuelta`, primerCentimos: p.centimos, mensualCentimos: p.centimos, origen: SITIO(),
-      }));
+      })));
       await comoAprovisionamiento((c) => c.query('SELECT dk.vuelta_fijar_url($1, $2)', [p.enlace, destino]));
       await enviarCorreoInterno(`VUELTA EN CURSO: ${p.nombre}`,
         `<p><strong>${escaparHtml(p.nombre)}</strong> (${escaparHtml(p.email)}) ha pulsado «Volver con mi carta» y va a pagar el plan ${escaparHtml(nombrePlan(p.plan))}. Si no termina el pago, merece una llamada.</p>`).catch(() => {});
@@ -59,7 +60,7 @@ export async function anularMiBajaAction(formulario: FormData) {
     if (!d) throw new Error('No hay una baja pendiente');
     // Como en Central: primero se reanuda la renovación en Stripe; si falla, la baja sigue en pie.
     if (d.stripe_customer_id) {
-      const r = await reanudarTodo(d.stripe_customer_id);
+      const r = await enCuentaDeRestaurante(d.restaurante_id, () => reanudarTodo(d.stripe_customer_id!));
       if (!r.ok) throw new Error(r.error);
     }
     await comoAprovisionamiento((c) => c.query('SELECT dk.vuelta_anular_baja($1)', [token]));
