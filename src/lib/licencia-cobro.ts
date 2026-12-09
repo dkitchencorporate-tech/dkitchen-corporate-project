@@ -6,7 +6,7 @@ export interface MiLicencia {
   id: string; plan: 'vitalicia' | 'pro'; estado: string; codigo: string; nombre: string; email: string;
   stripe_cuenta: string | null; cobro_listo: boolean; tarjeta_lista: boolean;
   stripe_cliente: string | null; stripe_suscripcion: string | null;
-  garantia_hasta: string; pagado_en: string;
+  garantia_hasta: string; pagado_en: string; prueba_cobro_en: string | null;
   pasarelas: { pasarela: string; detalle: string; estado: string; respuesta: string | null; creado_en: string }[];
   liquidaciones: { periodo: string; base: number; tarifa: number; estado: string; factura: string | null; detalle: { porCategoria?: Record<string, { base: number; pct: number; tarifa: number }> } }[];
 }

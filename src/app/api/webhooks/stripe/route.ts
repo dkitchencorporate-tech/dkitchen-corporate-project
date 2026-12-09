@@ -95,6 +95,41 @@ export async function POST(request: Request) {
     }
     const m = { ...(o?.metadata ?? {}), ...(o?.parent?.subscription_details?.metadata ?? {}) } as Record<string, string>;
     if (!m.producto && !o?.metadata?.suscripcion) return NextResponse.json({ recibido: true, ignorado: 'cobro ajeno del licenciado' });
+    // Control al momento (0136, P0001): solo valen los cobros que creó la Plataforma en su cuenta.
+    const ids = o?.object === 'invoice' ? [o.id, o.parent?.subscription_details?.subscription]
+      : o?.object === 'subscription' ? [o.id]
+      : o?.object === 'setup_intent' ? [o.metadata?.suscripcion] : null;
+    if (ids) {
+      const lista = ids.filter((x): x is string => typeof x === 'string' && /^(in|sub)_/.test(x));
+      const valido = lista.length > 0 && await comoAprovisionamiento(async (c) => (await c.query<{ v: boolean }>('SELECT dk.licencia_emitido_valido($1, $2) AS v', [cuenta, lista])).rows[0]?.v === true)
+        .catch((e) => { console.error('Licencia: no se pudo comprobar el cobro', e); return null; });
+      if (valido === null) return NextResponse.json({ error: 'Base no disponible' }, { status: 500 });
+      if (!valido) {
+        if (evento.type === 'invoice.paid') {
+          await enviarCorreoInterno(`LICENCIADO: cobro NO emitido por la Plataforma (${cuenta})`,
+            `<p>En la cuenta ${escaparHtml(cuenta)} se ha pagado la factura ${escaparHtml(String(o.number ?? o.id))} con metadata de producto «${escaparHtml(m.producto ?? '')}», pero no la creó la Plataforma. No se ha dado ningún alta. Revísalo en Central → Licenciados.</p>`).catch(() => {});
+        }
+        return NextResponse.json({ recibido: true, ignorado: 'cobro no emitido por la Plataforma' });
+      }
+    }
+    if (evento.type === 'invoice.paid' && Number(o.amount_paid ?? 0) > 0) {
+      const total = Number(o.total ?? 0);
+      const sinIva = Number(o.total_excluding_tax ?? o.subtotal_excluding_tax ?? o.subtotal ?? 0);
+      const base = total > 0 ? Math.round(sinIva * Math.min(1, Number(o.amount_paid) / total)) : 0;
+      await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_cobro_anotar($1, $2, $3, $4, $5, $6)',
+        [cuenta, String(o.id), m.producto ?? '', String(o.customer_name ?? o.customer_email ?? ''), base, Number(o.amount_paid)]))
+        .catch((e) => console.error('Licencia: no se pudo anotar el cobro al momento', e));
+    }
+    // Prueba de cobro de 1 € del licenciado (desde su Central): no es un alta.
+    if (m.producto === 'prueba-cobro') {
+      if (evento.type === 'invoice.paid') {
+        await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_prueba_ok($1, $2)', [cuenta, String(o.id)]))
+          .catch((e) => console.error('Licencia: no se pudo anotar la prueba de cobro', e));
+        await enviarCorreoInterno(`LICENCIADO: prueba de cobro de 1 € correcta (${cuenta})`,
+          `<p>La prueba de cobro ha entrado en la cuenta Stripe del licenciado (${escaparHtml(cuenta)}), factura ${escaparHtml(String(o.number ?? o.id))}. Su pasarela funciona.</p>`).catch(() => {});
+      }
+      return NextResponse.json({ recibido: true, prueba: true });
+    }
   } else if ((evento.type === 'invoice.paid' || evento.type === 'invoice.payment_failed') && o?.metadata?.producto === 'tarifa-uso') {
     // Factura de la tarifa de uso al licenciado (cuenta de DKitchen): solo se anota.
     await comoAprovisionamiento((c) => c.query('SELECT dk.liquidacion_por_factura($1, $2)', [String(o.id), evento.type === 'invoice.paid' ? 'pagada' : 'impagada']))

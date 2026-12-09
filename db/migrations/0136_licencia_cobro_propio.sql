@@ -12,6 +12,8 @@ ALTER TABLE public.licencias ADD COLUMN IF NOT EXISTS stripe_cuenta text UNIQUE 
 ALTER TABLE public.licencias ADD COLUMN IF NOT EXISTS cobro_listo boolean NOT NULL DEFAULT false;
 ALTER TABLE public.licencias ADD COLUMN IF NOT EXISTS cobro_revisado_en timestamptz;
 ALTER TABLE public.licencias ADD COLUMN IF NOT EXISTS tarjeta_lista boolean NOT NULL DEFAULT false;
+ALTER TABLE public.licencias ADD COLUMN IF NOT EXISTS prueba_cobro_en timestamptz;
+ALTER TABLE public.licencias ADD COLUMN IF NOT EXISTS prueba_cobro_factura text;
 
 -- 2 ─ Local ligado a la cuenta del licenciado que lo cobra
 ALTER TABLE public.restaurantes ADD COLUMN IF NOT EXISTS stripe_cuenta text CHECK (stripe_cuenta ~ '^acct_[A-Za-z0-9]+$');
@@ -58,7 +60,7 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog
       'id', l.id, 'plan', l.plan, 'estado', l.estado, 'codigo', s.codigo, 'nombre', s.nombre,
       'stripe_cuenta', l.stripe_cuenta, 'cobro_listo', l.cobro_listo, 'tarjeta_lista', l.tarjeta_lista,
       'stripe_cliente', l.stripe_cliente, 'stripe_suscripcion', l.stripe_suscripcion,
-      'garantia_hasta', l.garantia_hasta, 'pagado_en', l.pagado_en,
+      'garantia_hasta', l.garantia_hasta, 'pagado_en', l.pagado_en, 'prueba_cobro_en', l.prueba_cobro_en,
       'email', i.email,
       'pasarelas', coalesce((SELECT jsonb_agg(jsonb_build_object('pasarela', p.pasarela, 'detalle', p.detalle, 'estado', p.estado,
                      'respuesta', p.respuesta, 'creado_en', p.creado_en) ORDER BY p.creado_en DESC)
@@ -204,5 +206,103 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION dk.socio_responder_ticket(uuid, text, boolean) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION dk.socio_responder_ticket(uuid, text, boolean) TO dk_auth;
+
+-- 6 ─ Control al momento (regla antifraude P0001): solo cuenta lo que la Plataforma creó en la cuenta del licenciado.
+--     Una factura o suscripción hecha a mano en su Stripe, aunque copie nuestra metadata, nunca da un alta.
+CREATE TABLE IF NOT EXISTS public.licencia_emitidos (
+  id        text PRIMARY KEY CHECK (id ~ '^(in|sub)_[A-Za-z0-9]+$'),
+  cuenta    text NOT NULL,
+  creado_en timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.licencia_emitidos ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.licencia_emitidos FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON public.licencia_emitidos FROM PUBLIC, dk_anon, dk_auth, dk_app;
+
+-- Cada cobro que entra en la cuenta de un licenciado, al momento (lo ve Central sin esperar a fin de mes).
+CREATE TABLE IF NOT EXISTS public.licencia_cobros (
+  factura       text PRIMARY KEY,
+  cuenta        text NOT NULL,
+  producto      text NOT NULL,
+  cliente       text,
+  base_centimos integer NOT NULL CHECK (base_centimos >= 0),
+  total_centimos integer NOT NULL CHECK (total_centimos >= 0),
+  pagado_en     timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE public.licencia_cobros ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.licencia_cobros FORCE ROW LEVEL SECURITY;
+REVOKE ALL ON public.licencia_cobros FROM PUBLIC, dk_anon, dk_auth, dk_app;
+CREATE INDEX IF NOT EXISTS licencia_cobros_cuenta_idx ON public.licencia_cobros (cuenta, pagado_en DESC);
+
+
+CREATE OR REPLACE FUNCTION dk.licencia_emitido_anotar(p_cuenta text, p_id text)
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path TO pg_catalog AS $$
+  INSERT INTO public.licencia_emitidos (id, cuenta)
+  SELECT p_id, p_cuenta WHERE EXISTS (SELECT 1 FROM public.licencias WHERE stripe_cuenta = p_cuenta)
+  ON CONFLICT (id) DO NOTHING;
+$$;
+
+CREATE OR REPLACE FUNCTION dk.licencia_emitido_valido(p_cuenta text, p_ids text[])
+RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog AS $$
+  SELECT EXISTS (SELECT 1 FROM public.licencia_emitidos WHERE cuenta = p_cuenta AND id = ANY (p_ids));
+$$;
+
+CREATE OR REPLACE FUNCTION dk.licencia_cobro_anotar(p_cuenta text, p_factura text, p_producto text, p_cliente text, p_base integer, p_total integer)
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path TO pg_catalog AS $$
+  INSERT INTO public.licencia_cobros (factura, cuenta, producto, cliente, base_centimos, total_centimos)
+  VALUES (p_factura, p_cuenta, p_producto, left(p_cliente, 200), greatest(p_base, 0), greatest(p_total, 0))
+  ON CONFLICT (factura) DO NOTHING;
+$$;
+
+CREATE OR REPLACE FUNCTION dk.licencia_prueba_ok(p_cuenta text, p_factura text)
+RETURNS void LANGUAGE sql SECURITY DEFINER SET search_path TO pg_catalog AS $$
+  UPDATE public.licencias SET prueba_cobro_en = coalesce(prueba_cobro_en, now()), prueba_cobro_factura = coalesce(prueba_cobro_factura, p_factura)
+   WHERE stripe_cuenta = p_cuenta;
+$$;
+
+-- 7 ─ Central (dirección): licenciados, su cobro y lo que cobran al momento; respuesta a las solicitudes de pasarela.
+CREATE OR REPLACE FUNCTION dk.admin_licencias()
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path TO pg_catalog AS $$
+BEGIN
+  IF NOT coalesce(dk.es_direccion(), false) THEN RAISE EXCEPTION 'no autorizado' USING ERRCODE = '42501'; END IF;
+  RETURN coalesce((SELECT jsonb_agg(jsonb_build_object(
+      'id', l.id, 'nombre', s.nombre, 'codigo', s.codigo, 'email', i.email, 'plan', l.plan, 'estado', l.estado,
+      'pagado_en', l.pagado_en, 'garantia_hasta', l.garantia_hasta, 'stripe_cuenta', l.stripe_cuenta,
+      'cobro_listo', l.cobro_listo, 'tarjeta_lista', l.tarjeta_lista, 'prueba_cobro_en', l.prueba_cobro_en,
+      'locales', (SELECT count(*) FROM public.restaurantes r WHERE r.socio_id = l.id),
+      'mes_base', coalesce((SELECT sum(c.base_centimos) FROM public.licencia_cobros c WHERE c.cuenta = l.stripe_cuenta
+                             AND c.pagado_en >= date_trunc('month', now() AT TIME ZONE 'Europe/Madrid') AT TIME ZONE 'Europe/Madrid'
+                             AND c.producto <> 'prueba-cobro'), 0),
+      'cobros', coalesce((SELECT jsonb_agg(x ORDER BY x.pagado_en DESC) FROM (
+                   SELECT c.factura, c.producto, c.cliente, c.base_centimos, c.total_centimos, c.pagado_en
+                     FROM public.licencia_cobros c WHERE c.cuenta = l.stripe_cuenta ORDER BY c.pagado_en DESC LIMIT 15) x), '[]'::jsonb),
+      'pasarelas', coalesce((SELECT jsonb_agg(jsonb_build_object('id', p.id, 'pasarela', p.pasarela, 'detalle', p.detalle, 'estado', p.estado,
+                   'respuesta', p.respuesta, 'creado_en', p.creado_en) ORDER BY p.creado_en DESC) FROM public.licencia_pasarelas p WHERE p.licencia = l.id), '[]'::jsonb),
+      'liquidaciones', coalesce((SELECT jsonb_agg(jsonb_build_object('periodo', q.periodo, 'base', q.base_centimos, 'tarifa', q.tarifa_centimos,
+                   'estado', q.estado, 'factura', q.factura, 'error', q.error) ORDER BY q.periodo DESC) FROM public.licencia_liquidaciones q WHERE q.licencia = l.id), '[]'::jsonb)
+    ) ORDER BY l.pagado_en DESC)
+    FROM public.licencias l JOIN public.socios s ON s.id = l.id JOIN public.identidades i ON i.id = l.id), '[]'::jsonb);
+END $$;
+
+CREATE OR REPLACE FUNCTION dk.admin_pasarela_responder(p_id uuid, p_estado text, p_respuesta text)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog AS $$
+DECLARE v jsonb;
+BEGIN
+  IF NOT coalesce(dk.es_direccion(), false) THEN RAISE EXCEPTION 'no autorizado' USING ERRCODE = '42501'; END IF;
+  IF p_estado NOT IN ('aprobada', 'rechazada') THEN RAISE EXCEPTION 'Estado no válido' USING ERRCODE = '22023'; END IF;
+  UPDATE public.licencia_pasarelas p SET estado = p_estado, respuesta = left(btrim(coalesce(p_respuesta, '')), 600)
+   WHERE p.id = p_id
+  RETURNING jsonb_build_object('pasarela', p.pasarela, 'email', (SELECT i.email FROM public.identidades i WHERE i.id = p.licencia),
+                               'nombre', (SELECT s.nombre FROM public.socios s WHERE s.id = p.licencia)) INTO v;
+  IF v IS NULL THEN RAISE EXCEPTION 'Solicitud no encontrada' USING ERRCODE = 'P0002'; END IF;
+  INSERT INTO public.auditoria (identidad, accion, detalle) VALUES (dk.identidad_actual(), 'licencia.pasarela', jsonb_build_object('id', p_id, 'estado', p_estado));
+  RETURN v;
+END $$;
+
+REVOKE ALL ON FUNCTION dk.licencia_emitido_anotar(text, text), dk.licencia_emitido_valido(text, text[]),
+  dk.licencia_cobro_anotar(text, text, text, text, integer, integer), dk.licencia_prueba_ok(text, text),
+  dk.admin_licencias(), dk.admin_pasarela_responder(uuid, text, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION dk.licencia_emitido_anotar(text, text), dk.licencia_emitido_valido(text, text[]),
+  dk.licencia_cobro_anotar(text, text, text, text, integer, integer), dk.licencia_prueba_ok(text, text) TO dk_aprovisionamiento;
+GRANT EXECUTE ON FUNCTION dk.admin_licencias(), dk.admin_pasarela_responder(uuid, text, text) TO dk_auth;
 
 COMMIT;

@@ -1,5 +1,5 @@
 import 'server-only';
-import { stripe, refPago } from '@/lib/payments/stripe';
+import { stripe, refPago, cuentaActual } from '@/lib/payments/stripe';
 import { contratosDeCobro, contratoDe, rellenar, type Contrato } from '@/lib/contratos';
 
 /**
@@ -27,6 +27,8 @@ export type CobroDocumentado = {
   contratos: Contrato['id'][];
   valores: Record<string, string>;
   firmado: string;
+  /** 0136: cobro de un cliente de un licenciado (cláusula 6.1): el licenciado figura como proveedor. */
+  proveedor?: string;
 };
 
 /** Lee una factura pagada con todo lo necesario para sus contratos (null si no existe o no está pagada). */
@@ -66,7 +68,16 @@ export async function cobroDocumentado(factura: string): Promise<CobroDocumentad
     'desde el registro de aceptación al pagar': `${acepto}`,
     'Carta QR / Signature / Experience, desde la ficha': contratosDeCobro(meta).filter((c) => c !== 'encargado').map((c) => contratoDe(c).titulo.replace(/^Contrato (DKitchen )?/, '')).join(' · '),
   };
+  // 0136 (Alex, 09/12): cliente de un licenciado → el proveedor que vende y factura es el licenciado;
+  // DKitchen figura como titular de la Plataforma tecnológica (y sigue siendo el encargado del tratamiento).
+  let proveedor: string | undefined;
+  if (cuentaActual()) {
+    const a: O | null = await stripe('GET', '/account').catch(() => null);
+    const nombre = String(a?.business_profile?.name || a?.settings?.dashboard?.display_name || a?.email || 'el licenciado');
+    proveedor = `${nombre}${a?.email ? `, con el correo ${a.email}` : ''}, licenciado de Agencia DKitchen, que vende el servicio en su propio nombre, lo cobra y lo factura (en adelante, «el Proveedor»; en este contrato, las menciones a «DKitchen» referidas a la venta, el cobro, la facturación y la atención al Cliente se entienden hechas al Proveedor). La Plataforma tecnológica con la que se presta el servicio es de DKitchen (dkitchencorporate.es), que la mantiene y la actualiza`;
+  }
   return {
+    proveedor,
     factura, numero: String(f.number ?? factura), fecha: pagado, total: euros(Number(f.amount_paid ?? 0)),
     pdf: f.invoice_pdf ?? null, web: f.hosted_invoice_url ?? null,
     contratos: Number(f.amount_paid ?? 0) > 0 || meta.dk_prueba === '1' ? contratosDeCobro(meta) : [],
@@ -76,7 +87,9 @@ export async function cobroDocumentado(factura: string): Promise<CobroDocumentad
 
 /** El contrato `id` de un cobro, ya rellenado. */
 export function contratoRellenado(c: CobroDocumentado, id: Contrato['id']): Contrato {
-  return rellenar(contratoDe(id), c.valores);
+  const hoja = rellenar(contratoDe(id), c.valores);
+  // El encargo del tratamiento sigue siendo con DKitchen (titular de la Plataforma donde están los datos).
+  return c.proveedor && id !== 'encargado' ? { ...hoja, partes: [c.proveedor, hoja.partes[1]] } : hoja;
 }
 
 /** Facturas pagadas de un cliente de Stripe, la más reciente primero (para «Mis documentos»). */

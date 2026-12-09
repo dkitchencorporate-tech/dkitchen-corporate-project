@@ -3,7 +3,7 @@ import { exigirSocio } from '@/lib/guard-admin';
 import { comprobarVuelta, miLicencia } from '@/lib/licencia-cobro';
 import { LICENCIA } from '@/lib/pricing-config';
 import { calcularMes, NOMBRE_CATEGORIA, porcentajeTarifa, type Categoria } from '@/lib/tarifa-uso';
-import { conectarStripeAction, domiciliarTarjetaAction, pedirPasarelaAction } from './actions';
+import { conectarStripeAction, domiciliarTarjetaAction, pedirPasarelaAction, probarCobroAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,6 +16,8 @@ const ERRORES: Record<string, string> = {
   cliente: 'No encontramos el pago de tu licencia. Escríbenos y lo resolvemos.',
   pasarela: 'No se pudo enviar la solicitud. Revisa los datos y vuelve a intentarlo.',
   muchas: 'Ya tienes solicitudes pendientes: te respondemos antes de abrir otra.',
+  sincobro: 'Primero termina tu alta en Stripe: la prueba se cobra en tu cuenta.',
+  prueba: 'No se pudo preparar la prueba de cobro. Vuelve a intentarlo en unos minutos.',
 };
 const ESTADO_LIQ: Record<string, string> = { calculada: 'Calculada', sin_tarifa: 'Sin tarifa', facturada: 'Facturada · cargo en curso', pagada: 'Pagada', impagada: 'Pendiente de pago', error: 'En revisión' };
 const PASARELA: Record<string, string> = { sumup: 'SumUp', revolut: 'Revolut Business', kungfupay: 'KungfuPay', otra: 'Otra' };
@@ -25,7 +27,7 @@ const PASARELA: Record<string, string> = { sumup: 'SumUp', revolut: 'Revolut Bus
  * 1) su pasarela (su Stripe, a su nombre), 2) la tarjeta para la tarifa de uso, 3) el detalle mensual
  * de la tarifa (5.3: «el Licenciado ve el detalle en todo momento») y 4) solicitar otra pasarela.
  */
-export default async function CobroLicenciado({ searchParams }: { searchParams: Promise<{ vuelta?: string; reintentar?: string; tarjeta?: string; e?: string; ok?: string }> }) {
+export default async function CobroLicenciado({ searchParams }: { searchParams: Promise<{ vuelta?: string; reintentar?: string; tarjeta?: string; e?: string; ok?: string; prueba?: string }> }) {
   const sp = await searchParams;
   const jwt = await exigirSocio();
   if (sp.vuelta || sp.reintentar || sp.tarjeta) await comprobarVuelta(jwt, sp.tarjeta).catch((e) => console.error('Cobro: comprobación al volver', e));
@@ -54,6 +56,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
       </div>
 
       {sp.e && ERRORES[sp.e] && <p role="alert" className="rounded-2xl bg-vino/10 px-4 py-3 text-sm font-medium text-vino">{ERRORES[sp.e]}</p>}
+      {sp.prueba && <p role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{lic.prueba_cobro_en ? 'Prueba de cobro correcta: el euro ha entrado en tu Stripe, con tu factura.' : 'Pago hecho. Stripe tarda unos segundos en avisarnos: recarga la página y verás la prueba marcada.'}</p>}
       {sp.ok === 'pasarela' && <p role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">Solicitud enviada. Te respondemos por correo y la verás aquí abajo.</p>}
 
       {/* 1 · Pasarela */}
@@ -81,6 +84,13 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
           <div className="mt-4 space-y-2 text-sm text-white/75">
             <p>Las altas con tu código (Carta QR, Signature, Experience y Auditoría) se cobran en tu cuenta, y las cuotas de esos locales también.</p>
             <p>Ves tus cobros, facturas y transferencias en tu propio panel de Stripe. <strong className="text-white">Revolut Pay</strong>, Apple Pay o Google Pay se activan allí: Ajustes → Métodos de pago. Los que actives aparecen solos en el pago de tus clientes.</p>
+            <div className="mt-4 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+              <p className="font-semibold text-white">{lic.prueba_cobro_en ? '✓ Prueba de cobro hecha' : 'Haz tu prueba de cobro de 1 €'}</p>
+              <p className="mt-1 text-white/65">{lic.prueba_cobro_en
+                ? `Hecha el ${new Date(lic.prueba_cobro_en).toLocaleDateString('es-ES')}. Tu pasarela cobra a tu nombre y Central lo ve al momento.`
+                : 'Pagas 1 € (IVA incluido) con tu tarjeta en la misma página de pago que verán tus clientes. Entra en tu Stripe, con tu factura, y aquí queda marcado. No cuenta para la tarifa de uso y puedes devolvértelo desde tu Stripe.'}</p>
+              {!lic.prueba_cobro_en && <form action={probarCobroAction} className="mt-3"><button className="rounded-full bg-vino px-4 py-2.5 text-sm font-semibold text-white">Probar mi cobro (1 €)</button></form>}
+            </div>
             <a href="https://dashboard.stripe.com" target="_blank" rel="noopener noreferrer" className="mt-2 inline-block rounded-full px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 hover:ring-white/50">Abrir mi panel de Stripe</a>
           </div>
         )}

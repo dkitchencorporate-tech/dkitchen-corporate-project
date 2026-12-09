@@ -38,6 +38,18 @@ export function partirId(id: string): [string | null, string] {
   const m = /^(acct_[A-Za-z0-9]+)~(.+)$/.exec(id);
   return m ? [m[1], m[2]] : [null, id];
 }
+/**
+ * Control al momento (0136, antifraude P0001): todo cobro que la Plataforma crea en la cuenta de un licenciado
+ * queda anotado. El webhook solo da altas por cobros anotados: una factura hecha a mano en su Stripe no vale.
+ * Si no se puede anotar, el cobro no se ofrece (lanza): mejor un reintento que un alta sin control.
+ */
+async function anotarEmitido(id: string): Promise<void> {
+  const c = cuentaActual();
+  if (!c) return;
+  const { comoAprovisionamiento } = await import('@/lib/db');
+  await comoAprovisionamiento((q) => q.query('SELECT dk.licencia_emitido_anotar($1, $2)', [c, id]));
+}
+
 /** Id con su cuenta delante si se está trabajando en la cuenta de un licenciado. */
 export const idConCuenta = (id: string): string => { const c = cuentaActual(); return c && !id.includes('~') ? `${c}~${id}` : id; };
 
@@ -337,6 +349,7 @@ export async function crearFacturaUnica(cliente: string, lineas: Linea[], metada
     });
   }
   await stripe('POST', `/invoices/${factura.id}/finalize`, { auto_advance: false });
+  await anotarEmitido(String(factura.id));
   return factura.id as string;
 }
 
@@ -497,6 +510,7 @@ export async function crearSuscripcion(d: DatosSuscripcion): Promise<string> {
     metadata: limpiar({ ...d.metadata, [RECETA]: d.cuponTotal ? undefined : receta({ c: d.cuota, h: d.hoy ?? [], t: d.finPrueba ?? null, m: d.intervaloMeses ?? 1, ...(d.cupon ? { k: d.cupon } : {}) }) }),
     expand: ['latest_invoice'],
   });
+  await anotarEmitido(String(sub.id));
   // Hoy no se cobra nada (upgrade en prueba, enlace sin primer cobro): la
   // tarjeta se guarda con un SetupIntent propio, enlazado a la suscripción por
   // metadata; el webhook (setup_intent.succeeded) la deja como tarjeta de cobro.

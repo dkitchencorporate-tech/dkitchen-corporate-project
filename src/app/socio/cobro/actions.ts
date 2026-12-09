@@ -4,7 +4,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { exigirSocio } from '@/lib/guard-admin';
 import { comoCliente } from '@/lib/db';
-import { stripe } from '@/lib/payments/stripe';
+import { asegurarCliente, crearFacturaUnica, enCuenta, refPago, stripe } from '@/lib/payments/stripe';
 import { enviarCorreoInterno, escaparHtml, filasCorreo } from '@/lib/email';
 import { miLicencia } from '@/lib/licencia-cobro';
 
@@ -92,4 +92,28 @@ export async function pedirPasarelaAction(formulario: FormData) {
       ['Correo', lic.email], ['Licencia', lic.plan], ['Su Stripe', lic.cobro_listo ? 'conectado y activo' : lic.stripe_cuenta ? 'empezado, sin terminar' : 'sin conectar'], ['Detalle', detalle || '—']])}
      <p>Si se aprueba, lo que cobre por esa pasarela se declara en Central y se liquida en su factura mensual de la tarifa de uso.</p>`).catch((e) => console.error('Cobro: aviso de pasarela no enviado', e));
   redirect('/socio/cobro?ok=pasarela');
+}
+
+/**
+ * Prueba de cobro de 1 € (IVA incluido) en SU cuenta, pagada por él mismo en nuestra página de pago:
+ * comprueba de punta a punta que su pasarela cobra a su nombre y que Central lo ve al momento.
+ * No da ningún alta ni cuenta para la tarifa de uso. Puede devolvérsela desde su panel de Stripe.
+ */
+export async function probarCobroAction() {
+  const jwt = await exigirSocio();
+  const lic = await miLicencia(jwt);
+  if (!lic?.stripe_cuenta || !lic.cobro_listo) redirect('/socio/cobro?e=sincobro');
+  let r = '';
+  try {
+    r = await enCuenta(lic.stripe_cuenta, async () => {
+      const cliente = await asegurarCliente({ email: lic.email, nombre: lic.nombre });
+      const id = await crearFacturaUnica(cliente, [{ producto: 'dk_prueba_cobro', nombre: 'Prueba de cobro de la Plataforma', centimos: 100, ivaIncluido: true }],
+        { producto: 'prueba-cobro', email: lic.email, destino: '/socio/cobro?prueba=1' }, 'Prueba de cobro de 1 € (Agencia DKitchen)');
+      return refPago(id);
+    });
+  } catch (e) {
+    console.error('Cobro: no se pudo preparar la prueba de 1 €', e);
+    redirect('/socio/cobro?e=prueba');
+  }
+  redirect(`/pago?r=${encodeURIComponent(r)}`);
 }
