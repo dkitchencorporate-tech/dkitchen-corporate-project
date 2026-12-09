@@ -1,5 +1,6 @@
 import 'server-only';
 import { LECCIONES } from '@/lib/academia/lecciones';
+import { GUIAS, NOVEDADES } from '@/lib/academia/guias';
 import { LICENCIA, precioVitalicia } from '@/lib/pricing-config';
 import { leerJson, llamarGateway, type MensajeAyuda, type MensajeChat } from '@/lib/ayuda-ia';
 import type { RutaLicencia } from '@/lib/licencia-cobro';
@@ -45,7 +46,9 @@ function academia(): string {
       ? [`· ${p.titulo}: ${p.parrafos.join(' ')}${p.clave ? ` Clave: ${p.clave}` : ''}${p.bien?.length ? ` Bien: ${p.bien.join(' / ')}` : ''}${p.mal?.length ? ` Mal: ${p.mal.join(' / ')}` : ''}`]
       : []);
     return `## ${l.id} · ${l.titulo}\nObjetivo: ${l.objetivo}\n${teoria.join('\n')}`;
-  }).join('\n\n');
+  }).join('\n\n')
+    + '\n\n' + GUIAS.map((g) => `## ${g.id} · Guía: ${g.titulo} (${g.donde.texto})\n${g.pasos.map((p, i) => `${i + 1}. ${p}`).join('\n')}\nOjo: ${g.ojo.join(' / ')}`).join('\n\n')
+    + '\n\n## Consejos de la calle\n' + NOVEDADES.filter((n) => n.tipo !== 'novedad').map((n) => `· ${n.titulo}: ${n.texto}`).join('\n');
 }
 
 function licencia(): string {
