@@ -36,7 +36,7 @@ export async function volverConMiCartaAction(formulario: FormData) {
       destino = p.url;
     } else {
       ({ url: destino } = await enCuentaDeRestaurante(p.restaurante_id, () => crearCheckoutEnlaceAdmin({
-        enlaceId: p.enlace, restauranteId: p.restaurante_id, restauranteNombre: p.nombre, email: p.email,
+        enlaceId: p.enlace, restauranteId: p.restaurante_id, restauranteNombre: p.nombre, email: p.email!,
         concepto: `Plan ${nombrePlan(p.plan)} · vuelta`, primerCentimos: p.centimos, mensualCentimos: p.centimos, origen: SITIO(),
       })));
       await comoAprovisionamiento((c) => c.query('SELECT dk.vuelta_fijar_url($1, $2)', [p.enlace, destino]));

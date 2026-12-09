@@ -277,7 +277,7 @@ export async function crearEnlaceAction(d: { restauranteId: string; plan: string
   let url: string;
   try {
     ({ url } = await enCuentaDeRestaurante(d.restauranteId, () => crearCheckoutEnlaceAdmin({
-      enlaceId: id, restauranteId: d.restauranteId, restauranteNombre: ficha.restaurante.nombre, email: ficha.email,
+      enlaceId: id, restauranteId: d.restauranteId, restauranteNombre: ficha.restaurante.nombre, email: ficha.email!,
       concepto, primerCentimos: primer, mensualCentimos: mensual, origen: process.env.NEXT_PUBLIC_SITE_URL || 'https://dkitchencorporate.es',
     })));
   } catch (e) {
