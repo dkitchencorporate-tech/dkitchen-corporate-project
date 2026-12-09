@@ -38,7 +38,7 @@ export default async function Hoy({ searchParams }: { searchParams: Promise<{ e?
     <div className="space-y-6">
       <header>
         <p className={titulo}>Hoy · {fecha}</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">{pendientes ? `Tienes ${pendientes} ${pendientes === 1 ? 'cosa' : 'cosas'} para hoy` : 'Día libre de pendientes'}</h1>
+        <h1 className="font-display mt-1 text-3xl font-semibold">{bloqueo ? 'Hoy toca terminar tu puesta en marcha' : pendientes ? `Tienes ${pendientes} ${pendientes === 1 ? 'cosa' : 'cosas'} para hoy` : 'Sin pendientes para hoy'}</h1>
         <p className="mt-1 max-w-2xl text-sm text-pizarra">Por orden: lo que más vende primero. Al terminar cada cosa, márcala; lo que no hagas, pásalo a mañana para que no se pierda.</p>
       </header>
       <Avisos e={sp.e} ok={sp.ok} textoOk="Tarea guardada." />
@@ -61,7 +61,7 @@ export default async function Hoy({ searchParams }: { searchParams: Promise<{ e?
 
       {dia.calientes.length > 0 && (
         <section className={`${tarjeta} border-vino/40`}>
-          <p className={titulo}>1 · Han abierto tu propuesta</p>
+          <p className={titulo}>Han abierto tu propuesta</p>
           <p className="mt-1 text-sm text-pizarra">Es el mejor momento para llamar: la tienen fresca. Llama hoy, no mañana.</p>
           <ul className="mt-3 divide-y divide-linea">
             {dia.calientes.map((p) => (
@@ -76,7 +76,7 @@ export default async function Hoy({ searchParams }: { searchParams: Promise<{ e?
 
       {dia.seguimientos.length > 0 && (
         <section className={tarjeta}>
-          <p className={titulo}>2 · Seguimientos que tocan</p>
+          <p className={titulo}>Seguimientos que tocan</p>
           <ul className="mt-3 divide-y divide-linea">
             {dia.seguimientos.map((p) => (
               <li key={p.id} className="flex flex-wrap items-start justify-between gap-2 py-2.5 text-sm">
@@ -93,7 +93,7 @@ export default async function Hoy({ searchParams }: { searchParams: Promise<{ e?
 
       {dia.ruta.length > 0 && (
         <section className={tarjeta}>
-          <p className={titulo}>3 · Tu ruta de hoy</p>
+          <p className={titulo}>Tu ruta de hoy</p>
           <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-sm">
             {dia.ruta.map((p) => <li key={p.id}><Link href={`/socio/prospeccion/${p.id}`} className="font-semibold underline">{p.nombre}</Link>{p.direccion ? <span className="text-pizarra"> · {p.direccion}</span> : null}</li>)}
           </ol>
@@ -102,7 +102,7 @@ export default async function Hoy({ searchParams }: { searchParams: Promise<{ e?
 
       <section className={tarjeta}>
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <p className={titulo}>4 · Tareas de hoy</p>
+          <p className={titulo}>Tareas de hoy</p>
           <Link href="/socio/tareas" className="text-xs font-semibold text-vino underline">Todas mis tareas →</Link>
         </div>
         {dia.tareas.length
