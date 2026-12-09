@@ -65,7 +65,7 @@ export default function PuestaEnMarcha({ ruta, zona }: { ruta: RutaLicencia; zon
           {!certOk && <Link href="/academia" className={enlace}>{ruta.lecciones ? 'Seguir en la Academia →' : 'Empezar la Academia →'}</Link>}
         </Paso>
         <Paso n={5} titulo="Tus compromisos como licenciado" tiempo="5 min" ok={conductaOk} activo={siguiente === 5}>
-          <span className="block">El último paso: los 12 compromisos que protegen a tus clientes, tu trabajo y la Plataforma. Los lees y los aceptas, y se abren tus altas.</span>
+          <span className="block">El último paso: los compromisos que protegen a tus clientes, tu trabajo y la Plataforma. Los lees y los aceptas, y se abren tus altas.</span>
           <Link href="/socio/compromisos" className={enlace}>{conductaOk ? 'Consultarlos →' : siguiente === 5 ? 'Leer y aceptar →' : 'Leerlos ya →'}</Link>
         </Paso>
       </ol>

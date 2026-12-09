@@ -47,7 +47,7 @@ export default async function Compromisos({ searchParams }: { searchParams: Prom
       )}
 
       <section className={tarjeta}>
-        <h2 className="font-display text-xl font-semibold">Los 12 compromisos</h2>
+        <h2 className="font-display text-xl font-semibold">Tus {COMPROMISOS.length} compromisos</h2>
         <ol className="mt-4 space-y-4">
           {COMPROMISOS.map((c) => (
             <li key={c.n} className="flex gap-3">

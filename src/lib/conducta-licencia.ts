@@ -27,11 +27,9 @@ export const COMPROMISOS: Compromiso[] = [
     texto: 'Mientras tengas la licencia y durante los 12 meses siguientes a su fin, no ofreces a tus clientes productos que compitan con los de DKitchen ni les animas a dejar la Plataforma (contrato, cláusula 11.6).' },
   { n: 9, gravedad: 'grave', titulo: 'Atender a tus clientes',
     texto: 'Respondes los tickets de tus clientes y no ocultas devoluciones, reclamaciones ni disputas: si un cliente abre una disputa con su banco, avisas a DKitchen ese mismo día.' },
-  { n: 10, gravedad: 'grave', titulo: 'Prospectar dentro de la ley',
-    texto: 'Nada de spam, mensajes masivos sin permiso ni llamadas a quien no quiere publicidad. Sigues lo que enseña la Academia sobre la LSSI y la protección de datos.' },
-  { n: 11, gravedad: 'grave', titulo: 'Tu acceso es solo tuyo',
+  { n: 10, gravedad: 'grave', titulo: 'Tu acceso es solo tuyo',
     texto: 'No prestas tu acceso a Mi Agencia ni tu código a nadie. Si alguien trabaja contigo, lo pides a DKitchen para que tenga su propio acceso.' },
-  { n: 12, gravedad: 'muy grave', titulo: 'Cero fraude',
+  { n: 11, gravedad: 'muy grave', titulo: 'Cero fraude',
     texto: 'No cobras un servicio que no vas a dar, no suplantas a nadie y no usas la Plataforma para engañar a un cliente, a Stripe o a DKitchen.' },
 ];
 
