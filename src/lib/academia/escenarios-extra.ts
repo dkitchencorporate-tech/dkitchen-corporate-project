@@ -34,9 +34,9 @@ export const ESCENARIOS_EXTRA: EscenarioR[] = [
           { texto: `«Carta a ${e(QR_MENU.planes.basico.mensual)}/mes, que es lo más barato»`, puntos: 0, feedback: 'No cabe: Carta admite 6 mesas y 40 productos.', dim: 'prospector', sig: 'p4' },
           { texto: '«El primer mes gratis y luego ya vemos»', puntos: -5, feedback: '«Gratis» no existe.', regla: true, dim: 'cerrador', sig: 'p4' }] },
         { id: 'p4', situacion: 'La madre mira a la hija y dice: «Venga, probamos».', fin: true, opciones: [
-          { texto: `Alta desde tu móvil en 4 pasos, enlace de pago en el momento y les ofreces la puesta a punto a ${e(SERVICIOS_QR.puestaAPuntoBienvenida)}`, puntos: 10, feedback: 'Cierre en el momento con valor añadido.', dim: 'cerrador' },
+          { texto: `«Dar de alta a un local» desde tu Central, enlace de pago en el momento y les ofreces la puesta a punto a ${e(SERVICIOS_QR.puestaAPuntoBienvenida)}`, puntos: 10, feedback: 'Cierre en el momento con valor añadido.', dim: 'cerrador' },
           { texto: '«Les mando todo por correo esta noche»', puntos: 0, feedback: 'Un sí que se va a casa se enfría.', dim: 'cerrador' },
-          { texto: '«Págueme a mí y yo lo activo»', puntos: -5, feedback: 'Nunca tocas el dinero del cliente.', regla: true, dim: 'cerrador' }] },
+          { texto: '«Págueme a mí en mano y yo lo activo»', puntos: -5, feedback: 'Solo vale el pago en tu pasarela desde el alta oficial: en mano no se activa nada.', regla: true, dim: 'cerrador' }] },
         { id: 'fin-mal', situacion: 'La madre da la conversación por terminada. ¿Qué haces ahora?', fin: true, opciones: [
           { texto: 'Lo registras como perdido con nota y reintento en primavera (antes de la temporada de turistas)', puntos: 10, feedback: 'Cerrar bien también es trabajo: el reintento queda con motivo.', dim: 'prospector' },
           { texto: 'Le escribes a la hija por Instagram para que convenza a su madre', puntos: 0, feedback: 'Rodear a la decisora quema el local.', dim: 'digital' },
@@ -90,7 +90,7 @@ export const ESCENARIOS_EXTRA: EscenarioR[] = [
         { id: 'h4', situacion: '«Necesito que me lo mandes para enseñárselo a la propiedad».', fin: true, opciones: [
           { texto: 'Le dejas el enlace de su demo y una propuesta clara, y fijas fecha para cerrar con la propiedad presente', puntos: 10, feedback: 'Material para el último decisor y siguiente paso con fecha.', dim: 'cerrador' },
           { texto: '«Si no lo firma hoy, pierde el precio»', puntos: 0, feedback: 'Presión falsa ante un proceso legítimo.', dim: 'cerrador' },
-          { texto: 'Le aplicas un 15 % para que lo apruebe la propiedad', puntos: -5, feedback: 'Fuera de tu tope y sin OK.', regla: true, dim: 'cerrador' }] },
+          { texto: 'Le aplicas un 15 % para que lo apruebe la propiedad', puntos: -5, feedback: 'No rebajas la tarifa oficial: solo DKitchen aprueba una rebaja.', regla: true, dim: 'cerrador' }] },
         { id: 'h-fin', situacion: 'Un mes sin avances y sin acceso a la directora.', fin: true, opciones: [
           { texto: 'Perdido por falta de decisor (2 de 3), con reintento antes de la temporada alta y nota', puntos: 10, feedback: 'Correcto.', dim: 'prospector' },
           { texto: 'Te presentas en recepción cada semana', puntos: 0, feedback: 'Tu tiempo vale más.', dim: 'prospector' },

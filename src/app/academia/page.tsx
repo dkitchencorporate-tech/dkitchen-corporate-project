@@ -15,16 +15,17 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Academia · DKitchen', robots: { index: false, follow: false } };
 
 /**
- * Academia comercial (0112, 01/11): app aparte para comerciales. «En formación» solo ve esto; la base le
+ * Academia (0112, 01/11; desde el 09/12 enfocada a los licenciados de Agencia DKitchen, 0135-0136): app aparte. «En formación» solo ve esto; la base le
  * rechaza prospectar, dar altas y crear enlaces. Precios siempre de pricing-config (PRECIOS_TEXTO).
  */
 const MODULOS: Tarjeta[] = [
   { titulo: 'M1 · Carta QR', frente: 'La carta del local en el móvil: por cantidad, 3 planes.', dorso: [`Carta ${P.carta}/mes · 40 platos, 1 idioma`, `Local ${P.local}/mes · primer mes ${P.primerMes} · 2 idiomas · pedido desde la mesa`, `Sala ${P.sala}/mes · 3 idiomas, reservas`, `Fundador: Sala a ${P.fundMes}/mes, cobro ${P.fundTri} por trimestre`, 'Sin permanencia · garantía 30 días en Local'] },
   { titulo: 'M2 · Signature', frente: 'La app propia del restaurante, para siempre.', dorso: [`Entrada ${P.sigEntrada} o ${P.sigCuotas}`, `Fundador Signature ${P.sigFund} (nunca en cuotas) + ${P.sigFundMes}/mes el 1.er año`, 'Exclusivo: carrito propio y asistente con IA', 'Si deja de pagar, se lleva su app', 'Nunca: «gratis», «te quitamos Glovo»'] },
-  { titulo: 'M3 · Experience', frente: 'Eventos con entradas para los días flojos.', dorso: [`Primer evento ${P.exp1} · siendo cliente QR ${P.exp1Qr}`, 'Taquilla 100 % del local, con su Stripe', 'DKitchen: 0 % de comisión', 'Piloto hasta −50 % solo con OK de dirección', 'Nunca: «te llenamos el local»'] },
-  { titulo: 'M4 · Dark Kitchen', frente: 'Varias marcas de reparto desde una cocina.', dorso: ['Ruta A (desde cero) y Ruta B (por marca)', 'El comercial cualifica y agenda', 'No cierra precio: va a reunión'] },
-  { titulo: 'M5 · Lo que nunca se dice', frente: 'Las reglas que nada contradice.', dorso: ['DKitchen nunca cobra comisión', 'No se prometen resultados', 'Montaje gratis: nunca se anuncia', 'Ofertas solo de Central → Ofertas', 'Correo solo con consentimiento (LSSI)'] },
-  { titulo: 'Palancas', frente: 'Qué puedes usar sin pedir permiso.', dorso: [`Sin permiso: Local ${P.primerMes}, Fundador, ofertas de Central, hasta 5 %`, `Puesta a punto a ${P.puestaB} tras pagar`, 'Con OK de dirección: 6–10 %, montaje gratis, piloto Experience, Signature fraccionado'] },
+  { titulo: 'M3 · Experience', frente: 'Eventos con entradas para los días flojos.', dorso: [`Primer evento ${P.exp1} · siendo cliente QR ${P.exp1Qr}`, 'Taquilla 100 % del local, con su Stripe', 'DKitchen: 0 % de comisión', 'Piloto hasta −50 % solo con aprobación de DKitchen', 'Nunca: «te llenamos el local»'] },
+  { titulo: 'M4 · Dark Kitchen', frente: 'Varias marcas de reparto desde una cocina.', dorso: ['Ruta A (desde cero) y Ruta B (por marca)', 'Tú cualificas y agendas', 'No cierra precio: va a reunión'] },
+  { titulo: 'M5 · Lo que nunca se dice', frente: 'Las reglas que nada contradice.', dorso: ['DKitchen nunca cobra comisión', 'No se prometen resultados', 'Montaje gratis: nunca se anuncia', 'Solo ofertas publicadas por DKitchen', 'Correo solo con consentimiento (LSSI)'] },
+  { titulo: 'Palancas', frente: 'Lo que puedes usar y lo que se pide.', dorso: [`Públicas: Local ${P.primerMes}, Fundador, Signature en cuotas, ofertas publicadas por DKitchen`, `Puesta a punto a ${P.puestaB} tras pagar`, 'Tarifas oficiales: tú no las rebajas (6.4)', 'Casos especiales (montaje gratis, piloto Experience, hitos): pídelos a DKitchen desde tu Buzón'] },
+  { titulo: 'Tu cobro', frente: 'Cobras tú, con tu Stripe y a tu nombre.', dorso: ['Central → Cobro: crea o conecta tu Stripe hasta «Activo»', 'Prueba de cobro de 1 € antes de tu primera visita', 'Tarjeta domiciliada para la tarifa de uso (días 1 a 5)', 'Revolut Pay, Apple Pay o Google Pay: se activan en tu Stripe', 'Sin cobro en tu pasarela no hay alta'] },
 ];
 const PERFILES: Tarjeta[] = [
   ['Bar o local pequeño', 'Carta', '«¿Cuántas veces al día le preguntan qué hay?»', 'carta en pizarra o PDF, 1 camarero'],

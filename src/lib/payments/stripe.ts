@@ -558,7 +558,7 @@ export interface ResumenPago {
   cuenta: string | null;
   /** Código promocional aplicado (importe descontado hoy, sin IVA). */
   descuento: { codigo: string; centimos: number; texto: string } | null;
-  /** Si el cobro admite códigos (los creados antes del 07/10 no llevan receta). */
+  /** Si el cobro admite códigos. En la cuenta de un licenciado, nunca: tarifas oficiales (licencia, 6.4). */
   admiteCodigo: boolean;
   /** Si el cobro se puede rehacer idéntico (para ponerle los datos fiscales). */
   rehacible: boolean;
@@ -619,7 +619,7 @@ export async function resumenPago(idRef: string): Promise<ResumenPago | null> {
         estado: f.status === 'paid' ? 'pagado' : f.status === 'open' ? 'pendiente' : 'caducado',
         lineas: lineasDe(f), ...totalesDe(f), recurrente: null, metadata: f.metadata ?? {},
         email: f.customer_email ?? f.customer?.email ?? null, cliente: f.customer?.id ?? (typeof f.customer === 'string' ? f.customer : null), cuenta,
-        descuento: await descuentoDe(f.discounts, f), admiteCodigo: Boolean(recetaDe(f.metadata) && !recetaDe(f.metadata)?.k),
+        descuento: await descuentoDe(f.discounts, f), admiteCodigo: Boolean(!cuenta && recetaDe(f.metadata) && !recetaDe(f.metadata)?.k),
         rehacible: Boolean(recetaDe(f.metadata)), fiscal: fiscalDe(f),
       };
     }
@@ -650,7 +650,7 @@ export async function resumenPago(idRef: string): Promise<ResumenPago | null> {
       },
       metadata: s.metadata ?? {},
       email: s.customer?.email ?? null, cliente: s.customer?.id ?? (typeof s.customer === 'string' ? s.customer : null), cuenta,
-      descuento, admiteCodigo: Boolean(recetaDe(s.metadata) && !recetaDe(s.metadata)?.k),
+      descuento, admiteCodigo: Boolean(!cuenta && recetaDe(s.metadata) && !recetaDe(s.metadata)?.k),
       rehacible: Boolean(recetaDe(s.metadata)), fiscal: fiscalDe(f),
     };
   } catch (e) {
