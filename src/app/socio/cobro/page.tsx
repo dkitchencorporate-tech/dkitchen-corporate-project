@@ -3,7 +3,7 @@ import { exigirSocio } from '@/lib/guard-admin';
 import { comprobarVuelta, miLicencia } from '@/lib/licencia-cobro';
 import { LICENCIA } from '@/lib/pricing-config';
 import { calcularMes, NOMBRE_CATEGORIA, porcentajeTarifa, type Categoria } from '@/lib/tarifa-uso';
-import { conectarStripeAction, domiciliarTarjetaAction, pedirPasarelaAction, probarCobroAction } from './actions';
+import { conectarExistenteAction, conectarStripeAction, domiciliarTarjetaAction, pedirPasarelaAction, probarCobroAction } from './actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +18,8 @@ const ERRORES: Record<string, string> = {
   muchas: 'Ya tienes solicitudes pendientes: te respondemos antes de abrir otra.',
   sincobro: 'Primero termina tu alta en Stripe: la prueba se cobra en tu cuenta.',
   prueba: 'No se pudo preparar la prueba de cobro. Vuelve a intentarlo en unos minutos.',
+  cancelado: 'Has cancelado la conexión en Stripe. Puedes volver a intentarlo cuando quieras.',
+  otra: 'Ya tenías empezada otra cuenta de Stripe en tu Central. Escríbenos y la cambiamos.',
 };
 const ESTADO_LIQ: Record<string, string> = { calculada: 'Calculada', sin_tarifa: 'Sin tarifa', facturada: 'Facturada · cargo en curso', pagada: 'Pagada', impagada: 'Pendiente de pago', error: 'En revisión' };
 const PASARELA: Record<string, string> = { sumup: 'SumUp', revolut: 'Revolut Business', kungfupay: 'KungfuPay', otra: 'Otra' };
@@ -75,9 +77,16 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
               <li>2. Rellena tus datos (DNI o NIE, IBAN de tu cuenta y actividad). Tus credenciales son tuyas: DKitchen no las ve ni las guarda.</li>
               <li>3. Al terminar, Stripe te devuelve aquí y verás «Activo». Si Stripe pide revisar algo, te avisa por correo.</li>
             </ol>
-            <form action={conectarStripeAction} className="mt-5">
-              <button className="rounded-full bg-vino px-5 py-3 text-sm font-semibold text-white">{paso === 1 ? 'Continuar mi alta en Stripe' : 'Conectar mi Stripe'}</button>
-            </form>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <form action={conectarStripeAction}>
+                <button className="rounded-full bg-vino px-5 py-3 text-sm font-semibold text-white">{paso === 1 ? 'Continuar mi alta en Stripe' : 'Crear mi cuenta de Stripe'}</button>
+              </form>
+              {paso === 0 && process.env.STRIPE_CONNECT_CLIENT_ID && (
+                <form action={conectarExistenteAction}>
+                  <button className="rounded-full px-5 py-3 text-sm font-semibold text-white ring-1 ring-white/30 hover:ring-white/60">Ya tengo cuenta de Stripe: conectarla</button>
+                </form>
+              )}
+            </div>
             <p className="mt-3 text-xs text-white/50">Mientras no esté activo, las altas con tu código no se pueden cobrar a tu nombre. Termínalo antes de enseñar el alta a un local.</p>
           </>
         ) : (

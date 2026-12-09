@@ -1,6 +1,7 @@
 'use server';
 
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
+import { randomBytes } from 'node:crypto';
 import { redirect } from 'next/navigation';
 import { exigirSocio } from '@/lib/guard-admin';
 import { comoCliente } from '@/lib/db';
@@ -116,4 +117,18 @@ export async function probarCobroAction() {
     redirect('/socio/cobro?e=prueba');
   }
   redirect(`/pago?r=${encodeURIComponent(r)}`);
+}
+
+/** ¿Está activa la conexión de cuentas Stripe ya existentes? (id de cliente de Connect en STRIPE_CONNECT_CLIENT_ID) */
+export async function conectarExistenteAction() {
+  const jwt = await exigirSocio();
+  const lic = await miLicencia(jwt);
+  const id = process.env.STRIPE_CONNECT_CLIENT_ID;
+  if (!lic || lic.estado !== 'activa') redirect('/socio/cobro?e=licencia');
+  if (!id || lic.stripe_cuenta) redirect('/socio/cobro?e=stripe');
+  const estado = randomBytes(24).toString('hex');
+  (await cookies()).set('dk_oauth_stripe', estado, { path: '/socio/cobro', maxAge: 30 * 60, httpOnly: true, secure: true, sameSite: 'lax' });
+  const q = new URLSearchParams({ response_type: 'code', client_id: id, scope: 'read_write', state: estado,
+    redirect_uri: `${await origen()}/socio/cobro/oauth`, 'stripe_user[email]': lic.email, 'stripe_user[country]': 'ES' });
+  redirect(`https://connect.stripe.com/oauth/authorize?${q}`);
 }
