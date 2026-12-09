@@ -34,7 +34,7 @@ const nueva = () => `n${Date.now()}${contador++}`;
 
 /**
  * Editor de sala a pantalla completa (0028). Todo se edita en memoria y se
- * guarda UNA vez con «Guardar plano» (sin recargar el panel en cada arrastre).
+ * guarda UNA vez con «Guardar plano» (sin recargar el Admin en cada arrastre).
  * Mesas + paredes, divisiones, barra, puertas y zonas (con camarero y color)
  * para que cada camarero tenga su área si el local lo necesita.
  */

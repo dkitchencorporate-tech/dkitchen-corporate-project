@@ -5,7 +5,7 @@ import Lenis from 'lenis';
 
 /**
  * Scroll con inercia (Parte 7, Sección 2.1) — la base de todo lo demás. Se
- * monta solo en el layout de `(marketing)`, nunca en el panel de
+ * monta solo en el layout de `(marketing)`, nunca en el Admin de
  * administración ni en el dashboard: ahí prima la velocidad de uso operativo
  * sobre la experiencia editorial (misma frontera que ya traza ese layout).
  */

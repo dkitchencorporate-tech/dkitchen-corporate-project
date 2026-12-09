@@ -57,7 +57,7 @@ export async function crearSolicitudQrFisico(
         <p><strong>Tipo:</strong> ${escaparHtml(solicitud.tipo)} — <strong>Cantidad:</strong> ${solicitud.cantidad}</p>
         <p><strong>Envío a:</strong> ${escaparHtml(solicitud.direccion_envio)}</p>
         ${solicitud.notas ? `<p><strong>Notas:</strong> ${escaparHtml(solicitud.notas)}</p>` : ''}
-        <p>Responde con el presupuesto por email o WhatsApp y marca el estado desde el panel interno.</p>
+        <p>Responde con el presupuesto por email o WhatsApp y marca el estado desde el Admin interno.</p>
       </div>`
     );
   } catch (error) {

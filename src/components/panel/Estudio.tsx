@@ -55,7 +55,7 @@ export default function Estudio({
   const combos = platos.filter((p) => extra.get(p.id)?.esCombo);
 
   const ejecutar = (fn: () => Promise<unknown>, ok: string) => {
-    if (demo) { setAviso({ ok: true, texto: 'Esto es una demostración: en tu panel real este cambio se guardaría y aparecería en tu carta al momento.' }); return; }
+    if (demo) { setAviso({ ok: true, texto: 'Esto es una demostración: en tu Admin real este cambio se guardaría y aparecería en tu carta al momento.' }); return; }
     setAviso(null);
     iniciar(async () => {
       try {

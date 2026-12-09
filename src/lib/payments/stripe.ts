@@ -754,7 +754,7 @@ export async function registrarTerminos(idRef: string, ip: string, version: stri
 // Gestión posterior
 // ─────────────────────────────────────────────────────────────
 
-/** Baja desde el panel (H2): cancela al final del periodo pagado. Nunca lanza. */
+/** Baja desde el Admin (H2): cancela al final del periodo pagado. Nunca lanza. */
 export async function cancelarAlFinalDelPeriodo(suscripcion: string): Promise<{ ok: true; finPeriodo: number | null } | { ok: false; error: string }> {
   try {
     const s = await stripe('POST', `/subscriptions/${encodeURIComponent(suscripcion)}`, { cancel_at_period_end: true });
@@ -783,7 +783,7 @@ export async function suscripcionesVivas(cliente: string): Promise<ObjetoStripe[
 }
 
 /**
- * Baja desde el panel: cancela al final del periodo TODAS las suscripciones
+ * Baja desde el Admin: cancela al final del periodo TODAS las suscripciones
  * vivas del cliente (plan, módulos mensuales, upgrade). Nunca lanza.
  */
 export async function cancelarTodoAlFinalDelPeriodo(cliente: string): Promise<{ ok: true; finPeriodo: number | null; n: number } | { ok: false; error: string }> {

@@ -61,7 +61,7 @@ export function AvisoPrueba({ cobro }: { cobro: ResumenCobro | null }) {
           </p>
           <p className="mt-1.5 text-[15px] leading-relaxed">
             {vencida
-              ? <>Tu carta sigue visible para tus clientes, pero el panel está en solo lectura. Si te quedas hoy, pagas solo la parte proporcional hasta el día {cobro.dia_cobro} y recuperas todo al momento.</>
+              ? <>Tu carta sigue visible para tus clientes, pero el Admin está en solo lectura. Si te quedas hoy, pagas solo la parte proporcional hasta el día {cobro.dia_cobro} y recuperas todo al momento.</>
               : <>Tienes todo incluido, valorado en <strong>{euros(cobro.valor_mensual)}/mes</strong>, hasta el <strong>{fecha(cobro.prueba_hasta)}</strong>. Si te quedas antes, <strong>no pagas nada hasta el {fecha(cobro.cobro_si_paga_hoy)}</strong>.</>}
           </p>
         </div>

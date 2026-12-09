@@ -102,7 +102,7 @@ export async function leerAlta(request: Request, prefijoFreno: string): Promise<
 
   // Fallo 1 de la entrada 122: con un correo que ya tiene cuenta, el alta no se puede crear sola tras pagar.
   if (yaTieneCuenta) {
-    return { ok: false, respuesta: error('Este correo ya tiene cuenta en DKitchen. Entra en tu panel o usa otro correo para este local.', 409, 'email') };
+    return { ok: false, respuesta: error('Este correo ya tiene cuenta en DKitchen. Entra en tu Admin o usa otro correo para este local.', 409, 'email') };
   }
 
   return {

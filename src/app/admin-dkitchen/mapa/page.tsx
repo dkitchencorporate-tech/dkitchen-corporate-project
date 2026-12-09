@@ -19,7 +19,7 @@ export default async function Mapa({ searchParams }: { searchParams: Promise<Rec
   const r = sp.r;
   const dias = [7, 30, 90].includes(Number(sp.d)) ? Number(sp.d) : 30;
   const id = r && /^[0-9a-f-]{36}$/i.test(r) ? r : null;
-  // E4 (9703bd13): embudo de pago y seguimiento del panel como capas del mismo plano.
+  // E4 (9703bd13): embudo de pago y seguimiento del Admin como capas del mismo plano.
   const [mapa, calor, capas] = await Promise.all([leerMapa(jwt, id), leerCalor(jwt, dias), leerCapas(jwt, dias)]);
 
   return (

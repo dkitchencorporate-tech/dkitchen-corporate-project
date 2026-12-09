@@ -133,7 +133,7 @@ export async function KitImprimible({ d, pieza, mesas, base, volver }: { d: Dato
             {d.plan === 'sala'
               ? 'Con el plan Sala cada mesa tiene su QR: en metacrilato aguanta el servicio, se limpia con un paño y no se dobla.'
               : 'El papel sirve para empezar; el vinilo aguanta agua, grasa y bayeta durante años.'}
-            {' '}Lo pides desde tu panel y te lo enviamos a casa.
+            {' '}Lo pides desde tu Admin y te lo enviamos a casa.
           </p>
           <Link href="/panel?pestana=qr" className="mt-4 inline-block rounded-full bg-vino px-5 py-2.5 text-sm font-semibold text-white">Pedir mi QR impreso →</Link>
         </aside>

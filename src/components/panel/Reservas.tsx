@@ -17,7 +17,7 @@ const ESTILO: Record<Reserva['estado'], string> = {
   cancelada: 'bg-papel text-niebla',
 };
 
-/** Reservas recibidas desde la carta (plan Ampliado). En vivo desde B4: la lista llega refrescada del panel. */
+/** Reservas recibidas desde la carta (plan Ampliado). En vivo desde B4: la lista llega refrescada del Admin. */
 export default function Reservas({ reservas, whatsapp, abrirId = null, onAbierta }: { reservas: Reserva[]; whatsapp: string | null; abrirId?: string | null; onAbierta?: () => void }) {
   const [abierta, setAbiertaBase] = useState<Reserva | null>(null);
   const setAbierta = (r: Reserva | null) => { if (r) marcarReservasVistas([r.id]); setAbiertaBase(r); };

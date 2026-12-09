@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import { ENTRADA, ENTRADA_COMPLETA, NOMBRE_PUERTA, type Puerta } from '@/lib/puertas';
 import ReenviarAcceso from '@/components/pago/ReenviarAcceso';
 
 const SEGUNDOS_REDIRECCION = 4;
@@ -88,7 +89,8 @@ function CampoContrasena({
   );
 }
 
-export default function FormularioNuevaContrasena() {
+export default function FormularioNuevaContrasena({ puerta = 'admin' }: { puerta?: Puerta }) {
+  const entrada = puerta === 'admin' ? ENTRADA.admin : ENTRADA_COMPLETA[puerta];
   const router = useRouter();
   const searchParams = useSearchParams();
   const token = searchParams.get('token') ?? '';
@@ -106,7 +108,7 @@ export default function FormularioNuevaContrasena() {
   useEffect(() => {
     if (!hecho) return;
     if (segundosRestantes <= 0) {
-      router.push('/panel/iniciar-sesion');
+      if (entrada.startsWith('http')) window.location.assign(entrada); else router.push(entrada);
       return;
     }
     const temporizador = setTimeout(() => setSegundosRestantes((s) => s - 1), 1000);
@@ -135,10 +137,10 @@ export default function FormularioNuevaContrasena() {
       <div className="text-center bg-green-50 border border-green-200 rounded-xl p-6">
         <p className="text-green-700 font-bold mb-2">Contraseña fijada.</p>
         <p className="text-gray-600 text-sm mb-5">
-          Ya puedes iniciar sesión en tu panel con tu correo y esta contraseña.
+          Ya puedes entrar en {NOMBRE_PUERTA[puerta]} con tu correo y esta contraseña.
         </p>
         <a
-          href="/panel/iniciar-sesion"
+          href={entrada}
           className="inline-block w-full bg-vino text-white font-black py-3.5 rounded-full hover:bg-orange-600 transition-colors"
         >
           Iniciar sesión ahora

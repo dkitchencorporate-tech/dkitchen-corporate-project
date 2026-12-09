@@ -40,7 +40,7 @@ export default async function MisDocumentos() {
   return (
     <main className="min-h-screen bg-crema px-4 py-10 text-tinta sm:px-6">
       <div className="mx-auto max-w-3xl space-y-6">
-        <Link href="/panel" className="text-sm font-semibold text-vino underline-offset-2 hover:underline">← Volver al panel</Link>
+        <Link href="/panel" className="text-sm font-semibold text-vino underline-offset-2 hover:underline">← Volver al Admin</Link>
         <header className="relative overflow-hidden rounded-[28px] bg-noche p-6 text-white sm:p-8">
           <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-vino/50 blur-3xl" />
           <p className="relative text-xs font-semibold uppercase tracking-[0.25em] text-oro">Tu cuenta</p>

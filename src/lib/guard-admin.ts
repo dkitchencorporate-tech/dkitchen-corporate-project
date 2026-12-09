@@ -1,4 +1,6 @@
 import 'server-only';
+import { headers } from 'next/headers';
+import { ENTRADA, esHostAgencia } from '@/lib/puertas';
 import { redirect } from 'next/navigation';
 import { comoCliente, SesionNoValida } from '@/lib/db';
 import { obtenerJwtDeSesion } from '@/lib/sesion';
@@ -43,7 +45,7 @@ export async function estadoAdmin(jwt: string): Promise<EstadoAdmin> {
  */
 export async function exigirAdmin(): Promise<string> {
   const jwt = await obtenerJwtDeSesion().catch(() => null);
-  if (!jwt) redirect('/panel/iniciar-sesion');
+  if (!jwt) redirect(await entradaParaEstaPeticion());
 
   const estado = await estadoAdmin(jwt);
   if (estado === 'ok') return jwt;
@@ -71,7 +73,7 @@ export async function esAcademia(jwt: string): Promise<boolean> {
 /** Puerta de /academia (0112 + 0135): equipo o licenciado, con 2FA; sin 2FA → /acceso-seguro. */
 export async function exigirAcademia(): Promise<string> {
   const jwt = await obtenerJwtDeSesion().catch(() => null);
-  if (!jwt) redirect('/panel/iniciar-sesion');
+  if (!jwt) redirect(await entradaParaEstaPeticion());
   if (await esAcademia(jwt)) return jwt;
   const i = await estadoInterno(jwt);
   if (i.estado === 'pendiente' || i.estado === 'sin_configurar') redirect('/acceso-seguro');
@@ -81,10 +83,16 @@ export async function exigirAcademia(): Promise<string> {
 /** Puerta de /socio: rol socio activo + el mismo 2FA que Central (dk.es_socio, 0052). */
 export async function exigirSocio(): Promise<string> {
   const jwt = await obtenerJwtDeSesion().catch(() => null);
-  if (!jwt) redirect('/panel/iniciar-sesion');
+  if (!jwt) redirect(await entradaParaEstaPeticion());
 
   const i = await estadoInterno(jwt);
   if (i.tipo === 'socio' && i.estado === 'ok') return jwt;
   if (i.tipo === 'socio') redirect('/acceso-seguro');
   redirect('/panel');
+}
+
+/** 0138: sin sesión, a la puerta que toca según el sitio: Mi Agencia en su subdominio; si no, Central. */
+export async function entradaParaEstaPeticion(): Promise<string> {
+  const h = await headers();
+  return esHostAgencia(h.get('x-forwarded-host') ?? h.get('host')) ? ENTRADA.agencia : ENTRADA.central;
 }

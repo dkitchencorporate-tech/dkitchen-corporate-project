@@ -23,7 +23,7 @@ import { estadoInterno } from '@/lib/guard-admin';
 import { miSocio } from '@/lib/socio';
 
 export const dynamic = 'force-dynamic';
-// 17/10: la pantalla de acceso al panel no debe salir en Google.
+// 17/10: la pantalla de acceso al Admin no debe salir en Google.
 export const metadata = { robots: { index: false, follow: false } };
 // La creación de imágenes con IA puede tardar hasta un minuto, y la ayuda en modo agente (0080) espera hasta 100 s.
 export const maxDuration = 120;
@@ -69,7 +69,7 @@ export default async function Panel() {
     }
 
     // Puesta a punto del socio (0052): lo que es solo del dueño (cobro, reservas, operativa)
-    // la base se lo niega; en Modo Soporte de Dirección se carga el panel completo.
+    // la base se lo niega; en Modo Soporte de Dirección se carga el Admin completo.
     const puesta = restaurante.puestaAPunto === true && restaurante.soporte !== true;
     const soporteO = <T,>(p: Promise<T>, vacio: T): Promise<T> => (restaurante.soporte ? p.catch(() => vacio) : p);
     const suave = <T,>(p: Promise<T>, vacio: T): Promise<T> => (puesta || restaurante.soporte ? p.catch(() => vacio) : p);
@@ -130,7 +130,7 @@ export default async function Panel() {
     return (
       <div className="min-h-screen bg-crema flex items-center justify-center px-6 text-center">
         <div className="max-w-md">
-          <h1 className="text-xl font-bold text-carbon mb-2">No hemos podido cargar tu panel</h1>
+          <h1 className="text-xl font-bold text-carbon mb-2">No hemos podido cargar tu Admin</h1>
           <p className="text-niebla text-sm">Recarga la página en unos segundos. Si persiste, escríbenos por WhatsApp.</p>
         </div>
       </div>

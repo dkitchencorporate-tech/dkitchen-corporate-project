@@ -218,7 +218,7 @@ export default function CrmFicha({ base, f, aviso, ok, comerciales }: {
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-vino">
                 2. Simulador de Sala para el Dueño (público, sin iniciar sesión)
               </p>
-              <p className="mt-0.5 text-xs text-niebla">Para que el hostelero pruebe el panel y el comandero de mesas sin pedirle clave.</p>
+              <p className="mt-0.5 text-xs text-niebla">Para que el hostelero pruebe el Admin y el comandero de mesas sin pedirle clave.</p>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
                 <a
                   href={`/demo/panel?local=${f.cliente_slug}&preview=1`}

@@ -241,7 +241,7 @@ export const CIUDADES: Ciudad[] = [
 /** Preguntas comunes a todas las ciudades (se añaden tras las propias). */
 export const PREGUNTAS_COMUNES: [string, string][] = [
   ['¿Cuánto cuesta la carta digital QR?', `${C.nombre}, ${C.mensual} € al mes; ${L.nombre}, ${L.mensual} € (pedido desde la mesa, reseñas de toda la mesa, reservas y dos idiomas); ${S.nombre}, ${S.mensual} € (plano de mesas, camareros y tres idiomas). El primer mes de ${L.nombre} cuesta ${QR_MENU.primerMes} €. Precios sin IVA.`],
-  ['¿Hay permanencia?', 'No. Pagas mes a mes y cancelas cuando quieras desde tu panel, sin llamar a nadie.'],
+  ['¿Hay permanencia?', 'No. Pagas mes a mes y cancelas cuando quieras desde tu Admin, sin llamar a nadie.'],
   ['¿Hace falta que vengáis al local?', 'No. Nos mandas una foto de tu carta y te la dejamos montada a distancia; tú solo pones el QR en las mesas.'],
 ];
 

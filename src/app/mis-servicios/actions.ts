@@ -55,7 +55,7 @@ export async function datosAction(f: FormData) {
     redirect(`/mis-servicios?e=base#s-${s.id}`);
   }
   await enviarCorreoInterno(`DATOS DEL CLIENTE: ${s.negocio ?? s.producto}`,
-    `<p>El cliente ha enviado sus datos de <strong>${escaparHtml(s.producto)}</strong> desde su panel.</p>${filasCorreo(Object.entries(datos).map(([k, v]) => [k, String(v)]))}`).catch(() => {});
+    `<p>El cliente ha enviado sus datos de <strong>${escaparHtml(s.producto)}</strong> desde su Admin.</p>${filasCorreo(Object.entries(datos).map(([k, v]) => [k, String(v)]))}`).catch(() => {});
   revalidatePath('/mis-servicios');
   redirect(`/mis-servicios?ok=datos#s-${s.id}`);
 }

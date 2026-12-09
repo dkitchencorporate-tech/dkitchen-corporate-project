@@ -25,9 +25,9 @@ const MODULOS: { id: Servicio; titulo: string; resuelve: string; como: string; i
 ];
 
 /**
- * Mejoras (R5, 28/10/2026, karc0): la ÚNICA zona del panel donde se compra algo. Arriba, las ofertas
+ * Mejoras (R5, 28/10/2026, karc0): la ÚNICA zona del Admin donde se compra algo. Arriba, las ofertas
  * por fecha que Central tiene encendidas hoy (0105); después, los extras de pago único (bono de 50 fotos,
- * idioma extra, puesta a punto) y lo que ya trae el plan. El resto del panel enlaza aquí.
+ * idioma extra, puesta a punto) y lo que ya trae el plan. El resto del Admin enlaza aquí.
  */
 export default function Mejoras({ restaurante, servicios, demo = false }: { restaurante: MiRestaurante; servicios: EstadoServicios; demo?: boolean }) {
   const [pendiente, iniciar] = useTransition();
@@ -168,7 +168,7 @@ function OfertasTemporada({ ofertas, demo }: { ofertas: OfertaFecha[]; demo: boo
 
   async function pedir(o: OfertaFecha) {
     setError(null);
-    if (demo) { setError('En la demo no se puede pedir. En tu panel real, nos llega tu solicitud al momento.'); return; }
+    if (demo) { setError('En la demo no se puede pedir. En tu Admin real, nos llega tu solicitud al momento.'); return; }
     setEnviando(o.id);
     const r = await solicitarOfertaFechaAction(o.id).catch(() => ({ ok: false as const, error: 'No se pudo enviar. Inténtalo en unos segundos.' }));
     if (r.ok && r.url) { window.location.href = r.url; return; }

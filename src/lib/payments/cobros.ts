@@ -255,7 +255,7 @@ export async function crearCheckoutServicio(datos: {
   restauranteNombre: string;
   email: string;
   origen: string;
-  /** Página de vuelta tras pagar (por defecto, el panel). */
+  /** Página de vuelta tras pagar (por defecto, el Admin). */
   destino?: string;
   /** Cliente de Stripe ya conocido (upsell tras el alta): no se vuelve a buscar. */
   clienteStripe?: string;

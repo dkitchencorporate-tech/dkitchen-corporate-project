@@ -560,7 +560,7 @@ function GestionMesa({ tipo, mesa, color, ocupado, onCancelar, onConfirmar }: {
   );
 }
 
-/** Reservas para el encargado (B4): hoy y próximos días, solo lectura. Confirmar o cancelar es del panel del dueño. */
+/** Reservas para el encargado (B4): hoy y próximos días, solo lectura. Confirmar o cancelar es del Admin del dueño. */
 function ReservasApp({ reservas, color }: { reservas: ReservaSala[]; color: string }) {
   const hoy = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
   const dia = (iso: string) => new Intl.DateTimeFormat('es-ES', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
@@ -568,7 +568,7 @@ function ReservasApp({ reservas, color }: { reservas: ReservaSala[]; color: stri
   if (!reservas.length) return <p className="rounded-2xl bg-white p-8 text-center text-sm text-black/50">No hay reservas de hoy en adelante.</p>;
   return (
     <section className="space-y-4">
-      <p className="text-xs text-black/50">Se actualizan solas. Confirmar o cancelar se hace desde el panel del local.</p>
+      <p className="text-xs text-black/50">Se actualizan solas. Confirmar o cancelar se hace desde el Admin del local.</p>
       {Object.entries(grupos).map(([fecha, lista]) => (
         <div key={fecha} className="space-y-2">
           <h2 className="text-xs font-bold uppercase tracking-wider text-black/50">{fecha === hoy ? 'Hoy' : dia(fecha)} · {lista.reduce((n, r) => n + r.personas, 0)} pax</h2>

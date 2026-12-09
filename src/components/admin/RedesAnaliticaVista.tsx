@@ -92,7 +92,7 @@ export default function RedesAnaliticaVista({
       <section className="rounded-[22px] border border-linea bg-white p-5">
         <h2 className="text-base font-semibold">Subir capturas de resultados</h2>
         <p className="mt-1 text-xs text-niebla">
-          Sube las capturas del panel profesional (Instagram, Facebook, TikTok o resumen general) y anota lo relevante. Puedes elegir archivos, arrastrarlos o pegarlos con Ctrl+V.
+          Sube las capturas del Admin profesional (Instagram, Facebook, TikTok o resumen general) y anota lo relevante. Puedes elegir archivos, arrastrarlos o pegarlos con Ctrl+V.
         </p>
 
         <form ref={formCrearRef} action={crearAction} className="mt-4 space-y-4">

@@ -24,8 +24,8 @@ export async function responderPasarelaAction(f: FormData) {
   }
   if (d?.email) {
     await enviarCorreoCliente(d.email, `Tu solicitud de ${NOMBRES[d.pasarela] ?? 'pasarela'}: ${estado === 'aprobada' ? 'aprobada' : 'no aprobada'}`,
-      `<p>Hola ${escaparHtml(d.nombre)}:</p><p>Tu solicitud para cobrar también con <strong>${escaparHtml(NOMBRES[d.pasarela] ?? 'otra pasarela')}</strong> está <strong>${estado === 'aprobada' ? 'aprobada' : 'no aprobada'}</strong>.</p>${respuesta ? `<p style="white-space:pre-wrap">${escaparHtml(respuesta)}</p>` : ''}<p>Lo tienes también en tu Central, sección «Cobro».</p>`,
-      { titulo: 'Respuesta a tu solicitud', boton: { texto: 'Abrir mi Central', url: 'https://dkitchencorporate.es/socio/cobro' } }).catch((e) => console.error('Licenciados: aviso no enviado', e));
+      `<p>Hola ${escaparHtml(d.nombre)}:</p><p>Tu solicitud para cobrar también con <strong>${escaparHtml(NOMBRES[d.pasarela] ?? 'otra pasarela')}</strong> está <strong>${estado === 'aprobada' ? 'aprobada' : 'no aprobada'}</strong>.</p>${respuesta ? `<p style="white-space:pre-wrap">${escaparHtml(respuesta)}</p>` : ''}<p>Lo tienes también en Mi Agencia, sección «Cobro».</p>`,
+      { titulo: 'Respuesta a tu solicitud', boton: { texto: 'Abrir Mi Agencia', url: 'https://agencia.dkitchencorporate.es/socio/cobro' } }).catch((e) => console.error('Licenciados: aviso no enviado', e));
   }
   revalidatePath(RUTA);
   redirect(`${RUTA}?ok=1`);

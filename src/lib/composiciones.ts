@@ -1,6 +1,6 @@
 /**
  * Cartas de autor (R3, 0096): composiciones y firma. Módulo sin 'use client'
- * para que lo lean igual la carta pública (servidor), el panel y Central.
+ * para que lo lean igual la carta pública (servidor), el Admin y Central.
  */
 export type Composicion = 'gastro' | 'taberna' | 'urbano';
 export const COMPOSICIONES: Composicion[] = ['gastro', 'taberna', 'urbano'];
@@ -40,7 +40,7 @@ export function limpiarFirma(f: unknown): Firma {
  * DISEÑO DE AUTOR AUTOMÁTICO (26/10, karc0): «que cada cliente nuevo tenga el diseño del más alto nivel
  * sin que intercedamos a mano». Toda carta sin composición elegida (plantilla por defecto 'clasica' y las
  * antiguas visual/express/editorial) sale con la composición que corresponde a su tipo de local, deducida
- * de su nombre, descripción, secciones y platos. Central y el panel siguen pudiendo fijar cualquiera.
+ * de su nombre, descripción, secciones y platos. Central y el Admin siguen pudiendo fijar cualquiera.
  */
 const PISTAS: Record<Composicion, string[]> = {
   urbano: ['burger', 'hamburgues', 'smash', 'pizza', 'fries', 'patatas fritas', 'papas', 'kebab', 'street', 'hot dog', 'perrito', 'taco', 'wings', 'alitas', 'pollo frito', 'crispy', 'sandwich', 'bocata', 'food truck', 'dark kitchen', 'nachos', 'loaded', 'bowl', 'shake', 'batido', 'pulled'],

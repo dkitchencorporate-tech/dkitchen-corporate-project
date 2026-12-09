@@ -6,7 +6,7 @@ import type { FilaInforme } from '@/lib/sala';
 import { equipoAction, crearMiembroAction, editarMiembroAction, regenerarEnlaceAction, asignarZonaAction } from '@/app/panel/actions';
 import EquipoGestion, { type OpsEquipo, type RespEquipo } from '@/components/sala/EquipoGestion';
 
-/** Datos de ejemplo para la demo pública del panel (sin sesión no hay base). */
+/** Datos de ejemplo para la demo pública del Admin (sin sesión no hay base). */
 const EJEMPLO: DatosEquipo = {
   camareros: [
     { id: 'e1', nombre: 'Marta', rol: 'encargado', activo: true, creado_en: '2026-10-01T10:00:00Z', ultimo_acceso: new Date(Date.now() - 4 * 60000).toISOString(), mesas: ['B1', 'B2'], zonas: ['Barra'] },
@@ -36,7 +36,7 @@ export default function Equipo({ informe, demo = false }: { informe: FilaInforme
   }, [demo]);
   useEffect(() => { cargar(); }, [cargar]);
 
-  const enDemo: RespEquipo = { ok: false, error: 'Esto es una demo: en tu panel real se guarda al momento.' };
+  const enDemo: RespEquipo = { ok: false, error: 'Esto es una demo: en tu Admin real se guarda al momento.' };
   const ops: OpsEquipo = demo
     ? { crear: async () => enDemo, editar: async () => enDemo, regenerar: async () => enDemo, zona: async () => enDemo }
     : {
@@ -52,7 +52,7 @@ export default function Equipo({ informe, demo = false }: { informe: FilaInforme
         <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">Equipo</h2>
         <p className="text-sm text-niebla">Tus camareros y encargados: quién entra, con qué rol y qué zona lleva cada uno.</p>
       </header>
-      {demo && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Ejemplo de un equipo de bar. En tu panel real, desde aquí das de alta, cambias el rol, repartes las zonas y das de baja.</p>}
+      {demo && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Ejemplo de un equipo de bar. En tu Admin real, desde aquí das de alta, cambias el rol, repartes las zonas y das de baja.</p>}
       {error && <p className="rounded-xl bg-red-600/10 p-3 text-sm text-red-700">{error} <button onClick={cargar} className="font-semibold underline">Reintentar</button></p>}
       {!datos ? (
         !error && <p className="rounded-2xl border border-linea bg-white p-8 text-center text-sm text-niebla">Cargando equipo…</p>

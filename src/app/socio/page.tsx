@@ -93,7 +93,7 @@ export default async function SocioInicio({ searchParams }: { searchParams: Prom
       <section id="tickets" className={tarjeta}>
         <p className="text-sm font-semibold">Tickets de tus clientes</p>
         {e === 'ticket' && <p role="alert" className="mt-2 rounded-xl bg-vino/10 px-3 py-2 text-sm text-vino">No se pudo enviar la respuesta. Revisa el texto (máximo 4.000 caracteres) y vuelve a intentarlo.</p>}
-        {ok === 'ticket' && <p role="status" className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Respuesta enviada: tu cliente la tiene en su panel y en su correo.</p>}
+        {ok === 'ticket' && <p role="status" className="mt-2 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">Respuesta enviada: tu cliente la tiene en su Admin y en su correo.</p>}
         {tickets.length === 0 ? (
           <p className="mt-2 text-sm text-niebla">Ninguno. {licencia ? 'Cuando un cliente tuyo pida ayuda y el asistente no lo resuelva, el ticket llega aquí y lo respondes tú (DKitchen también lo ve por si necesitas apoyo técnico).' : 'Los responde DKitchen; aquí los ves para estar al tanto.'}</p>
         ) : (

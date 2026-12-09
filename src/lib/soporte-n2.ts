@@ -15,7 +15,7 @@ import { llamarGateway, leerJson } from '@/lib/ayuda-ia';
  */
 
 export const CATEGORIAS = {
-  acceso: 'Acceso al panel', carta: 'Carta y diseño', qr: 'QR', equipo_sala: 'Equipo y app de sala', tpv: 'TPV',
+  acceso: 'Acceso al Admin', carta: 'Carta y diseño', qr: 'QR', equipo_sala: 'Equipo y app de sala', tpv: 'TPV',
   reservas: 'Reservas', pagos: 'Pagos y facturas', plan: 'Plan', baja: 'Baja', error: 'Error de la web', sugerencia: 'Sugerencia', otro: 'Otro',
 } as const;
 export type Categoria = keyof typeof CATEGORIAS;
@@ -66,7 +66,7 @@ export function sugerir(asunto: string, mensaje: string, d: Diagnostico | null):
     if (!d.local.activo) h.push({ gravedad: 'alta', texto: 'El local está dado de baja o desactivado.' });
     if (d.local.estado_acceso !== 'activo') h.push({ gravedad: 'alta', texto: `Estado de acceso «${d.local.estado_acceso}» (impago o suspensión): lo decide una persona.` });
     if (d.acceso?.bloqueado) h.push({ gravedad: 'alta', texto: 'La cuenta del dueño está bloqueada en Neon Auth.' });
-    if (d.acceso && d.acceso.sesiones === 0) h.push({ gravedad: 'media', texto: 'El dueño no ha entrado nunca al panel.', accion: 'reenviar_bienvenida' });
+    if (d.acceso && d.acceso.sesiones === 0) h.push({ gravedad: 'media', texto: 'El dueño no ha entrado nunca al Admin.', accion: 'reenviar_bienvenida' });
     else if (d.acceso && /contrase|entrar|acceso|login/i.test(texto)) h.push({ gravedad: 'media', texto: `Último inicio de sesión: ${d.acceso.ultima_sesion ? new Date(d.acceso.ultima_sesion).toLocaleString('es-ES') : 'nunca'}.`, accion: 'reenviar_acceso' });
     const sinEntrar = d.equipo.filter((e) => e.activo && !e.ultimo_acceso);
     if (sinEntrar.length) h.push({ gravedad: 'media', texto: `${sinEntrar.length} miembro(s) del equipo no han entrado nunca: ${sinEntrar.map((e) => e.nombre).join(', ')}.`, accion: 'regenerar_enlace' });
@@ -107,7 +107,7 @@ export function borrador(categoria: Categoria, acciones: AccionHecha[], d: Diagn
   if (!hechas.size) {
     l.push(SOLO_HUMANO.includes(categoria)
       ? 'Lo está revisando una persona del equipo y te contestamos hoy mismo con la solución.'
-      : categoria === 'carta' ? 'Te explico cómo hacerlo desde tu panel: [pasos]. Si prefieres que te lo dejemos hecho, dímelo y lo preparamos.'
+      : categoria === 'carta' ? 'Te explico cómo hacerlo desde tu Admin: [pasos]. Si prefieres que te lo dejemos hecho, dímelo y lo preparamos.'
       : '[Respuesta]');
   }
   l.push('Si algo no queda bien, responde a este mensaje y lo vemos.', 'Un saludo,\nEl equipo de DKitchen');

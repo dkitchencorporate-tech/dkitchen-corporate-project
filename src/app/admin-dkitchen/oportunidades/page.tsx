@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Oportunidades (punto 9, 0057; solo super admin). Leads de Signature que los
- * locales piden desde la tarjeta de su panel. Aquí irá también la lista de
+ * locales piden desde la tarjeta de su Admin. Aquí irá también la lista de
  * locales objetivo de karc0 y de cada socio (9c).
  */
 type Lead = { id: string; restaurante_id: string; nombre: string; slug: string; plan: string; datos: { escaneos?: number; reservas?: number; llamadas?: number; fundador?: boolean }; creado_en: string; atendido_en: string | null; nota: string | null };
@@ -29,7 +29,7 @@ export default async function Oportunidades() {
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Central · Oportunidades</p>
         <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">Oportunidades</h1>
-        <p className="mt-1 text-sm text-niebla">Locales con tracción que han pedido una llamada para Signature desde su panel (≥600 escaneos, ≥40 reservas o ≥300 llamadas al camarero en 30 días). Si no se atienden en 48 h, el parte lo marca como urgente.</p>
+        <p className="mt-1 text-sm text-niebla">Locales con tracción que han pedido una llamada para Signature desde su Admin (≥600 escaneos, ≥40 reservas o ≥300 llamadas al camarero en 30 días). Si no se atienden en 48 h, el parte lo marca como urgente.</p>
       </div>
       <GuiaZona titulo="Oportunidades" ancla="oportunidades"
         que="Locales de carta QR que piden que les llamemos para dar el salto a Signature (su propia web y sistema)."

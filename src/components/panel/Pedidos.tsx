@@ -30,7 +30,7 @@ type Aviso = { ok: boolean; texto: string } | null;
  * cantidades, anula con motivo, mueve o junta mesas, reenvía al TPV y cierra.
  * Los precios los pone siempre el servidor; nada se borra (0045 + 0046).
  */
-/** Datos de ejemplo para la demo pública del panel (sin sesión no hay base). */
+/** Datos de ejemplo para la demo pública del Admin (sin sesión no hay base). */
 const hace = (min: number) => new Date(Date.now() - min * 60000).toISOString();
 const EJEMPLO: Datos = {
   tpv: false, pro: false, mesas: [],
@@ -101,7 +101,7 @@ export default function Pedidos({ demo = false, elementos = [], camareros = [] }
       </header>
       </>)}
       {error && <p className="text-sm text-red-600">{error}</p>}
-      {demo && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Ejemplo de un servicio en marcha. En tu panel real, desde aquí añades productos, cambias cantidades, mueves o juntas mesas y las cierras.</p>}
+      {demo && <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Ejemplo de un servicio en marcha. En tu Admin real, desde aquí añades productos, cambias cantidades, mueves o juntas mesas y las cierras.</p>}
 
       {(demo || datos.mesas.length === 0) && (
       <dl className="grid grid-cols-3 gap-2 sm:gap-3">

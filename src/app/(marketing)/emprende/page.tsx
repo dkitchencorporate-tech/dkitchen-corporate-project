@@ -44,16 +44,16 @@ const PRODUCTOS: [string, string, string, string][] = [
 ];
 
 const SISTEMA: [string, string][] = [
-  ['Central, tu centro de mando', 'CRM de prospección por zonas, demo automática de cada negocio con su carta y su logo en segundos, propuestas que te avisan cuando el cliente las abre, enlaces de pago, contratos, tu cartera, tu reparto y tus facturas.'],
+  ['Mi Agencia, tu centro de mando', 'CRM de prospección por zonas, demo automática de cada negocio con su carta y su logo en segundos, propuestas que te avisan cuando el cliente las abre, enlaces de pago, contratos, tu cartera, tu reparto y tus facturas.'],
   ['Fábrica de apps', 'La app de cada cliente, con su base de datos, su alojamiento y su dominio, desde un botón.'],
   ['Tu enlace personal', 'La web de DKitchen limpia, con tu código. Todo lo que entra por ella (formularios, altas y pagos) queda a tu nombre.'],
-  [`Protección de ${LICENCIA.proteccionDias} días`, `Si un negocio al que enviaste una propuesta o una demo desde Central contrata en los ${LICENCIA.proteccionDias} días siguientes, es tuyo.`],
+  [`Protección de ${LICENCIA.proteccionDias} días`, `Si un negocio al que enviaste una propuesta o una demo desde Mi Agencia contrata en los ${LICENCIA.proteccionDias} días siguientes, es tuyo.`],
   ['Panel de cada cliente', 'Su carta, sus pedidos, sus QR de mesa, sus reseñas y sus textos legales.'],
   ['Diseño de cada app', `Lo haces tú con la IA de diseño (si superas su formación) o lo encargas al estudio por ${LICENCIA.disenoEstudio.app} € (${LICENCIA.disenoEstudio.conSoporte} € con ${LICENCIA.disenoEstudio.mesesSoporte} meses de cambios). Puedes repercutirlo a tu cliente.`],
 ];
 
 const FORMACION: [string, string][] = [
-  ['Puesta en marcha', '5 módulos, unos 45 minutos: te das de alta, conectas tu pasarela de cobro, conoces Central y la fábrica, y sabes encargar un diseño y usar los contratos.'],
+  ['Puesta en marcha', '5 módulos, unos 45 minutos: te das de alta, conectas tu pasarela de cobro, conoces Mi Agencia y la fábrica, y sabes encargar un diseño y usar los contratos.'],
   ['Academia de ventas', '8 niveles que se desbloquean a medida que avanzas (unos 104 minutos, 125 preguntas y 23 situaciones de práctica): a quién venderle, qué decir, objeciones, demo y cierre.'],
   ['Plan Primer Cliente', 'Una guía paso a paso para conseguir tu primer cliente: qué negocio buscar, qué enseñarle, cómo cobrarle y qué publicar.'],
   ['Contenido para vender, ya hecho', 'Guiones de llamada y de visita, respuestas a objeciones, textos y piezas para anuncios y redes, y flyers impresos (en España).'],
@@ -120,7 +120,7 @@ export default function PaginaAgencia() {
       <section className="py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6 md:px-8">
           <Titulo etiqueta="La oportunidad" texto="Ese alguien eres tú."
-            sub="Un restaurante que vende por plataformas de reparto les deja entre el 15 y el 35 % de cada pedido. Muchos otros aún no tienen ni carta digital ni pedidos propios. Necesitan su propia app, su carta digital y a alguien cercano que se lo monte y le dé servicio. Con DKitchen no desarrollas nada: eliges el producto que necesita cada negocio, lo das de alta desde tu panel y lo acompañas como su proveedor." />
+            sub="Un restaurante que vende por plataformas de reparto les deja entre el 15 y el 35 % de cada pedido. Muchos otros aún no tienen ni carta digital ni pedidos propios. Necesitan su propia app, su carta digital y a alguien cercano que se lo monte y le dé servicio. Con DKitchen no desarrollas nada: eliges el producto que necesita cada negocio, lo das de alta desde tu Admin y lo acompañas como su proveedor." />
           <p className="etiqueta-dk mt-16 text-niebla">Lo que vendes y a qué precio · precios públicos y fijos, sin IVA</p>
           <div className="mt-6 divide-y divide-linea border-y border-linea">
             {PRODUCTOS.map(([n, d, quien, precio], i) => (
@@ -154,7 +154,7 @@ export default function PaginaAgencia() {
           </div>
           <div className="mt-10 grid gap-4 md:grid-cols-3">
             {([
-              ['Liquidación', 'DKitchen te factura una vez al mes el uso de la plataforma, que es su parte de lo que has cobrado. Ves el detalle en Central y se carga automáticamente.'],
+              ['Liquidación', 'DKitchen te factura una vez al mes el uso de la plataforma, que es su parte de lo que has cobrado. Ves el detalle en Mi Agencia y se carga automáticamente.'],
               ['2 meses incluidos en cada Signature', 'Tu cliente no paga cuota los 2 primeros meses y tú no pagas nada a DKitchen por ese cliente. Tú ya has cobrado el alta, y el restaurante empieza a facturar con su app sin cuota.'],
               ['¿Cuándo compensa la Pro?', `Cuando cobras más de unos ${LICENCIA.equilibrioPro} € al mes (sin IVA): con eso, los 10 puntos extra ya cubren la cuota mensual (61,98 € + IVA). Una sola alta de Signature en el mes basta.`],
             ] as const).map(([t, d], i) => (
@@ -202,7 +202,7 @@ export default function PaginaAgencia() {
             <summary className="cursor-pointer font-semibold">Para perfiles técnicos: cómo funciona por dentro</summary>
             <ul className="mt-4 space-y-2 text-[15px] text-grafito">
               <li>Aplicación Next.js y React en la nube (Vercel), con base de datos PostgreSQL en Europa (Neon).</li>
-              <li>Seguridad en la propia base de datos: más de 430 funciones y 49 políticas de acceso por fila, doble factor en Central y registro de sesiones.</li>
+              <li>Seguridad en la propia base de datos: más de 430 funciones y 49 políticas de acceso por fila, doble factor en Mi Agencia y registro de cada inicio de sesión.</li>
               <li>Cobros con Stripe, con webhooks que no procesan dos veces el mismo pago.</li>
               <li>Cada app Signature es un despliegue independiente con su propia base de datos. La Carta QR es multicliente, con los datos de cada negocio separados.</li>
               <li>Motor de marca blanca (React 19 con API propia) y motor de vídeo (composición en HTML renderizada en la nube).</li>
@@ -247,7 +247,7 @@ export default function PaginaAgencia() {
               {lanzamiento && <p className="mt-4 rounded-xl bg-white/10 px-4 py-3 text-sm text-white/85">Precio de lanzamiento hasta el {LICENCIA.vitalicia.finLanzamiento}. Desde el 1/2/2027: <strong>{eur2(LICENCIA.vitalicia.normal)}</strong>, sin prórrogas.</p>}
               <p className="mt-6 text-sm font-semibold uppercase tracking-wider text-white/50">Incluye de por vida · 0 €/mes de cuota fija</p>
               <ul className="mt-3 space-y-2 text-white/80">
-                <li>✓ Central, la fábrica y todos los productos</li>
+                <li>✓ Mi Agencia, la fábrica y todos los productos</li>
                 <li>✓ Actualizaciones de la plataforma y de la formación</li>
                 <li>✓ IA de soporte 24/7</li>
                 <li>✓ Academia, Plan Primer Cliente y contenido para vender</li>
@@ -275,7 +275,7 @@ export default function PaginaAgencia() {
                 <p className="mt-3 text-center text-sm text-niebla">Garantía de {LICENCIA.garantiaDias} días sin preguntas en el primer pago</p></div>
             </Aparecer>
           </div>
-          <p className="mt-8 text-center text-sm text-niebla"><Link href="/documentos/contrato?modelo=licencia" className="font-semibold text-tinta underline underline-offset-4">Lee el contrato de licencia antes de pagar</Link> · Pago seguro con Stripe · Acceso inmediato a Central y a la Academia</p>
+          <p className="mt-8 text-center text-sm text-niebla"><Link href="/documentos/contrato?modelo=licencia" className="font-semibold text-tinta underline underline-offset-4">Lee el contrato de licencia antes de pagar</Link> · Pago seguro con Stripe · Acceso inmediato a Mi Agencia y a la Academia</p>
         </div>
       </section>
 
@@ -321,18 +321,18 @@ export default function PaginaAgencia() {
 
       {/* 10 · Preguntas y garantías */}
       <Faq preguntas={[
-        ['¿Necesito saber programar?', 'No. Todo se hace desde Central y desde formularios guiados.'],
+        ['¿Necesito saber programar?', 'No. Todo se hace desde Mi Agencia y desde formularios guiados.'],
         ['¿Necesito experiencia en hostelería?', 'No. La formación te dice paso a paso a quién vender y qué decir.'],
         ...(COMUNIDAD ? [['¿Puedo verlo por dentro antes de comprar?', 'Sí. Las primeras sesiones de uso y formación son gratis en la comunidad DKitchen.'] as [string, string]] : []),
         ['¿Funciona solo en España o puedo operar desde otro país y 100 % en digital?', 'En España el sistema está configurado de serie en euros, con textos legales europeos (RGPD) y guías listas para operar. En remoto puedes trabajar desde cualquier ciudad o país vendiendo por videollamada, WhatsApp y anuncios. En otros países puedes operar donde funciona Stripe (la mayor parte de Europa, Estados Unidos, México y Brasil, entre otros): adaptamos la moneda, los impuestos locales y la referencia de precios a tu zona, o puedes elegir la Marca Blanca. En el resto de Latinoamérica, consúltanos antes de comprar.'],
         ['¿Quién cobra a mis clientes?', 'Tú, en tu propia pasarela (Stripe, que configuramos contigo en unos 20 minutos durante la puesta en marcha). DKitchen no toca tu dinero: te factura una vez al mes el uso de la plataforma.'],
         ['¿Necesito ser autónomo o tener empresa para empezar?', 'Tú gestionas tus cobros directamente en tu pasarela y eres el único responsable de cumplir con las obligaciones fiscales y de facturación de tu país. En la Academia incluimos una guía orientativa sobre cómo darte de alta cuando empieces a facturar. DKitchen actúa exclusivamente como tu proveedor tecnológico y te emite factura por el uso de la licencia y los servicios de la plataforma. Los precios de la licencia llevan el IVA incluido.'],
         ['¿Puedo cambiar los precios?', 'Con la licencia estándar vendes a los precios oficiales de la web para España (o a los precios adaptados a tu país). En Marca Blanca pones tus propias tarifas libremente.'],
-        ['¿Tengo una zona en exclusiva?', `No. El cliente es de quien lo da de alta primero, y tu trabajo queda protegido ${LICENCIA.proteccionDias} días cuando envías una propuesta o una demo desde Central.`],
+        ['¿Tengo una zona en exclusiva?', `No. El cliente es de quien lo da de alta primero, y tu trabajo queda protegido ${LICENCIA.proteccionDias} días cuando envías una propuesta o una demo desde Mi Agencia.`],
         ['¿Qué pasa si algo falla en la app de mi cliente?', 'Lo resuelve DKitchen, que es el responsable técnico. Tú solo lo comunicas.'],
         ['¿Es una red o un multinivel?', 'No. Solo ganas vendiendo productos a restaurantes. No hay comisiones por captar a otros licenciados.'],
         ['¿Qué garantía tengo al comprar?', `${LICENCIA.garantiaDias} días sin preguntas: si en los ${LICENCIA.garantiaDias} días siguientes a tu compra decides que no es para ti, te devolvemos el 100 % de lo que has pagado. Además, con cualquier licencia tienes el Plan Primer Cliente (guía paso a paso y contenido publicitario), y los ${LICENCIA.pro.primeros} primeros licenciados Pro tienen asesoría personal 1 a 1 hasta que lo cierren. No prometemos ingresos: lo que ganes depende de tu trabajo.`],
-        ['¿Cómo pago?', 'Con tarjeta, mediante Stripe. Puedes leer el contrato de licencia antes de pagar. Lo aceptas al pagar y recibes acceso a Central y a la Academia.'],
+        ['¿Cómo pago?', 'Con tarjeta, mediante Stripe. Puedes leer el contrato de licencia antes de pagar. Lo aceptas al pagar y recibes acceso a Mi Agencia y a la Academia.'],
         ['¿Qué no incluye?', 'Clientes ya hechos, el código del motor (salvo en Marca Blanca) ni los gastos propios de tu actividad (tus obligaciones fiscales, las comisiones de tu pasarela y tus anuncios).'],
       ]} />
 

@@ -33,7 +33,7 @@ function tono(n: NodoMapa) {
 }
 
 /* E4 (9703bd13): capas sobre el mismo plano. Pago = embudo de las páginas de pago (0032); Panel = seguimiento
-   de los pilotos dentro del panel (0078/0115), con una parcela por pantalla aunque el recorrido no entre en /panel. */
+   de los pilotos dentro del Admin (0078/0115), con una parcela por pantalla aunque el recorrido no entre en /panel. */
 type Capa = 'estructura' | 'pago' | 'panel';
 const pctDe = (a: number, b: number) => (b > 0 ? Math.round((a / b) * 100) : 0);
 function tonoPago(p: CapaPago) {
@@ -59,7 +59,7 @@ export default function MapaWeb({ mapa, capas, dias = 30 }: { mapa: Mapa; capas?
   const pagoPorUrl = useMemo(() => new Map((capas?.pago ?? []).map((p) => [p.url, p])), [capas]);
   const panelPorUrl = useMemo(() => new Map((capas?.panel ?? []).map((p) => [p.url, p])), [capas]);
   const maxPanel = Math.max(1, ...(capas?.panel ?? []).map((p) => p.clics + p.vistas));
-  // Parcelas que el recorrido no ve (pantallas del panel con sesión, páginas de pago sin enlace) se añaden en su capa.
+  // Parcelas que el recorrido no ve (pantallas del Admin con sesión, páginas de pago sin enlace) se añaden en su capa.
   const nodos = useMemo<NodoMapa[]>(() => {
     const hay = new Set(mapa.nodos.map((n) => n.url));
     const extra = (url: string, zona: ZonaMapa, titulo: string): NodoMapa => ({ url, zona, titulo, estado_http: null, ms: null, callejon: false, roto: false, externo: false });
@@ -207,7 +207,7 @@ export default function MapaWeb({ mapa, capas, dias = 30 }: { mapa: Mapa; capas?
             )}
             {capa === 'panel' && (
               <div className="mt-4 flex flex-wrap gap-3 text-[11px] text-white/60">
-                <span>{capas?.panel.length ? 'Pantallas del panel que usan los pilotos en seguimiento.' : 'Sin actividad de pilotos en seguimiento en este periodo.'}</span>
+                <span>{capas?.panel.length ? 'Pantallas del Admin que usan los pilotos en seguimiento.' : 'Sin actividad de pilotos en seguimiento en este periodo.'}</span>
                 <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm border border-oro bg-oro/30" />Más uso</span>
                 <span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm border border-[#E0607E] bg-[#E0607E]/30" />Con errores</span>
               </div>

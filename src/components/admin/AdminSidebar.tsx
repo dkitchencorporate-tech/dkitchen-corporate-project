@@ -37,7 +37,7 @@ export const ZONAS: Zona[] = [
     { nombre: 'Ruta', href: '/admin-dkitchen/ruta' }, { nombre: 'Planificación', href: '/admin-dkitchen/planificacion' }, { nombre: 'Mapa de la web', href: '/admin-dkitchen/mapa' }, { nombre: 'Comprobación', href: '/admin-dkitchen/comprobacion' }] },
   { id: 'conocimiento', nombre: 'Conocimiento', icono: 'negocio', items: [
     { nombre: 'Academia', href: '/academia' }, { nombre: 'Mi entrenamiento', href: '/admin-dkitchen/entrenamiento' }, { nombre: 'Manual de Central', href: '/admin-dkitchen/manual' }, { nombre: 'Precios y funciones', href: '/admin-dkitchen/precios' }, { nombre: 'Documentos', href: '/admin-dkitchen/documentos' }, { nombre: 'Contratos', href: '/admin-dkitchen/contratos' },
-    { nombre: 'Reportes', href: '/admin-dkitchen/reportes' }, { nombre: 'Equipo', href: '/admin-dkitchen/administradores' }] },
+    { nombre: 'Reportes', href: '/admin-dkitchen/reportes' }, { nombre: 'Equipo', href: '/admin-dkitchen/administradores' }, { nombre: 'Accesos', href: '/admin-dkitchen/accesos' }] },
   // 05/12 (Alex, 0133): zona privada de Dirección. No se transfiere al vender y un comercial nunca la ve (filtrarZonas la descarta).
   { id: 'privado', nombre: 'Privado', icono: 'candado', items: [{ nombre: 'Zona privada', href: '/admin-dkitchen/privado' }, { nombre: 'Licenciados', href: '/admin-dkitchen/licenciados' }] },
 ];

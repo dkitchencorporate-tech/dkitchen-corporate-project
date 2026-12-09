@@ -7,7 +7,7 @@ import { TextoRevelado } from '@/components/dk/Movimiento';
 /**
  * Tu sala, organizada: plano animado con mesas que llaman, el camarero que las
  * atiende y la comanda que viaja al TPV. Presenta los Módulos de Sala sin
- * precios públicos (se contratan desde el panel).
+ * precios públicos (se contratan desde el Admin).
  */
 const SECUENCIA = [
   { mesa: '4', texto: 'Mesa 4 llama al camarero', quien: 'Lucía la atiende' },

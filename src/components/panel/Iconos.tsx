@@ -1,4 +1,4 @@
-/** Iconos de trazo del panel (29/09/2026): SVG propios, sin dependencias. */
+/** Iconos de trazo del Admin (29/09/2026): SVG propios, sin dependencias. */
 const RUTAS: Record<string, string> = {
   inicio: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   carta: 'M6 3h12a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1zM9 8h6M9 12h6',

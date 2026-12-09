@@ -87,7 +87,7 @@ export default function OfertaAsistente({ productos, accion, inicial, cerrar }: 
               <label className="text-sm font-semibold">Desde<input type="date" value={desde} onChange={(e) => setDesde(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-linea bg-white px-3 py-3" /></label>
               <label className="text-sm font-semibold">Hasta<input type="date" value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} className="mt-1.5 w-full rounded-2xl border border-linea bg-white px-3 py-3" /></label>
             </div>
-            <p className="rounded-2xl bg-papel px-4 py-3 text-sm">Para: <b>todos los locales clientes</b>, en su panel → Negocio → Mejoras, solo entre esas fechas.</p>
+            <p className="rounded-2xl bg-papel px-4 py-3 text-sm">Para: <b>todos los locales clientes</b>, en su Admin → Negocio → Mejoras, solo entre esas fechas.</p>
             <button type="button" onClick={() => setActiva(!activa)} className={`${tarjeta(activa)} w-full`}><b className="text-sm">{activa ? 'Encendida' : 'Apagada'}</b> <span className="text-xs text-niebla">· toca para cambiar</span></button>
           </div>
           <div className="space-y-3">

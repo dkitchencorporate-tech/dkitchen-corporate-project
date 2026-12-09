@@ -1,7 +1,7 @@
 /**
  * Chat de ayuda (30/09/2026). Sin IA: respuestas escritas por DKitchen en
  * árbol (cada tema propone los siguientes) y búsqueda por palabras con
- * sinónimos. Lo usan el panel (dudas de uso) y la web pública (dudas de venta).
+ * sinónimos. Lo usan el Admin (dudas de uso) y la web pública (dudas de venta).
  * Para ampliar: añade un tema con sus `claves` y enlázalo desde `siguientes`.
  */
 
@@ -26,7 +26,7 @@ export interface TemaAyuda {
   respuesta: string[];
   /** Palabras que llevan a este tema al escribir (sin tildes, en minúsculas). */
   claves: string[];
-  /** Secciones del panel donde se ofrece primero. */
+  /** Secciones del Admin donde se ofrece primero. */
   secciones?: string[];
   acciones?: AccionAyuda[];
   siguientes?: string[];
@@ -178,7 +178,7 @@ export const TEMAS_PANEL: TemaAyuda[] = [
     id: 'qr-no-funciona', pregunta: 'Mi QR no funciona', secciones: ['qr', 'inicio'],
     claves: ['qr', 'codigo', 'no funciona', 'no abre', 'no lee', 'escanear', 'movil no'],
     respuesta: [
-      'Primero comprueba que la carta abre: en el panel pulsa «Ver mi carta».',
+      'Primero comprueba que la carta abre: en el Admin pulsa «Ver mi carta».',
       'Si la carta abre pero el QR no, suele ser la impresión: demasiado pequeño (menos de 3 cm), borroso, con reflejos o poco contraste. Descarga de nuevo el PNG en alta resolución desde Carta → Mi QR.',
       'Si la carta no abre, puede que tu cuenta esté en solo lectura por un pago pendiente: revisa Negocio → Mi plan.',
     ],
@@ -299,7 +299,7 @@ export const TEMAS_PANEL: TemaAyuda[] = [
     respuesta: [
       'Durante la prueba tienes el plan Sala completo: el máximo de platos, mesas, equipo y comandas al TPV. Arriba de cada pantalla ves los días que quedan.',
       'Si pulsas «Quedarme con todo», sigues con lo mismo y el primer cobro es el día 12 después del fin de la prueba.',
-      'Si no haces nada, al terminar tu panel pasa a solo lectura, pero tu carta pública sigue visible. Te avisamos por correo 3 días y 1 día antes.',
+      'Si no haces nada, al terminar tu Admin pasa a solo lectura, pero tu carta pública sigue visible. Te avisamos por correo 3 días y 1 día antes.',
     ],
     acciones: [{ tipo: 'ir', pestana: 'plan', texto: 'Ir a Mi plan' }],
     siguientes: ['plan-pago', 'plan-ampliado'],
@@ -311,7 +311,7 @@ export const TEMAS_PANEL: TemaAyuda[] = [
       `Carta (${BASICO} € + IVA al mes): hasta ${T.c.productos} productos y ${T.c.mesas} mesas, ${T.c.camareros} camarero, ${T.c.reservasMes} reservas al mes, ${T.c.comandasTpvMes} comandas al TPV al mes, ${T.c.historialDias} días de historial y 1 banner.`,
       `Local (${AMPLIADO} € + IVA al mes; primer mes a 1 €): hasta ${T.l.productos} productos y ${T.l.mesas} mesas con plano, app de sala para ${T.l.camareros} camareros, ${T.l.reservasMes} reservas al mes, ${T.l.comandasTpvMes} comandas al TPV al mes, ${T.l.historialDias} días de historial, ${T.l.banners} banners programables y reseñas de Google.`,
       `Sala (${SALA} € + IVA al mes): hasta ${T.s.productos} productos, ${T.s.mesas} mesas, ${T.s.camareros} personas en el equipo, ${T.s.reservasMes} reservas al mes, ${T.s.comandasTpvMes} comandas al TPV al mes y ${T.s.historialDias} días de historial. Todos los planes traen español e inglés.`,
-      'Tienes un 10 % de margen sobre cada límite; al llegar, el panel te avisa y subes de plan desde Mi plan (si superas Sala, te preparamos un plan personalizado). La llamada al camarero nunca se corta.',
+      'Tienes un 10 % de margen sobre cada límite; al llegar, el Admin te avisa y subes de plan desde Mi plan (si superas Sala, te preparamos un plan personalizado). La llamada al camarero nunca se corta.',
       'Puedes subir de plan desde Negocio → Mi plan.',
     ],
     acciones: [{ tipo: 'ir', pestana: 'plan', texto: 'Ir a Mi plan' }],
@@ -377,7 +377,7 @@ export const TEMAS_WEB: TemaAyuda[] = [
     claves: ['precio', 'cuesta', 'cuanto', 'tarifa', 'coste', 'mes', 'mensual', 'barato', 'qr', 'carta'],
     respuesta: [
       `Plan Carta: ${BASICO} € + IVA al mes. Plan Local: ${AMPLIADO} € + IVA al mes (el primer mes, 1 €). Plan Sala: ${SALA} € + IVA al mes, todo incluido.`,
-      `La oferta de ${PRIMER_MES} € + IVA el primer mes es del plan Local. Sin permanencia: cancelas desde tu panel.`,
+      `La oferta de ${PRIMER_MES} € + IVA el primer mes es del plan Local. Sin permanencia: cancelas desde tu Admin.`,
     ],
     acciones: [{ tipo: 'enlace', href: '/qr#planes', texto: 'Ver planes' }],
     siguientes: ['prueba-web', 'incluye', 'puesta-web'],
@@ -386,7 +386,7 @@ export const TEMAS_WEB: TemaAyuda[] = [
     id: 'prueba-web', pregunta: 'Hay prueba o permanencia',
     claves: ['prueba', 'gratis', 'permanencia', 'contrato', 'cancelar', 'compromiso', '1 euro'],
     respuesta: [
-      `En el plan Local el primer mes cuesta ${PRIMER_MES} € + IVA. Después se cobra tu plan cada mes y puedes cancelar cuando quieras desde el panel.`,
+      `En el plan Local el primer mes cuesta ${PRIMER_MES} € + IVA. Después se cobra tu plan cada mes y puedes cancelar cuando quieras desde el Admin.`,
       'No hay permanencia ni letra pequeña.',
     ],
     acciones: [{ tipo: 'enlace', href: '/qr#planes', texto: `Empezar por ${PRIMER_MES} €` }],
@@ -407,7 +407,7 @@ export const TEMAS_WEB: TemaAyuda[] = [
     claves: ['tpv', 'caja', 'caja registradora', 'verifactu', 'ticketbai', 'factura', 'ticket', 'sumup', 'datafono'],
     respuesta: [
       'Sí. DKitchen no sustituye tu TPV: tu carta, tus mesas y tu comandero envían las comandas al TPV que ya tienes, y el ticket fiscal (VeriFactu) lo sigue haciendo él.',
-      'Lo conectamos con tu TPV por API o con la configuración que dé tu proveedor, y lo adaptamos a tu configuración. Si todavía no tienes TPV, el panel hace de comandero y te dejamos VeriFactu listo con nuestro proveedor.',
+      'Lo conectamos con tu TPV por API o con la configuración que dé tu proveedor, y lo adaptamos a tu configuración. Si todavía no tienes TPV, el Admin hace de comandero y te dejamos VeriFactu listo con nuestro proveedor.',
     ],
     acciones: [{ tipo: 'enlace', href: '/qr', texto: 'Ver la carta QR' }, { tipo: 'solicitud', interes: 'dudas', texto: 'Cuéntanos tu caso' }],
     siguientes: ['incluye', 'signature'],
@@ -469,9 +469,9 @@ export const TEMAS_WEB: TemaAyuda[] = [
     id: 'cliente', pregunta: 'Ya soy cliente y tengo un problema',
     claves: ['ya soy cliente', 'panel', 'mi cuenta', 'no funciona', 'problema', 'error', 'soporte'],
     respuesta: [
-      'Entra en tu panel y pulsa el botón de ayuda «?»: ahí resolvemos las dudas de uso y, si hace falta, te atiende una persona con todo el contexto.',
+      'Entra en tu Admin y pulsa el botón de ayuda «?»: ahí resolvemos las dudas de uso y, si hace falta, te atiende una persona con todo el contexto.',
     ],
-    acciones: [{ tipo: 'enlace', href: '/panel', texto: 'Ir a mi panel' }],
+    acciones: [{ tipo: 'enlace', href: '/panel', texto: 'Ir a mi Admin' }],
   },
 ];
 
@@ -560,6 +560,6 @@ export interface ContextoAyuda {
   camino: string[];
   busquedas: string[];
   pagina?: string;
-  /** Conversación con la ayuda IA del panel (punto 6), para el ticket. */
+  /** Conversación con la ayuda IA del Admin (punto 6), para el ticket. */
   conversacion?: string[];
 }

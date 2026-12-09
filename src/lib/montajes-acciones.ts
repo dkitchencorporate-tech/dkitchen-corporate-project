@@ -4,13 +4,14 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { comoCliente } from '@/lib/db';
 import { obtenerJwtDeSesion } from '@/lib/sesion';
+import { entradaParaEstaPeticion } from '@/lib/guard-admin';
 
 /** Acciones del contador de montajes gratis (0104). La autorización (admin con 2FA) la decide la base. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function contexto(f: FormData) {
   const jwt = await obtenerJwtDeSesion().catch(() => null);
-  if (!jwt) redirect('/panel/iniciar-sesion');
+  if (!jwt) redirect(await entradaParaEstaPeticion());
   const volver = String(f.get('volver') ?? '');
   return { jwt, volver: /^\/admin-dkitchen\/[a-z0-9/_-]*$/i.test(volver) ? volver : '/admin-dkitchen/inicio' };
 }

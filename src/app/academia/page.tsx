@@ -49,7 +49,7 @@ export default async function Academia({ searchParams }: { searchParams: Promise
             <h1 className="font-display text-4xl font-bold">Academia</h1>
           </div>
           {estado.licenciado
-            ? <Link href="/socio" className="text-sm font-semibold text-vino">Volver a mi Central →</Link>
+            ? <Link href="/socio" className="text-sm font-semibold text-vino">Volver a Mi Agencia →</Link>
             : estado.rol !== 'en_formacion' && <Link href="/admin-dkitchen/inicio" className="text-sm font-semibold text-vino">Volver a Central →</Link>}
         </header>
         {sp.firmado && <p className="rounded-2xl bg-exito/10 p-4 text-sm text-exito" role="status">Contrato firmado.{sp.correo === 'no' ? ' No se pudo enviar el PDF por correo: descárgalo con el botón de tu ruta.' : ' Te hemos enviado el PDF a tu correo.'} Empieza por la lección L1.</p>}

@@ -43,7 +43,7 @@ export interface MiRestaurante {
  * El restaurante del cliente que ha iniciado sesión — nunca de otro. Si la
  * sesión es de un socio con la puesta a punto abierta (cookie de /socio), el
  * de ese cliente: la base solo lo devuelve si dk.gestiona() lo permite (0052).
- * El super admin con 2FA entra igual desde Central («Entrar en su panel», 0061).
+ * El super admin con 2FA entra igual desde Central («Entrar en su Admin», 0061).
  */
 export async function obtenerMiRestaurante(jwt: string): Promise<MiRestaurante | null> {
   const puesta = (await cookies()).get(COOKIE_PUESTA)?.value ?? null;

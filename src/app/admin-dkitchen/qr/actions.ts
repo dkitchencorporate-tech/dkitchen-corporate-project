@@ -78,11 +78,11 @@ export async function responderTicketAction(formulario: FormData) {
         `Respuesta a tu consulta: ${destino.asunto}`,
         `<p style="margin:0 0 12px">Hola, hemos respondido a tu consulta <strong>«${escaparHtml(destino.asunto)}»</strong> sobre ${escaparHtml(destino.restaurante)}:</p>` +
           `<div style="border-left:3px solid #6E0C2B;background:#F6F5F3;border-radius:8px;padding:14px 16px;white-space:pre-wrap">${escaparTexto(respuesta, 4000)}</div>` +
-          `<p style="margin:16px 0 0;font-size:14px;color:#6B6560">También la tienes en tu panel, en Soporte. Si necesitas algo más, responde a este correo.</p>`,
-        { titulo: 'Te hemos respondido', boton: { texto: 'Ver en mi panel', url: 'https://dkitchencorporate.es/panel?pestana=soporte' } }
+          `<p style="margin:16px 0 0;font-size:14px;color:#6B6560">También la tienes en tu Admin, en Soporte. Si necesitas algo más, responde a este correo.</p>`,
+        { titulo: 'Te hemos respondido', boton: { texto: 'Ver en mi Admin', url: 'https://dkitchencorporate.es/panel?pestana=soporte' } }
       );
     } catch (error) {
-      // La respuesta ya quedó guardada y visible en el panel del cliente.
+      // La respuesta ya quedó guardada y visible en el Admin del cliente.
       console.error('Aviso de respuesta de ticket no enviado:', (error as Error).message);
     }
   }
@@ -293,7 +293,7 @@ export async function crearEnlaceAction(d: { restauranteId: string; plan: string
        <p>Primer pago: <strong>${importe(primer)}</strong>${mensual ? ` · después ${importe(mensual)}/mes, sin permanencia` : ' · pago único'}.</p>
        ${d.nota ? `<p>${escaparHtml(d.nota)}</p>` : ''}
        <p><a href="${url}" style="display:inline-block;background:#6E0C2B;color:#fff;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:bold">Pagar de forma segura</a></p>
-       <p>En cuanto se confirme el pago, se activa solo en tu panel.</p>`).catch((e) => console.error('Enlace creado, pero no se pudo enviar el correo', e));
+       <p>En cuanto se confirme el pago, se activa solo en tu Admin.</p>`).catch((e) => console.error('Enlace creado, pero no se pudo enviar el correo', e));
   }
   revalidatePath(`/admin-dkitchen/qr/${d.restauranteId}`);
   return { url };
@@ -354,7 +354,7 @@ export async function darDeBajaAction(formulario: FormData) {
     await enviarCorreoCliente(b.email, `Baja confirmada · ${b.nombre}`,
       `<p>Hola${b.contacto ? ' ' + escaparHtml(b.contacto) : ''},</p>
        <p>Te confirmamos la baja de la carta digital de <strong>${escaparHtml(b.nombre)}</strong>.${cliente ? ' Ya no se te volverá a cobrar.' : ''}</p>
-       <p>${b.inmediata ? 'La carta deja de estar disponible hoy.' : `Tu carta y tu panel siguen activos hasta el <strong>${escaparHtml(fechaLarga(fecha))}</strong>, el final del periodo que ya pagaste.`} Después, tu QR mostrará una página informativa (nunca un error) y guardaremos tu carta 60 días por si quieres volver o pedirnos una copia.</p>
+       <p>${b.inmediata ? 'La carta deja de estar disponible hoy.' : `Tu carta y tu Admin siguen activos hasta el <strong>${escaparHtml(fechaLarga(fecha))}</strong>, el final del periodo que ya pagaste.`} Después, tu QR mostrará una página informativa (nunca un error) y guardaremos tu carta 60 días por si quieres volver o pedirnos una copia.</p>
        <p>Si ha sido un error o quieres contarnos algo, responde a este correo.</p>
        ${bloquePuertasAbiertas(reenganche.vuelta, reenganche.bajaLista)}`,
       { titulo: 'Baja confirmada', cabeceras: cabecerasBaja(reenganche.bajaLista) }).catch((e) => console.error('Baja: correo al cliente no enviado', e));
@@ -401,7 +401,7 @@ export async function demoInternaAction(formulario: FormData) {
 }
 
 /**
- * «Entrar en su panel» (modo soporte): el panel normal pasa a mostrar ESE
+ * «Entrar en su Admin» (modo soporte): el Admin normal pasa a mostrar ESE
  * local, como la puesta a punto del socio (cookie de 12 h). La base solo lo
  * permite al super admin con 2FA (dk.gestiona, 0061) y cada cambio queda en
  * el historial como «DKitchen». El cobro sigue gestionándose en la ficha.
@@ -410,7 +410,7 @@ export async function entrarSoporteAction(formulario: FormData) {
   await exigirAdmin();
   const id = uuid(formulario.get('restauranteId'));
   (await cookies()).set(COOKIE_PUESTA, id, { path: '/', maxAge: 12 * 3600, httpOnly: true, secure: true, sameSite: 'lax' });
-  // Ficha 360 (tarea 4): cada editor se abre directamente en su pantalla del panel.
+  // Ficha 360 (tarea 4): cada editor se abre directamente en su pantalla del Admin.
   const pestana = String(formulario.get('pestana') ?? '');
   redirect(PESTANAS_SOPORTE.includes(pestana) ? `/panel?pestana=${pestana}` : '/panel');
 }
@@ -701,7 +701,7 @@ export async function altaUnica4PasosAction(d: DatosAlta4Pasos, modo: 'previa' |
     `¡Hola ${contacto}! Te comparto el resumen acordado para ${local}:\n\n` +
     lineasTxt +
     `\n\nTotal hoy (IVA incluido): ${totalHoyEuros} €` +
-    (urlPago ? `\n\nPuedes activar tu servicio directamente aquí con tarjeta o Bizum:\n${urlPago}\n\nAl pagar, te llegará el acceso para crear tu contraseña y entrar a tu panel.` : '');
+    (urlPago ? `\n\nPuedes activar tu servicio directamente aquí con tarjeta o Bizum:\n${urlPago}\n\nAl pagar, te llegará el acceso para crear tu contraseña y entrar a tu Admin.` : '');
 
   // Envío opcional de correo electrónico formal de propuesta
   let correoEnviado = false;

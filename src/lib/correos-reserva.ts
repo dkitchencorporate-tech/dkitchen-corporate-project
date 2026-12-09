@@ -32,12 +32,12 @@ export async function avisarNuevaReservaAlNegocio(email: string, marca: MarcaLoc
     email,
     `Nueva reserva: ${d.nombre} · ${personas(d.personas)} · ${fechaLarga(d.fecha)} ${d.hora}`,
     `<p style="margin:0 0 8px">Has recibido una reserva desde tu carta digital.</p>${filas(d)}
-     <p class="dk-suave" style="margin:20px 0 0;font-size:14px;color:#6B6560">Ábrela en tu panel para confirmarla o cancelarla: el cliente recibirá el aviso automáticamente.</p>`,
+     <p class="dk-suave" style="margin:20px 0 0;font-size:14px;color:#6B6560">Ábrela en tu Admin para confirmarla o cancelarla: el cliente recibirá el aviso automáticamente.</p>`,
     {
       titulo: 'Nueva reserva',
       preencabezado: `${d.nombre} · ${personas(d.personas)} · ${fechaLarga(d.fecha)} a las ${d.hora}`,
       marca,
-      boton: { texto: 'Gestionar en mi panel', url: 'https://dkitchencorporate.es/panel?pestana=reservas' },
+      boton: { texto: 'Gestionar en mi Admin', url: 'https://dkitchencorporate.es/panel?pestana=reservas' },
     }
   );
 }

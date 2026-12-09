@@ -14,7 +14,7 @@ export function OpcionesCuenta({ cuenta, alElegir, esComercial = false }: { cuen
   const salir = async () => {
     setSaliendo(true);
     await authClient.signOut().catch(() => {});
-    window.location.href = '/panel/iniciar-sesion';
+    window.location.href = '/central/entrar';
   };
   return (
     <div>

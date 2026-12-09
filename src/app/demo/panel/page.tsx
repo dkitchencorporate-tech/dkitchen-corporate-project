@@ -16,13 +16,13 @@ import { COOKIE_PUESTA } from '@/lib/socio-codigo';
 export const dynamic = 'force-dynamic';
 
 /**
- * Demo pública del panel del cliente (29/09/2026 + 0117 + 0120 + 0121):
+ * Demo pública del Admin del cliente (29/09/2026 + 0117 + 0120 + 0121):
  * - Sin parámetros: enseña Casa Brasa.
  * - Con `?local=[slug]`: carga la demo de Autor creada para ese prospecto (con su logo, portada, firma, platos reales y promociones)
  *   y contabiliza la visita en `prospectos.demo_vistas` solo si es una apertura externa real
  *   (no sesión de equipo/Dirección ni `?preview=1`).
  */
-export const metadata: Metadata = { title: 'Demo del panel · DKitchen', robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: 'Demo del Admin · DKitchen', robots: { index: false, follow: false } };
 
 const hoy = new Date();
 const dia = (n: number) => { const d = new Date(hoy); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };

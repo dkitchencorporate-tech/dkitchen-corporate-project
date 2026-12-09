@@ -1,4 +1,4 @@
-/** Tipos del equipo de sala (0047), compartidos por el panel y la app de sala. */
+/** Tipos del equipo de sala (0047), compartidos por el Admin y la app de sala. */
 export type RolSala = 'camarero' | 'encargado';
 
 export interface MiembroEquipo {

@@ -43,11 +43,11 @@ export default async function BienvenidaQr({
       texto: <>Pulsa el botón del correo y elige una contraseña de 8 caracteres o más. El enlace caduca pronto: si se te pasa, pide otro con «Reenviar el correo».</>,
     },
     {
-      titulo: 'Entra en tu panel y monta tu carta',
+      titulo: 'Entra en tu Admin y monta tu carta',
       texto: <>El montaje guiado te lleva paso a paso: subes la carta (vale una foto), revisas los platos y descargas tu QR para las mesas.</>,
       extra: (
         <Link href="/panel/iniciar-sesion" className="mt-3 inline-flex rounded-full bg-vino px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-vino-hondo">
-          Ir a mi panel
+          Ir a mi Admin
         </Link>
       ),
     },

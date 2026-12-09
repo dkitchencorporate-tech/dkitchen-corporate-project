@@ -47,7 +47,7 @@ export async function enviarBienvenidaLicencia(email: string, nombre: string, al
      ${alta.cuentaNueva
        ? '<p><strong>1.</strong> Abre el correo «fija tu contraseña» que te acabamos de enviar y elige tu contraseña.</p>'
        : '<p><strong>1.</strong> Entra con tu cuenta de DKitchen de siempre (este mismo correo).</p>'}
-     <p><strong>2.</strong> Entra en tu Central: <a href="https://dkitchencorporate.es/socio">dkitchencorporate.es/socio</a>. La primera vez te pedimos activar el segundo factor con una app de autenticación (Google Authenticator o similar): protege tu cartera y tus cobros. Desde tu Central das de alta a los locales con el botón «Dar de alta a un local».</p>
+     <p><strong>2.</strong> Entra en Mi Agencia, tu zona privada: <a href="https://agencia.dkitchencorporate.es/entrar">agencia.dkitchencorporate.es/entrar</a>. La primera vez te pedimos activar el segundo factor con una app de autenticación (Google Authenticator o similar): protege tu cartera y tus cobros. Desde tu Central das de alta a los locales con el botón «Dar de alta a un local».</p>
      <p><strong>3.</strong> Empieza por la Academia: <a href="https://dkitchencorporate.es/academia">dkitchencorporate.es/academia</a>.</p>
      <p><strong>Tu código:</strong> ${escaparHtml(alta.codigo)} · <strong>tu enlace personal:</strong> <a href="${enlace}">${enlace}</a><br>
      Todo lo que entre por tu enlace (formularios, altas y pagos) queda a tu nombre.</p>

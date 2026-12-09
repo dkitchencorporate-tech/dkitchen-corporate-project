@@ -159,7 +159,7 @@ export function construirTextoPropuesta(
   const p = PLANTILLAS_PROPUESTA.find((x) => x.id === plantillaId) ?? PLANTILLAS_PROPUESTA[0];
   const bloqueDemo = datos.demoUrl
     ? `\n\nLa muestra puede verse aquí: ${datos.demoUrl}` +
-      (datos.panelUrl ? `\nY el panel completo con el comandero de sala, aquí: ${datos.panelUrl}` : '')
+      (datos.panelUrl ? `\nY el Admin completo con el comandero de sala, aquí: ${datos.panelUrl}` : '')
     : '';
   const texto = p.cuerpo
     .replace(/\{nombre\}/g, datos.nombre || 'su local')

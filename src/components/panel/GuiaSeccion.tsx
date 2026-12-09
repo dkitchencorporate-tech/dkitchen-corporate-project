@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 /**
- * Guía de cada sección del panel (01/10/2026): recuadro pequeño y plegado que se
+ * Guía de cada sección del Admin (01/10/2026): recuadro pequeño y plegado que se
  * abre al pulsarlo, con los pasos numerados. Plegada por defecto: no es invasiva.
  */
 export const GUIAS: Record<string, { titulo: string; pasos: string[] }> = {
@@ -16,7 +16,7 @@ export const GUIAS: Record<string, { titulo: string; pasos: string[] }> = {
   qr: { titulo: 'Tu código QR', pasos: ['Descarga el PNG en alta resolución e imprímelo (mínimo 3 cm).', 'O pide aquí tu QR físico profesional.', 'El QR no cambia nunca aunque cambies la carta.'] },
   reservas: { titulo: 'Reservas', pasos: ['Te llegan las reservas que hacen tus clientes desde la carta.', 'Confírmalas o recházalas; el cliente recibe la respuesta.', 'Pon tu WhatsApp en Negocio → Mi local para recibirlas también ahí.'] },
   pedidos: { titulo: 'Pedidos', pasos: ['Arriba, lo que hay que pasar a cocina o al TPV: márcalo como «Pasada ✓» cuando esté hecho.', 'Toca una mesa para añadir productos, cambiar cantidades, anular con motivo, moverla, juntarla o cerrarla.', 'Con «+ Nuevo pedido» apuntas tú un pedido de barra o de una mesa.'] },
-  camarero: { titulo: 'Llamadas de mesa', pasos: ['Con el panel abierto en la barra, la alarma suena en cualquier sección y se repite hasta que marcas la llamada como atendida.', 'Imprime los QR por mesa para saber quién llama.'] },
+  camarero: { titulo: 'Llamadas de mesa', pasos: ['Con el Admin abierto en la barra, la alarma suena en cualquier sección y se repite hasta que marcas la llamada como atendida.', 'Imprime los QR por mesa para saber quién llama.'] },
   equipo: { titulo: 'Tu equipo', pasos: ['Crea un acceso por persona y envíale su enlace por WhatsApp.', 'Elige su rol: el encargado ve todo, anula con motivo y gestiona a los camareros.', 'Reparte las zonas: cada persona verá primero sus mesas.', 'Si alguien se va o pierde el móvil, dale de baja o crea un enlace nuevo.'] },
   sala: { titulo: 'Tu sala', pasos: ['Dibuja tu sala arrastrando mesas y elementos.', 'En el móvil: zoom y botones − y + para el tamaño.', 'El botón «?» del editor explica cada herramienta.'] },
   escaneos: { titulo: 'Visitas de tu carta', pasos: ['Cada escaneo es una vez que alguien abre tu carta desde el QR.', 'El contador grande es del mes en curso: el día 1 vuelve a empezar. Abajo ves los últimos 30 días.'] },

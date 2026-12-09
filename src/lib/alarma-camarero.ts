@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 /**
  * Alarma de llamadas de mesa (07/10/2026, B1 de karc0): suena FUERTE y se repite
- * hasta que alguien atiende, en la app del camarero y en todo el panel del dueño.
+ * hasta que alguien atiende, en la app del camarero y en todo el Admin del dueño.
  *
  * - Un solo AudioContext por página, desbloqueado con el primer toque o tecla en
  *   cualquier sitio (los navegadores no dejan sonar sin un gesto previo).

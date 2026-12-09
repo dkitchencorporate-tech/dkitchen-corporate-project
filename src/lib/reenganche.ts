@@ -5,7 +5,7 @@ import { nombrePlan } from '@/lib/pricing-config';
 
 /**
  * Reenganche de bajas (0081, decisión de karc0 del 17/10/2026). Tres correos:
- *   · día 0 (baja desde el panel o desde Central): «las puertas siguen abiertas» + enlace de vuelta;
+ *   · día 0 (baja desde el Admin o desde Central): «las puertas siguen abiertas» + enlace de vuelta;
  *   · día 30 (cron): «tu carta sigue guardada», solo a quien sigue en la lista de exclientes;
  *   · día 53 (cron, aviso legal de la 0041): «se borra en 7 días», ahora con el enlace de vuelta.
  * La lista de exclientes (suscriptores_marketing) se apoya en la LSSI art. 21.2: cada correo comercial

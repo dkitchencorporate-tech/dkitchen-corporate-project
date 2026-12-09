@@ -6,7 +6,7 @@ import type { Equipo, RolSala } from '@/lib/equipo-tipos';
 
 /**
  * Equipo de sala (0047, B3). Cada acceso tiene rol camarero o encargado.
- * El dueño (sesión) lo gestiona todo desde el panel; el encargado (token)
+ * El dueño (sesión) lo gestiona todo desde el Admin; el encargado (token)
  * gestiona solo camareros desde su app. El token se genera aquí y se
  * devuelve UNA vez: en la base solo queda su huella.
  */

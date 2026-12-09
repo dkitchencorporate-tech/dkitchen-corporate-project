@@ -5,7 +5,7 @@ import { GUIAS } from './GuiaSeccion';
 import { formacionEstadoAction, formacionMarcarAction } from '@/app/panel/actions';
 
 /**
- * Mini formación OBLIGATORIA la primera vez que se abre cada sección del panel (0079, 14/10/2026,
+ * Mini formación OBLIGATORIA la primera vez que se abre cada sección del Admin (0079, 14/10/2026,
  * decisión de karc0 tras el piloto: la guía plegada no la abría nadie). Paso a paso, con
  * «Siguiente» y «Entendido»; no se cierra sin terminar. Se guarda en la base (no se repite en
  * otro móvil) y se puede repasar siempre con el botón «?» de la guía. Espera a que el montaje

@@ -15,7 +15,7 @@ const TOPE = 20;
 const fecha = (iso: string | null) => (iso ? new Date(iso).toLocaleString('es-ES', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : null);
 
 /**
- * Gestión del equipo de sala (0047, B3), la misma en el panel del dueño y en la
+ * Gestión del equipo de sala (0047, B3), la misma en el Admin del dueño y en la
  * app del encargado. El dueño lo hace todo (incluido el rol); el encargado solo
  * gestiona camareros: los encargados le salen en modo lectura.
  */
@@ -135,7 +135,7 @@ export default function EquipoGestion({ equipo, modo, yoId, ops, onCambio }: {
         </div>
         {equipo.zonas.length === 0 ? (
           <p className="rounded-xl bg-black/5 p-4 text-sm text-black/60">
-            Aún no hay mesas. {modo === 'dueno' ? <>Dibuja tu local en <a href="/panel?pestana=sala" className="font-semibold text-vino underline">Servicio → Sala</a> y vuelve aquí para repartir las zonas.</> : 'El dueño tiene que dibujar el plano del local desde su panel.'}
+            Aún no hay mesas. {modo === 'dueno' ? <>Dibuja tu local en <a href="/panel?pestana=sala" className="font-semibold text-vino underline">Servicio → Sala</a> y vuelve aquí para repartir las zonas.</> : 'El dueño tiene que dibujar el plano del local desde su Admin.'}
           </p>
         ) : (
           <ul className="divide-y divide-black/5">

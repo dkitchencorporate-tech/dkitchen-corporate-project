@@ -447,7 +447,7 @@ export default function AgenteDemoPropuestaIa({
             3. Modo de generación e imágenes editoriales ({totalImagenesEstimadas} imágenes en este pase)
           </p>
           <span className="text-[11px] text-neutral-500">
-            Todas las fotos creadas podrán mejorarse o cambiarse manualmente en el panel
+            Todas las fotos creadas podrán mejorarse o cambiarse manualmente en el Admin
           </span>
         </div>
 

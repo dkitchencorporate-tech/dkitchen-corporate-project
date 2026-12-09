@@ -4,7 +4,7 @@ import { useState } from 'react';
 
 /**
  * 30/10/2026 (mapeo de karc0) + 0117 + 0121: las cartas y paneles de muestra (/demo/carta, /m/demo, /demo/panel)
- * incluyen CTA directo y, en el panel de demo, un simulador interactivo de comanda entrante con aviso sonoro y platos del local.
+ * incluyen CTA directo y, en el Admin de demo, un simulador interactivo de comanda entrante con aviso sonoro y platos del local.
  */
 export default function BarraDemo({
   texto = '¿Quieres tu carta así?',

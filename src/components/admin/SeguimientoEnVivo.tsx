@@ -72,12 +72,12 @@ export default function SeguimientoEnVivo({ restauranteId, inicial, hasta }: { r
         </div>
         <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${enVivo ? 'bg-emerald-50 text-emerald-700' : 'bg-papel text-niebla'}`}>
           <span className={`h-2 w-2 rounded-full ${enVivo ? 'animate-pulse bg-emerald-500' : 'bg-ceniza'}`} />
-          {enVivo ? `En el panel ahora · ${nombre(r.ultimaPantalla)}` : r.ultimo ? `Última actividad ${dia(new Date(r.ultimo).toISOString())} ${hora(new Date(r.ultimo).toISOString(), 'America/Caracas')} (Caracas)` : 'Aún no ha entrado'}
+          {enVivo ? `En el Admin ahora · ${nombre(r.ultimaPantalla)}` : r.ultimo ? `Última actividad ${dia(new Date(r.ultimo).toISOString())} ${hora(new Date(r.ultimo).toISOString(), 'America/Caracas')} (Caracas)` : 'Aún no ha entrado'}
         </span>
       </div>
 
       <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-5">
-        {[['Sesiones', String(r.sesiones)], ['Tiempo en el panel', r.total ? dur(r.total) : '—'], ['Clics', String(r.clics)], ['Pantallas vistas', `${r.visitadas.size}/${PANTALLAS.length}`], ['Errores', String(r.errores.length)]].map(([t, v]) => (
+        {[['Sesiones', String(r.sesiones)], ['Tiempo en el Admin', r.total ? dur(r.total) : '—'], ['Clics', String(r.clics)], ['Pantallas vistas', `${r.visitadas.size}/${PANTALLAS.length}`], ['Errores', String(r.errores.length)]].map(([t, v]) => (
           <div key={t} className={`rounded-2xl border p-3 ${t === 'Errores' && r.errores.length ? 'border-red-200 bg-red-50' : 'border-linea bg-crema/40'}`}>
             <p className="text-[11px] uppercase tracking-[0.14em] text-niebla">{t}</p>
             <p className="mt-1 font-display text-2xl font-semibold">{v}</p>
@@ -135,7 +135,7 @@ export default function SeguimientoEnVivo({ restauranteId, inicial, hasta }: { r
               <span className="pt-1.5"><span className={`block h-2 w-2 rounded-full ${COLOR[e.tipo] ?? 'bg-ceniza'}`} /></span>
               <span className="min-w-0">
                 <span className="text-xs text-niebla">{dia(e.creadoEn)} · {hora(e.creadoEn, 'America/Caracas')} Caracas · {hora(e.creadoEn, 'Europe/Madrid')} España · {nombre(e.pantalla)}</span><br />
-                <span className="font-medium">{e.tipo === 'clic' ? 'Clic: ' : e.tipo === 'vista' ? 'Abre: ' : e.tipo === 'error' ? 'Error: ' : e.tipo === 'inicio' ? 'Entra en el panel' : e.tipo === 'salida' ? 'Sale' : ''}{e.tipo === 'vista' ? nombre(e.objetivo) : e.tipo === 'inicio' ? '' : e.objetivo}</span>
+                <span className="font-medium">{e.tipo === 'clic' ? 'Clic: ' : e.tipo === 'vista' ? 'Abre: ' : e.tipo === 'error' ? 'Error: ' : e.tipo === 'inicio' ? 'Entra en el Admin' : e.tipo === 'salida' ? 'Sale' : ''}{e.tipo === 'vista' ? nombre(e.objetivo) : e.tipo === 'inicio' ? '' : e.objetivo}</span>
                 {e.detalle && <span className="block break-words text-xs text-niebla">{e.detalle}</span>}
               </span>
             </li>

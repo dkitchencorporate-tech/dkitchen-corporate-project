@@ -165,8 +165,8 @@ async function facturarTarifa(l: Licenciado, mes: string, calc: Calculo): Promis
     // Sin tarjeta o rechazada: Stripe reintenta (auto_advance) y el licenciado la ve en su Central para pagarla.
     const msg = e instanceof Error ? e.message : String(e);
     await enviarCorreoCliente(l.email, 'Tu tarifa de uso de Agencia DKitchen está pendiente',
-      `<p>Hola ${escaparHtml(l.nombre)}:</p><p>No hemos podido cargar la tarifa de uso de ${escaparHtml(mes)} (${eur(calc.tarifa)} + IVA) en tu tarjeta. Entra en tu Central, sección «Cobro», para revisar tu tarjeta y ver el detalle.</p>`,
-      { titulo: 'Tarifa de uso pendiente', boton: { texto: 'Abrir mi Central', url: 'https://dkitchencorporate.es/socio/cobro' } }).catch(() => {});
+      `<p>Hola ${escaparHtml(l.nombre)}:</p><p>No hemos podido cargar la tarifa de uso de ${escaparHtml(mes)} (${eur(calc.tarifa)} + IVA) en tu tarjeta. Entra en Mi Agencia, sección «Cobro», para revisar tu tarjeta y ver el detalle.</p>`,
+      { titulo: 'Tarifa de uso pendiente', boton: { texto: 'Abrir Mi Agencia', url: 'https://agencia.dkitchencorporate.es/socio/cobro' } }).catch(() => {});
     return { id: String(f.id), pagada: false, error: msg.slice(0, 300) };
   }
 }

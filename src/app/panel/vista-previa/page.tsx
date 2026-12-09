@@ -27,7 +27,7 @@ export default async function VistaPreviaAutor() {
     <>
       <div className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-3 bg-[#1C1712] px-4 py-3 text-center text-sm text-white">
         <span><strong>Vista previa</strong> · Así quedaría tu carta con el diseño de autor (no está publicada).</span>
-        <a href="/panel?pestana=local" className="rounded-full bg-vino px-4 py-1.5 font-bold text-white hover:bg-hondo">Volver al panel</a>
+        <a href="/panel?pestana=local" className="rounded-full bg-vino px-4 py-1.5 font-bold text-white hover:bg-hondo">Volver al Admin</a>
       </div>
       <CartaAutor carta={{ ...carta, colorMarca: carta.colorMarca }} banners={banners} vistaPrevia />
     </>

@@ -1,5 +1,5 @@
 /**
- * Esqueleto del panel mientras el servidor verifica la sesión y carga los
+ * Esqueleto del Admin mientras el servidor verifica la sesión y carga los
  * datos. Sin él, tras «Entrar» la pantalla se queda congelada en el login y
  * parece que la web se ha colgado.
  */
@@ -21,7 +21,7 @@ export default function CargandoPanel() {
         ))}
       </nav>
       <main className="max-w-4xl mx-auto px-6 py-8 space-y-4">
-        <p className="text-sm text-niebla">Preparando tu panel…</p>
+        <p className="text-sm text-niebla">Preparando tu Admin…</p>
         <div className="h-8 w-40 rounded bg-papel animate-pulse" />
         {[0, 1].map((i) => (
           <div key={i} className="rounded-2xl border border-linea p-6 space-y-3">

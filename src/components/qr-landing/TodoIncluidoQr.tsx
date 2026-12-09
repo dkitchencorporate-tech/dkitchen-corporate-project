@@ -13,11 +13,11 @@ const PIEZAS: { t: string; d: string; precio: string }[] = [
   { t: 'Puesta a punto', d: 'Cargamos tu carta entera (secciones, platos, precios y alérgenos), configuramos horarios, datos y estilo y te dejamos el QR listo para imprimir.', precio: `${SERVICIOS_QR.puestaAPunto} € · ${SERVICIOS_QR.puestaAPuntoBienvenida} € si la pides al darte de alta` },
   { t: 'Conexión con tu TPV', d: `No cambias de sistema: conectamos la carta con tu TPV o POS y lo adaptamos a tu configuración, también la de VeriFactu. Lo que anota el camarero llega a tu TPV sin teclear dos veces.`, precio: 'Incluida en todos los planes, con comandas al mes según el plan' },
   { t: 'Tus impresoras de tickets', d: 'Las comandas salen por las impresoras térmicas que ya usa tu TPV. Lo revisamos y lo configuramos en remoto, sin visitas.', precio: 'Con la conexión TPV' },
-  { t: 'Formación de tu equipo', d: 'Una videollamada para ti y tus camareros, y una guía paso a paso dentro del panel. En una tarde lo manejáis.', precio: 'Con la puesta a punto' },
+  { t: 'Formación de tu equipo', d: 'Una videollamada para ti y tus camareros, y una guía paso a paso dentro del Admin. En una tarde lo manejáis.', precio: 'Con la puesta a punto' },
   { t: 'Estudio visual de tus platos', d: '¿No tienes fotos? Creamos una imagen orientativa a partir del nombre y la descripción de cada plato. Empiezas con imágenes gratis.', precio: `Más: ${SERVICIOS_QR.imagenesBonoIa} por ${SERVICIOS_QR.bonoIa} €, sin caducidad` },
   { t: 'Botón de reseñas de Google', d: 'Tus clientes dejan su reseña desde la carta, cuando mejor lo han pasado. Más estrellas y más visitas en Google Maps.', precio: `Incluido en ${L.nombre} y ${S.nombre}` },
   { t: 'Carta en otros idiomas', d: 'Carta en español, Local en español e inglés y Sala en 3 idiomas. ¿Más? Traducimos cada idioma por ti, para que el turista pida sin señalar con el dedo.', precio: `${SERVICIOS_QR.idiomaExtra} € por idioma extra, una vez` },
-  { t: 'Asistente en tu panel y una persona', d: 'El asistente de tu panel te guía paso a paso con los datos de tu local. Y una persona te atiende por WhatsApp.', precio: 'Incluido en todos los planes' },
+  { t: 'Asistente en tu Admin y una persona', d: 'El asistente de tu Admin te guía paso a paso con los datos de tu local. Y una persona te atiende por WhatsApp.', precio: 'Incluido en todos los planes' },
 ];
 
 export default function TodoIncluidoQr({ fondo = 'crema' }: { fondo?: 'crema' | 'blanco' }) {
@@ -40,7 +40,7 @@ export default function TodoIncluidoQr({ fondo = 'crema' }: { fondo?: 'crema' | 
           ))}
         </ul>
         <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-niebla">
-          Precios sin IVA. La puesta a punto se ofrece al terminar el alta y también desde tu panel. Empiezas con el plan {L.nombre} por {QR_MENU.primerMes} € el primer mes y después {L.mensual} € al mes, sin permanencia.
+          Precios sin IVA. La puesta a punto se ofrece al terminar el alta y también desde tu Admin. Empiezas con el plan {L.nombre} por {QR_MENU.primerMes} € el primer mes y después {L.mensual} € al mes, sin permanencia.
         </p>
       </div>
     </section>

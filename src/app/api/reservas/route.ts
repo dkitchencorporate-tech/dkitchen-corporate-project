@@ -46,7 +46,7 @@ export async function POST(peticion: Request) {
     const r = await crearReserva(slug, datos);
     if (r.resultado !== 'ok') return NextResponse.json({ resultado: r.resultado }, { status: 200 });
 
-    // La reserva ya está guardada: un fallo de correo no la invalida (se ve en el panel).
+    // La reserva ya está guardada: un fallo de correo no la invalida (se ve en el Admin).
     await Promise.allSettled([
       r.emailNegocio ? avisarNuevaReservaAlNegocio(r.emailNegocio, r.marca, datos) : Promise.resolve(),
       acusarReservaAlCliente(r.marca, datos),

@@ -214,7 +214,7 @@ export const QR_FISICOS = {
       { unidades: 100, precio: 22.9 },
       { unidades: 240, precio: 22.9 },
     ],
-    /** Tope ofrecido desde el panel: es el punto de mejor margen relativo. */
+    /** Tope ofrecido desde el Admin: es el punto de mejor margen relativo. */
     maximoUnidades: 240,
   },
   formatosAPresupuesto: ['vinilo', 'atril', 'metacrilato'],
@@ -418,7 +418,7 @@ export const REGLAS_COMERCIALES = {
 } as const;
 
 /**
- * Servicios del panel QR que se citan en textos (chat de ayuda, 30/09/2026).
+ * Servicios del Admin QR que se citan en textos (chat de ayuda, 30/09/2026).
  * Espejo del catálogo de la base (`catalogo_servicios`, 0028): el cobro real
  * siempre lo decide la base; si cambia allí, cámbialo aquí.
  */

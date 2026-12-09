@@ -46,7 +46,7 @@ const BASE: [Grupo, string, string][] = [
   ['A', 'a-pago', 'Enlace de pago de Stripe → /pago con el importe correcto'],
   ['A', 'a-documentos', 'Pago → factura (simplificada o completa) → contrato rellenado → correo «Tu factura y tu contrato» → Mis documentos'],
   ['A', 'a-cuenta', 'Webhook → cuenta creada → correo para fijar la contraseña → primer acceso'],
-  ['A', 'a-panel', 'Qué ve en su panel (Hoy, Mis servicios, zonas contratadas) y qué le falta'],
+  ['A', 'a-panel', 'Qué ve en su Admin (Hoy, Mis servicios, zonas contratadas) y qué le falta'],
   ['A', 'a-central', 'Qué aparece en Central (ficha, tablero, Hoy, embudo, avisos) y qué debe hacer dirección'],
   ['B', 'b-alta', 'Alta en 4 pasos desde «+ Nuevo» del tablero'],
   ['B', 'b-propuesta', 'Propuesta, enlace o demo enviada → correo y vista del cliente'],

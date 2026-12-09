@@ -17,7 +17,7 @@ const numero = (s: string) => Number(s.replace(',', '.'));
 /** 18/10 (karc0): cada extra explica qué es y qué pasa al pagarlo; ni el pack de idiomas antiguo (idiomas por plan, 0086) ni la Carta de Autor (ya incluida en el diseño) se ofrecen. La Puesta a punto se vende con descuento. */
 const EXTRAS: Record<string, { que: string; despues: string }> = {
   bono_ia: { que: '50 fotos de plato generadas con IA a partir de sus fotos o del nombre del plato (3 gratis siempre).', despues: 'Al pagarlo, queda en sus extras contratados y el bono se suma a su Estudio de fotos.' },
-  idioma_extra: { que: 'Un idioma más traducido por DKitchen, además de los que trae su plan.', despues: 'Al pagarlo, se suma solo a los idiomas que puede activar; la traducción la hacemos desde «Entrar en su panel» → Idiomas.' },
+  idioma_extra: { que: 'Un idioma más traducido por DKitchen, además de los que trae su plan.', despues: 'Al pagarlo, se suma solo a los idiomas que puede activar; la traducción la hacemos desde «Entrar en su Admin» → Idiomas.' },
   setup_esencial: { que: 'Puesta a punto: carta cargada, conexión con su TPV, formación del equipo y fotos con IA.', despues: 'Al pagarlo, aparece en Extras contratados con su checklist de montaje (carta, fotos, TPV, formación).' },
   setup_experto: { que: 'Carta de Autor: diseño de carta a medida, fotos y textos cuidados por DKitchen.', despues: 'Al pagarlo, aparece en Extras contratados con su checklist; el diseño lo coordinamos desde esta ficha.' },
 };

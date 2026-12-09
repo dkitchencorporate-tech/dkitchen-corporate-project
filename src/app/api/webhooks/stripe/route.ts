@@ -142,11 +142,11 @@ export async function POST(request: Request) {
   }
   const respuesta = await enCuenta(cuenta, () => procesar(evento, o, new URL(request.url).origin));
   if (cuenta) {
-    // El local queda ligado a la cuenta del licenciado: su panel (cambios de plan, portal, bajas) opera allí.
+    // El local queda ligado a la cuenta del licenciado: su Admin (cambios de plan, portal, bajas) opera allí.
     if (o?.customer) await comoAprovisionamiento((c) => c.query('SELECT dk.restaurante_marcar_cuenta($1, $2)', [String(o.customer), cuenta]))
       .catch((e) => console.error('Licencia: no se pudo ligar el local a la cuenta del licenciado', e));
   } else {
-    // Los cobros de los licenciados no son ingresos de DKitchen: no van al panel de mando.
+    // Los cobros de los licenciados no son ingresos de DKitchen: no van al Admin de mando.
     await anotarParaElMando(evento, o, respuesta);
   }
   // 01/11 (Alex): factura y contrato al cliente en CADA cobro, sea cual sea el producto (después de responder).
@@ -172,7 +172,7 @@ async function enviarDocumentos(o: ObjetoStripe): Promise<void> {
     const cuerpo = `<p>Hola${o.customer_name ? ' ' + escaparHtml(String(o.customer_name)) : ''}:</p>
 <p>Hemos recibido tu pago de <strong>${total}</strong> (IVA incluido). Aquí tienes tu factura${nombres.length ? ' y tu contrato' : ''}.</p>
 ${pdf}
-${nombres.length ? `<p>Tu contrato (${nombres.map((n) => escaparHtml(n)).join(', ')}) ya lleva tus datos y la fecha, la IP y la versión que aceptaste al pagar. Guárdalo: también está siempre en tu panel, en «Mis documentos».</p>` : '<p>Tus facturas y contratos están siempre en tu panel, en «Mis documentos».</p>'}
+${nombres.length ? `<p>Tu contrato (${nombres.map((n) => escaparHtml(n)).join(', ')}) ya lleva tus datos y la fecha, la IP y la versión que aceptaste al pagar. Guárdalo: también está siempre en tu Admin, en «Mis documentos».</p>` : '<p>Tus facturas y contratos están siempre en tu Admin, en «Mis documentos».</p>'}
 <p>Un saludo,<br>El equipo de DKitchen</p>`;
     await enviarCorreoCliente(email, renovacion ? 'Tu factura de DKitchen' : 'Tu factura y tu contrato · DKitchen', cuerpo, {
       titulo: renovacion ? 'Tu factura' : 'Tu factura y tu contrato',
@@ -648,7 +648,7 @@ async function altaQr(ctx: Contexto) {
   }
   // Marca para distinguir un reenvío de Stripe de un segundo local con el mismo correo.
   const sub = await stripe('POST', `/subscriptions/${ctx.suscripcion}`, { metadata: { alta_hecha: 'si' } }).catch(() => null);
-  // Fecha del primer cobro (fin de la prueba) para el panel del cliente (0072). Nunca tumba el alta.
+  // Fecha del primer cobro (fin de la prueba) para el Admin del cliente (0072). Nunca tumba el alta.
   const finPrueba = Number(sub?.trial_end ?? 0);
   if (finPrueba > 0) {
     await comoAprovisionamiento((c) => c.query('SELECT dk.fijar_primer_cobro($1, $2::date)', [ctx.cliente, new Date(finPrueba * 1000).toISOString().slice(0, 10)]))

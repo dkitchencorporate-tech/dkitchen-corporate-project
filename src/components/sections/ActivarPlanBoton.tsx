@@ -162,7 +162,7 @@ export default function ActivarPlanBoton({
                   </label>
                   {errorEmail && (
                     <p role="alert" className="-mt-2 text-sm text-red-700">
-                      {errorEmail} <a href="/panel/iniciar-sesion" className="font-semibold underline">Entrar en mi panel</a>
+                      {errorEmail} <a href="/panel/iniciar-sesion" className="font-semibold underline">Entrar en mi Admin</a>
                     </p>
                   )}
                   <label className="block text-sm font-medium">Teléfono de contacto

@@ -19,7 +19,7 @@ const ERRORES: Record<string, string> = {
   sincobro: 'Primero termina tu alta en Stripe: la prueba se cobra en tu cuenta.',
   prueba: 'No se pudo preparar la prueba de cobro. Vuelve a intentarlo en unos minutos.',
   cancelado: 'Has cancelado la conexión en Stripe. Puedes volver a intentarlo cuando quieras.',
-  otra: 'Ya tenías empezada otra cuenta de Stripe en tu Central. Escríbenos y la cambiamos.',
+  otra: 'Ya tenías empezada otra cuenta de Stripe en Mi Agencia. Escríbenos y la cambiamos.',
 };
 const ESTADO_LIQ: Record<string, string> = { calculada: 'Calculada', sin_tarifa: 'Sin tarifa', facturada: 'Facturada · cargo en curso', pagada: 'Pagada', impagada: 'Pendiente de pago', error: 'En revisión' };
 const PASARELA: Record<string, string> = { sumup: 'SumUp', revolut: 'Revolut Business', kungfupay: 'KungfuPay', otra: 'Otra' };
@@ -96,7 +96,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
             <div className="mt-4 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
               <p className="font-semibold text-white">{lic.prueba_cobro_en ? '✓ Prueba de cobro hecha' : 'Haz tu prueba de cobro de 1 €'}</p>
               <p className="mt-1 text-white/65">{lic.prueba_cobro_en
-                ? `Hecha el ${new Date(lic.prueba_cobro_en).toLocaleDateString('es-ES')}. Tu pasarela cobra a tu nombre y Central lo ve al momento.`
+                ? `Hecha el ${new Date(lic.prueba_cobro_en).toLocaleDateString('es-ES')}. Tu pasarela cobra a tu nombre y Mi Agencia lo ve al momento.`
                 : 'Pagas 1 € (IVA incluido) con tu tarjeta en la misma página de pago que verán tus clientes. Entra en tu Stripe, con tu factura, y aquí queda marcado. No cuenta para la tarifa de uso y puedes devolvértelo desde tu Stripe.'}</p>
               {!lic.prueba_cobro_en && <form action={probarCobroAction} className="mt-3"><button className="rounded-full bg-vino px-4 py-2.5 text-sm font-semibold text-white">Probar mi cobro (1 €)</button></form>}
             </div>
@@ -184,7 +184,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
         )}
       </section>
 
-      <p className="text-xs text-pizarra">¿Dudas? Lo tienes paso a paso en la <Link href="/academia" className="font-semibold text-vino underline">Academia</Link>, lección 1 «Tu licencia, tu Central y tu cobro».</p>
+      <p className="text-xs text-pizarra">¿Dudas? Lo tienes paso a paso en la <Link href="/academia" className="font-semibold text-vino underline">Academia</Link>, lección 1 «Tu licencia, Mi Agencia y tu cobro».</p>
     </div>
   );
 }

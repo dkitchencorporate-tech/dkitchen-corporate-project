@@ -6,7 +6,7 @@ import { avanzarCalendarioGracia } from '@/lib/payments/aprovisionar';
 /**
  * Correos AL CLIENTE durante un impago (H16, 08/10/2026). Calendario propio (0012):
  * día 0 cobro fallido (webhook de Stripe) → gracia, todo funciona → día 12 solo
- * lectura (la carta sigue visible, el panel no edita) → día 30 suspendido.
+ * lectura (la carta sigue visible, el Admin no edita) → día 30 suspendido.
  * Recordatorios los días 9 y 27 (0059). Nunca lanzan: el cron y el webhook no
  * dependen del correo.
  */
@@ -25,8 +25,8 @@ export async function avisarCobroFallido(d: { email?: string | null; nombre?: st
     'No hemos podido cobrar tu renovación de DKitchen',
     `${hola(d.nombre)}
      <p style="margin:0 0 12px">Hemos intentado cobrar la renovación de tu plan (<strong>${escaparHtml(d.importe)}</strong>) y el banco la ha rechazado. Suele ser una tarjeta caducada o sin saldo.</p>
-     <p style="margin:0 0 12px"><strong>Tu carta y tu panel siguen funcionando con normalidad.</strong> Tienes 12 días para actualizar el pago; después, el panel pasa a solo lectura (tus clientes siguen viendo la carta) y el día 30 el servicio se suspende.</p>
-     <p style="margin:0">Pulsa el botón para pagar con otra tarjeta. También puedes cambiarla desde tu panel → Plan.</p>${AYUDA}`,
+     <p style="margin:0 0 12px"><strong>Tu carta y tu Admin siguen funcionando con normalidad.</strong> Tienes 12 días para actualizar el pago; después, el Admin pasa a solo lectura (tus clientes siguen viendo la carta) y el día 30 el servicio se suspende.</p>
+     <p style="margin:0">Pulsa el botón para pagar con otra tarjeta. También puedes cambiarla desde tu Admin → Plan.</p>${AYUDA}`,
     { titulo: 'Revisa tu forma de pago', boton: { texto: 'Actualizar el pago', url } }
   ).catch((e) => console.error(`Impago: no se pudo avisar a ${d.email}`, e));
 }
@@ -37,9 +37,9 @@ function correoDeFase(a: Aviso): { asunto: string; titulo: string; cuerpo: strin
   const local = `<strong>${escaparHtml(a.nombre)}</strong>`;
   if (a.fase === 'solo_lectura') {
     return {
-      asunto: `Tu panel está en solo lectura · ${a.nombre}`,
-      titulo: 'Tu panel está en solo lectura',
-      cuerpo: `<p style="margin:0 0 12px">Seguimos sin poder cobrar la renovación de ${local}. Desde hoy tu panel está en <strong>solo lectura</strong>: tus clientes siguen viendo la carta, pero no puedes cambiar platos ni precios.</p>
+      asunto: `Tu Admin está en solo lectura · ${a.nombre}`,
+      titulo: 'Tu Admin está en solo lectura',
+      cuerpo: `<p style="margin:0 0 12px">Seguimos sin poder cobrar la renovación de ${local}. Desde hoy tu Admin está en <strong>solo lectura</strong>: tus clientes siguen viendo la carta, pero no puedes cambiar platos ni precios.</p>
                <p style="margin:0">En cuanto actualices el pago, todo vuelve a la normalidad al momento. Si no, el servicio se suspenderá dentro de 18 días.</p>`,
     };
   }
@@ -57,7 +57,7 @@ function correoDeFase(a: Aviso): { asunto: string; titulo: string; cuerpo: strin
     titulo: 'Recordatorio de pago pendiente',
     cuerpo: antesDeSuspender
       ? `<p style="margin:0">La renovación de ${local} sigue pendiente. Si no se actualiza el pago en 3 días, <strong>el servicio se suspenderá</strong> y la carta dejará de estar disponible para tus clientes.</p>`
-      : `<p style="margin:0">La renovación de ${local} sigue pendiente. Tu carta y tu panel funcionan, pero en 3 días el panel pasará a <strong>solo lectura</strong> si no se actualiza el pago.</p>`,
+      : `<p style="margin:0">La renovación de ${local} sigue pendiente. Tu carta y tu Admin funcionan, pero en 3 días el Admin pasará a <strong>solo lectura</strong> si no se actualiza el pago.</p>`,
   };
 }
 

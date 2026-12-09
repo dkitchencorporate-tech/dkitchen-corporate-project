@@ -24,7 +24,7 @@ export default function ImportarCartaFoto({ abiertoInicial = false, demo = false
   const marcados = secciones?.reduce((n, s) => n + s.platos.filter((p) => p.si && p.precio).length, 0) ?? 0;
 
   const leer = () => {
-    if (demo) { setAviso({ ok: true, texto: 'Demostración: en tu panel real el sistema leería tu carta aquí.' }); return; }
+    if (demo) { setAviso({ ok: true, texto: 'Demostración: en tu Admin real el sistema leería tu carta aquí.' }); return; }
     setAviso(null); setFase('leer');
     iniciar(async () => {
       const r = await leerCartaFotoAction(fotos);

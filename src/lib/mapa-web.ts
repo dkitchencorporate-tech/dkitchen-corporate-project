@@ -3,7 +3,7 @@ import { comoCliente } from '@/lib/db';
 
 /**
  * Mapa cartográfico de la web (0106, E1–E2, 28/10/2026). Recorre dkitchencorporate.es como un visitante
- * sin sesión: parte del sitemap y de unas entradas fijas (portada, demo del panel, pago), sigue los enlaces
+ * sin sesión: parte del sitemap y de unas entradas fijas (portada, demo del Admin, pago), sigue los enlaces
  * y formularios internos y guarda el grafo. Avisos:
  *  · roto: la URL interna responde ≥ 400 o no responde;
  *  · callejón: página interna sin ninguna salida propia. Si la página tiene <main> (layout de marketing), cuenta todo
@@ -174,7 +174,7 @@ export async function leerCalor(jwt: string, dias: number): Promise<Calor> {
   return comoCliente(jwt, async (c) => (await c.query<{ j: Calor }>('SELECT dk.admin_mapa_calor($1) AS j', [dias])).rows[0].j);
 }
 
-/* ── E4 (9703bd13, 0115): el embudo de pago (0032) y el seguimiento del panel (0078) como capas del mapa ── */
+/* ── E4 (9703bd13, 0115): el embudo de pago (0032) y el seguimiento del Admin (0078) como capas del mapa ── */
 export interface CapaPago { url: string; nombre: string; visitas: number; interes: number; checkout: number; salidas: number; pagados: number; segundos: number }
 export interface CapaPanel { pantalla: string; url: string; sesiones: number; locales: number; vistas: number; clics: number; errores: number; salidas: number; ms_medio: number; top: string | null; ultimo_error: string | null; ultimo: string | null }
 export interface Capas { pago: CapaPago[]; panel: CapaPanel[] }

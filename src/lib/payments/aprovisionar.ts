@@ -43,7 +43,7 @@ export async function avisarClienteAltaPendiente(datos: { email?: string; nombre
   await enviarCorreoCliente(datos.email, `Hemos recibido tu pago${datos.restauranteNombre ? ` · ${datos.restauranteNombre}` : ''}: terminamos tu alta hoy`,
     `<p>Hola${nombre ? ` ${escaparHtml(nombre)}` : ''}:</p>
 <p>Tu pago ha llegado bien, pero este correo ya tenía una cuenta en DKitchen, así que no hemos podido crear la carta${datos.restauranteNombre ? ` de <strong>${escaparHtml(datos.restauranteNombre)}</strong>` : ''} de forma automática.</p>
-<p>No tienes que hacer nada: hoy mismo la dejamos vinculada a tu cuenta y te escribimos para que entres en tu panel. No se te cobra nada más por esto.</p>
+<p>No tienes que hacer nada: hoy mismo la dejamos vinculada a tu cuenta y te escribimos para que entres en tu Admin. No se te cobra nada más por esto.</p>
 <p>Si lo prefieres, respóndenos a este correo o escríbenos por WhatsApp al 622 652 659 y lo hacemos contigo al momento.</p>`).catch((e) => console.error('Aviso al cliente de alta pendiente no enviado:', e));
 }
 

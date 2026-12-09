@@ -123,7 +123,7 @@ export const ESCENARIOS: Escenario[] = [
           { texto: 'Le ofreces montaje gratis tú mismo', puntos: -5, feedback: 'El montaje gratis necesita aprobación de DKitchen y objeción fuerte.', regla: true, dim: 'cerrador' },
           { texto: 'Un 10 % de descuento', puntos: 0, feedback: 'No rebajas la tarifa oficial (contrato de licencia, 6.4).', dim: 'cerrador' }] },
         { id: 'e2-4', situacion: '«Bueno… venga».', opciones: [
-          { texto: '«Dar de alta a un local» desde tu Central y enlace de pago ahí mismo', puntos: 10, feedback: 'Cierre en el momento.', dim: 'cerrador' },
+          { texto: '«Dar de alta a un local» desde Mi Agencia y enlace de pago ahí mismo', puntos: 10, feedback: 'Cierre en el momento.', dim: 'cerrador' },
           { texto: '«Le mando la información por correo»', puntos: 0, feedback: 'Enfrías un sí.', dim: 'cerrador' },
           { texto: '«Mañana vuelvo con el contrato»', puntos: 3, feedback: 'Retrasas un cierre hecho.', dim: 'cerrador' }] },
       ]),

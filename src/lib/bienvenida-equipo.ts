@@ -16,9 +16,9 @@ export async function enviarBienvenidaEquipo(email: string, nombre: string, rol:
   if (rol === 'direccion') {
     return enviarCorreoCliente(email, 'Bienvenida a Central de DKitchen: cómo entrar',
       `<p>Hola, ${n}:</p><p>Te han dado acceso de <strong>dirección</strong> a Central, el centro de mando de DKitchen (clientes, ventas, tareas y equipo).</p>
-       <table role="presentation" style="border-collapse:collapse;margin:8px 0">${paso(1, 'Crea tu contraseña', 'Te llega aparte el correo «Crea tu contraseña de DKitchen» (mira también Promociones o Spam).')}${paso(2, 'Inicia sesión', `En ${SITIO}/panel/iniciar-sesion con ${correo}.`)}${paso(3, 'Segundo factor', 'Instala Google Authenticator o Microsoft Authenticator, escanea el QR que verás y escribe el código de 6 cifras.')}</table>
+       <table role="presentation" style="border-collapse:collapse;margin:8px 0">${paso(1, 'Crea tu contraseña', 'Te llega aparte el correo «Crea tu contraseña de DKitchen» (mira también Promociones o Spam).')}${paso(2, 'Inicia sesión', `En ${SITIO}/central/entrar con ${correo}.`)}${paso(3, 'Segundo factor', 'Instala Google Authenticator o Microsoft Authenticator, escanea el QR que verás y escribe el código de 6 cifras.')}</table>
        <p>¿Dudas? Responde a este correo.</p>`,
-      { titulo: 'Tu acceso a Central', preencabezado: 'Qué es esta cuenta y cómo entrar', boton: { texto: 'Iniciar sesión', url: `${SITIO}/panel/iniciar-sesion` } });
+      { titulo: 'Tu acceso a Central', preencabezado: 'Qué es esta cuenta y cómo entrar', boton: { texto: 'Iniciar sesión', url: `${SITIO}/central/entrar` } });
   }
   return enviarCorreoCliente(email, 'Bienvenida al equipo comercial de DKitchen: tus primeros pasos',
     `<p>Hola, ${n}:</p>
@@ -27,7 +27,7 @@ export async function enviarBienvenidaEquipo(email: string, nombre: string, rol:
      <p style="margin:18px 0 4px"><strong>Lo que viene, paso a paso:</strong></p>
      <table role="presentation" style="border-collapse:collapse">
        ${paso(1, 'Crea tu contraseña', 'Te llega aparte el correo «Crea tu contraseña de DKitchen» (mira también Promociones o Spam). El enlace caduca: si te caduca, en la pantalla de entrada pulsa «¿Olvidaste tu contraseña?».')}
-       ${paso(2, 'Inicia sesión', `En ${SITIO}/panel/iniciar-sesion con ${correo}, tal cual, y tu contraseña nueva.`)}
+       ${paso(2, 'Inicia sesión', `En ${SITIO}/central/entrar con ${correo}, tal cual, y tu contraseña nueva.`)}
        ${paso(3, 'Activa el segundo factor', 'Instala en el móvil Google Authenticator o Microsoft Authenticator, pulsa «+», escanea el QR de la pantalla y escribe el código de 6 cifras. Te lo pedirá al entrar: protege los datos de los clientes.')}
        ${paso(4, 'Firma tu contrato de agente', 'Es lo primero que verás. Rellenas tu NIF y domicilio, lo lees y lo firmas marcando una casilla. Comisión: 20 % de lo cobrado durante los 12 primeros meses de cada cliente que traigas. Te llega en PDF.')}
        ${paso(5, 'Fórmate en la Academia', '8 lecciones interactivas (unas 2 horas, a tu ritmo), 3 tests que se aprueban con un 90 % y 8 escenarios de conversación con dueños de bares, a pie y por redes.')}
@@ -35,5 +35,5 @@ export async function enviarBienvenidaEquipo(email: string, nombre: string, rol:
      </table>
      <p style="margin-top:16px">Dos reglas desde el primer día: <strong>nunca cobras a un cliente</strong> (todo pago va por el enlace oficial) y <strong>nunca prometes resultados</strong>.</p>
      <p>¿Dudas en cualquier paso? Responde a este correo y te ayudamos.</p>`,
-    { titulo: 'Bienvenida al equipo', preencabezado: 'Qué es tu cuenta, para qué es la contraseña y qué viene después', boton: { texto: 'Iniciar sesión', url: `${SITIO}/panel/iniciar-sesion` } });
+    { titulo: 'Bienvenida al equipo', preencabezado: 'Qué es tu cuenta, para qué es la contraseña y qué viene después', boton: { texto: 'Iniciar sesión', url: `${SITIO}/central/entrar` } });
 }

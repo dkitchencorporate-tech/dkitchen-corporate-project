@@ -3,17 +3,17 @@ import Link from 'next/link';
 /**
  * /qr — qué es y qué NO es el QR Menú, cómo crece y dónde empieza
  * DKitchen Signature. Solo se publican los precios de los planes; diseño y
- * módulos se contratan desde el panel (estrategia 28/09/2026).
+ * módulos se contratan desde el Admin (estrategia 28/09/2026).
  */
 
 const PASOS = [
-  ['Activas tu cuenta', 'Primer mes a 1 €. Entras en tu panel y subes tu carta: platos, precios, fotos y alérgenos.'],
+  ['Activas tu cuenta', 'Primer mes a 1 €. Entras en tu Admin y subes tu carta: platos, precios, fotos y alérgenos.'],
   ['Imprimes tu QR una vez', 'El código apunta siempre a tu carta. Cambias lo que quieras y el QR de las mesas sigue valiendo.'],
   ['Tus clientes la miran', 'Escanean y ven tu carta en su móvil, en su idioma si lo activas. Piden a tu equipo, como siempre.'],
 ];
 
 const CRECE = [
-  ['Diseño', '5 estilos incluidos, también el Premium: portada a pantalla completa, buscador y «Los que más salen». Tu logo, tu color y fotos editoriales desde tu panel.'],
+  ['Diseño', '5 estilos incluidos, también el Premium: portada a pantalla completa, buscador y «Los que más salen». Tu logo, tu color y fotos editoriales desde tu Admin.'],
   ['Idiomas', 'Carta en español, Local en español e inglés y Sala en 3 idiomas. ¿Más? Traducimos cada idioma por ti. Tus clientes cambian de idioma con un toque.'],
   ['Sala', 'Plano de tu local con zonas por camarero, app de sala en el móvil de tu equipo con informe por camarero y conexión con tu TPV.'],
 ];
@@ -56,7 +56,7 @@ export default function QrLoQueIncluye() {
               </div>
             ))}
           </div>
-          <p className="mt-6 text-sm text-gray-500">Todo se activa desde tu panel, cuando lo necesites. Sin llamadas comerciales.</p>
+          <p className="mt-6 text-sm text-gray-500">Todo se activa desde tu Admin, cuando lo necesites. Sin llamadas comerciales.</p>
         </div>
       </section>
 

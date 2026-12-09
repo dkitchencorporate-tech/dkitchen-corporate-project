@@ -7,7 +7,7 @@ import { misClientes } from '@/lib/socio';
 import { COOKIE_PUESTA } from '@/lib/socio-codigo';
 
 /**
- * Abre la puesta a punto de un cliente: el panel normal pasa a mostrar ESE
+ * Abre la puesta a punto de un cliente: el Admin normal pasa a mostrar ESE
  * local (obtenerMiRestaurante lee la cookie y la base lo confirma con
  * dk.gestiona). Solo clientes suyos y con permiso del dueño. 12 h como el 2FA.
  */
@@ -20,7 +20,7 @@ export async function entrarPuestaAction(formulario: FormData) {
   redirect('/panel?pestana=carta');
 }
 
-/** El licenciado responde el ticket de un cliente suyo (0136): se guarda, el dueño lo ve en su panel y le llega por correo. */
+/** El licenciado responde el ticket de un cliente suyo (0136): se guarda, el dueño lo ve en su Admin y le llega por correo. */
 export async function responderTicketSocioAction(formulario: FormData) {
   const jwt = await exigirSocio();
   const id = String(formulario.get('ticketId') ?? '');
@@ -38,8 +38,8 @@ export async function responderTicketSocioAction(formulario: FormData) {
   if (destino?.email) {
     const { enviarCorreoCliente, escaparHtml } = await import('@/lib/email');
     await enviarCorreoCliente(destino.email, `Respuesta a tu consulta: ${destino.asunto}`,
-      `<p style="margin:0 0 12px">Hola, hemos respondido a tu consulta <strong>«${escaparHtml(destino.asunto)}»</strong> sobre ${escaparHtml(destino.restaurante)}:</p><div style="border-left:3px solid #6E0C2B;background:#F6F5F3;border-radius:8px;padding:14px 16px;white-space:pre-wrap">${escaparHtml(respuesta)}</div><p style="margin:16px 0 0;font-size:14px;color:#6B6560">También la tienes en tu panel, en Soporte.</p>`,
-      { titulo: 'Te hemos respondido', boton: { texto: 'Ver en mi panel', url: 'https://dkitchencorporate.es/panel?pestana=soporte' } }).catch((e) => console.error('Socio: aviso de respuesta no enviado', e));
+      `<p style="margin:0 0 12px">Hola, hemos respondido a tu consulta <strong>«${escaparHtml(destino.asunto)}»</strong> sobre ${escaparHtml(destino.restaurante)}:</p><div style="border-left:3px solid #6E0C2B;background:#F6F5F3;border-radius:8px;padding:14px 16px;white-space:pre-wrap">${escaparHtml(respuesta)}</div><p style="margin:16px 0 0;font-size:14px;color:#6B6560">También la tienes en tu Admin, en Soporte.</p>`,
+      { titulo: 'Te hemos respondido', boton: { texto: 'Ver en mi Admin', url: 'https://dkitchencorporate.es/panel?pestana=soporte' } }).catch((e) => console.error('Socio: aviso de respuesta no enviado', e));
   }
   redirect('/socio?ok=ticket#tickets');
 }

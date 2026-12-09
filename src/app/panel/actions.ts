@@ -58,7 +58,7 @@ import {
 import { reenviarRegistroAlTpv } from '@/lib/envio-tpv';
 import { tutorialEstado as dbTutorialEstado, tutorialAvanzar as dbTutorialAvanzar, tutorialCompletar as dbTutorialCompletar } from '@/lib/tutorial';
 
-/** Todo cambio del panel se ve al momento en la carta pública (01/10: antes tardaba hasta 60 s). */
+/** Todo cambio del Admin se ve al momento en la carta pública (01/10: antes tardaba hasta 60 s). */
 function refrescarCartas() {
   revalidatePath('/m/[slug]', 'page');
   revalidatePath('/m/[slug]/legal', 'page');
@@ -397,7 +397,7 @@ export async function tutorialCompletarAction() {
   }
 }
 
-/** Reservas en tiempo real (B4): el panel las vuelve a pedir cada 10 s. */
+/** Reservas en tiempo real (B4): el Admin las vuelve a pedir cada 10 s. */
 export async function misReservasAction() {
   const { jwt, restaurante } = await requerirSesionYRestaurante();
   return listarMisReservas(jwt, restaurante.id);
@@ -536,7 +536,7 @@ export async function comprarServicioAction(servicio: Servicio): Promise<{ url: 
 
 /**
  * Oferta por fecha (0105, R5): la base comprueba que sigue en fechas, guarda la solicitud y fija el precio.
- * Sin pasarela (cobros congelados): aviso a Central y «Solicitud recibida» en el panel. Con pasarela,
+ * Sin pasarela (cobros congelados): aviso a Central y «Solicitud recibida» en el Admin. Con pasarela,
  * se cobra el precio que devolvió la base (al conectarla, el webhook debe marcar la solicitud como en curso).
  */
 export async function solicitarOfertaFechaAction(id: string): Promise<{ ok: true; url?: string } | { ok: false; error: string }> {
@@ -677,7 +677,7 @@ export async function guardarEstiloAction(e: { plantilla: string; fondo: string;
 }
 
 /**
- * Baja del servicio desde el panel (29/09/2026, condiciones §4): queda como
+ * Baja del servicio desde el Admin (29/09/2026, condiciones §4): queda como
  * ticket en Central (Soporte), aviso interno para cancelar la suscripción en
  * Stripe al final del periodo, y confirmación al cliente. El servicio sigue
  * activo hasta el final del periodo pagado.
@@ -709,7 +709,7 @@ export async function solicitarBajaAction(motivo: string) {
       .catch((e) => console.error('Baja: no se pudo guardar la fecha de fin', e));
   }
   await enviarCorreoInterno(`BAJA: ${restaurante.nombre}${cancelada.ok ? ' (Stripe cancelado)' : ' (CANCELAR EN STRIPE A MANO)'}`,
-    `<p><strong>${escaparHtml(restaurante.nombre)}</strong> (${escaparHtml(identidad.email)}) ha pedido la baja desde su panel.</p>
+    `<p><strong>${escaparHtml(restaurante.nombre)}</strong> (${escaparHtml(identidad.email)}) ha pedido la baja desde su Admin.</p>
      ${cancelada.ok
        ? `<p>La renovación ya está cancelada en Stripe${fin ? `; el acceso termina el ${escaparHtml(fin)}` : ''}. No hace falta hacer nada más.</p>`
        : `<p><strong>Cancela sus suscripciones en Stripe antes del próximo cobro.</strong> La cancelación automática falló: ${escaparHtml(cancelada.error)}</p>`}
@@ -1064,7 +1064,7 @@ export async function abrirMesaAction(mesa: string, comensales: number | null) {
   });
 }
 
-/** Añade una ronda desde el panel y, si hay TPV conectado, la envía al momento. */
+/** Añade una ronda desde el Admin y, si hay TPV conectado, la envía al momento. */
 export async function anadirRondaAction(mesa: string, lineas: { plato_id: string; cantidad: number; nota?: string }[]) {
   return comandero(async (jwt) => {
     const limpias = (Array.isArray(lineas) ? lineas : [])
@@ -1183,7 +1183,7 @@ export async function socioPermisoAction(permitir: boolean): Promise<{ ok: boole
 
 /**
  * «Quiero una llamada» de la tarjeta de Signature (0057): lead en Central →
- * Oportunidades, alerta en el panel de mando y aviso por correo a karc0.
+ * Oportunidades, alerta en el Admin de mando y aviso por correo a karc0.
  * Solo el dueño (el socio en puesta a punto no pide Signature por él).
  */
 export async function pedirLlamadaSignatureAction(telefono?: string): Promise<{ ok: boolean; error?: string }> {
@@ -1194,7 +1194,7 @@ export async function pedirLlamadaSignatureAction(telefono?: string): Promise<{ 
     const d = await comoCliente(jwt, async (c) => (await c.query<{ d: Record<string, unknown> }>('SELECT dk.signature_pedir_llamada() AS d')).rows[0].d);
     const tel = String(telefono ?? '').replace(/[^\d+ ]/g, '').slice(0, 20) || restaurante.telefono || null;
     await enviarCorreoInterno(`LEAD SIGNATURE: ${restaurante.nombre} pide una llamada`,
-      `<p><strong>${escaparHtml(restaurante.nombre)}</strong> ha pulsado «Quiero una llamada» en la tarjeta de Signature de su panel.</p>${filasCorreo([
+      `<p><strong>${escaparHtml(restaurante.nombre)}</strong> ha pulsado «Quiero una llamada» en la tarjeta de Signature de su Admin.</p>${filasCorreo([
         ['Correo', identidad.email], ['Teléfono', tel], ['Plan', String(d.plan ?? '')], ['Fundador', d.fundador ? 'Sí' : 'No'],
         ['Escaneos 30 días', String(d.escaneos ?? 0)], ['Reservas 30 días', String(d.reservas ?? 0)], ['Llamadas al camarero 30 días', String(d.llamadas ?? 0)]])}`,
       { boton: { texto: 'Abrir Oportunidades', url: 'https://dkitchencorporate.es/admin-dkitchen/oportunidades' } }).catch((e) => console.error('Lead Signature: correo no enviado', e));

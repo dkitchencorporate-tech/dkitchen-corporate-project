@@ -78,7 +78,7 @@ export default function GeneradorIa({
 
   function crear(desde: 'nuevo' | 'mejorar' | 'retocar', indicacion = texto) {
     setError('');
-    if (demo) { setError('Esto es una demostración: en tu panel real aquí aparecería la imagen creada.'); return; }
+    if (demo) { setError('Esto es una demostración: en tu Admin real aquí aparecería la imagen creada.'); return; }
     arriba.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     iniciar(async () => {
       try {

@@ -5,7 +5,7 @@ import dynamic from 'next/dynamic';
 import type { ElementoPlano, MesaPlano, Camarero } from '@/lib/sala';
 import InformesComandero from './InformesComandero';
 
-// El editor solo se descarga y renderiza al abrirlo (no pesa en el panel).
+// El editor solo se descarga y renderiza al abrirlo (no pesa en el Admin).
 const EditorSala = dynamic(() => import('./EditorSala'), { ssr: false });
 
 type Tpv = { proveedor: string; activa: boolean; ultimoEnvio: string | null; ultimoError: string | null } | null;

@@ -164,7 +164,7 @@ function InterruptorIa({ modo }: { modo: ModoSoporte }) {
         </span>
       </div>
       <form action={guardarModoIaAction} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-        <label className="text-sm">N1 · chat de ayuda del panel
+        <label className="text-sm">N1 · chat de ayuda del Admin
           <select name="n1" defaultValue={modo.n1} className="mt-1 w-full rounded-xl border border-acero bg-white px-3 py-2.5 text-sm">
             {Object.entries(MODOS_N1).map(([v, n]) => <option key={v} value={v}>{n}</option>)}
           </select>

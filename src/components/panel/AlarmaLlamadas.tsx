@@ -10,7 +10,7 @@ const INTERVALO_MS = 5000;
 export const EVENTO_LLAMADAS = 'dk-llamadas-cambio';
 
 /**
- * Alarma global del panel (B1, 07/10/2026): vigila las llamadas de mesa desde
+ * Alarma global del Admin (B1, 07/10/2026): vigila las llamadas de mesa desde
  * CUALQUIER sección y suena en bucle hasta que se marcan como atendidas.
  * Si el navegador aún no deja sonar, muestra una franja que pide un toque.
  */

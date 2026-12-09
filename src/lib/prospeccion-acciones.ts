@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto';
 import { put } from '@vercel/blob';
 import { comoCliente } from '@/lib/db';
 import { obtenerJwtDeSesion } from '@/lib/sesion';
-import { exigirAdmin } from '@/lib/guard-admin';
+import { entradaParaEstaPeticion, exigirAdmin } from '@/lib/guard-admin';
 import { COOKIE_PUESTA } from '@/lib/socio-codigo';
 import { claveDeLimite, limiteSuperado } from '@/lib/limite-frecuencia';
 import {
@@ -37,7 +37,7 @@ const CAMPOS = ['nombre', 'tipo', 'zona', 'barrio', 'direccion', 'telefono', 'in
 
 async function contexto(f: FormData) {
   const jwt = await obtenerJwtDeSesion().catch(() => null);
-  if (!jwt) redirect('/panel/iniciar-sesion');
+  if (!jwt) redirect(await entradaParaEstaPeticion());
   const base = String(f.get('base') ?? '');
   if (!esBaseCrm(base)) throw new Error('Origen no válido.');
   return { jwt, base: base as BaseCrm };

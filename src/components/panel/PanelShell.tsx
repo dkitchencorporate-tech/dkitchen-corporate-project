@@ -162,7 +162,7 @@ export default function PanelShell({
   }, [identidad.id]);
   const bloqueo = useRef<string[] | null>(null);
   const [avisoBloqueo, setAvisoBloqueo] = useState(0);
-  // Cada sección entra en el historial del navegador: el botón «atrás» del móvil vuelve a la sección anterior en vez de sacar al usuario del panel.
+  // Cada sección entra en el historial del navegador: el botón «atrás» del móvil vuelve a la sección anterior en vez de sacar al usuario del Admin.
   const setPestana = (p: Pestana, historial: 'push' | 'replace' | 'no' = 'push') => {
     if (bloqueo.current && !bloqueo.current.includes(p) && p !== 'camarero' && p !== 'reservas') { setAvisoBloqueo(Date.now()); return; }
     setPestanaBase(p); setMenu(false); window.scrollTo({ top: 0 });
@@ -210,7 +210,7 @@ export default function PanelShell({
       {/* Raíl de espacios (escritorio) */}
       <aside className="hidden bg-noche text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col lg:items-center lg:py-5">
         <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/[0.06] font-display text-lg font-semibold text-oro" title={restaurante.nombre}>{restaurante.nombre.slice(0, 1).toUpperCase()}</div>
-        <nav aria-label="Espacios del panel" className="mt-8 flex flex-1 flex-col gap-1.5">
+        <nav aria-label="Espacios del Admin" className="mt-8 flex flex-1 flex-col gap-1.5">
           {espacios.map((e) => {
             const activo = espacio?.id === e.id;
             return (
@@ -230,12 +230,12 @@ export default function PanelShell({
       </aside>
 
       <div className="min-w-0">
-        {/* Alarma de llamadas de mesa en todo el panel (B1, 07/10): suena en bucle hasta que se atienden */}
+        {/* Alarma de llamadas de mesa en todo el Admin (B1, 07/10): suena en bucle hasta que se atienden */}
         {!demo && !delegado && <AlarmaLlamadas enLlamadas={pestana === 'camarero'} irALlamadas={() => setPestana('camarero')} />}
         {montaje && tut && <TutorialMontaje demo={demo} inicial={tut} pestana={pestana} irA={irATutorial} onBloqueo={alBloquear} avisoBloqueo={avisoBloqueo} onCompletado={(t) => { bloqueo.current = null; setTut(t); setPestana('inicio'); }} />}
         {restaurante.soporte && (
           <div className="bg-vino px-4 py-2.5 text-center text-[13px] text-white sm:px-6">
-            <span className="font-semibold text-oro">Modo soporte</span> · estás en el panel de {restaurante.nombre} como DKitchen. Cada cambio queda en su historial; el cobro y el plan se gestionan en su ficha de Central.{' '}
+            <span className="font-semibold text-oro">Modo soporte</span> · estás en el Admin de {restaurante.nombre} como DKitchen. Cada cambio queda en su historial; el cobro y el plan se gestionan en su ficha de Central.{' '}
             <a href={`/admin-dkitchen/salir-soporte?id=${restaurante.id}`} className="font-semibold underline underline-offset-2">Salir y volver a su ficha</a>
           </div>
         )}
@@ -340,7 +340,7 @@ export default function PanelShell({
         modo="panel"
         temas={TEMAS_PANEL}
         seccion={pestana}
-        saludo={`Hola, ${identidad.nombre.split(' ')[0]}. ¿En qué te ayudo? Estas son las dudas más habituales en ${titulo || 'el panel'}; también puedes escribir la tuya abajo.`}
+        saludo={`Hola, ${identidad.nombre.split(' ')[0]}. ¿En qué te ayudo? Estas son las dudas más habituales en ${titulo || 'el Admin'}; también puedes escribir la tuya abajo.`}
         posicion="bottom-[5.75rem] right-4 lg:bottom-6 lg:right-6"
         sinBurbujaMovil
         onIr={(p) => { if (PESTANAS.some((x) => x.id === p) && visible(p as Pestana)) setPestana(p as Pestana); else setPestana(p === 'idiomas' || p === 'sala' ? 'modulos' : 'plan'); }}
@@ -351,14 +351,14 @@ export default function PanelShell({
         onPreguntarIa={demo ? undefined : (h) => preguntarAyudaIaAction(h, pestana)}
         nombresSeccion={Object.fromEntries(PESTANAS.map((x) => [x.id, x.nombre]))}
         onPersona={async (d) => {
-          if (demo) return 'En la demo no se envían mensajes. En tu panel real, esto llega a una persona de DKitchen con todo el contexto.';
+          if (demo) return 'En la demo no se envían mensajes. En tu Admin real, esto llega a una persona de DKitchen con todo el contexto.';
           const r = await crearTicketAyudaAction(d);
           if (!r.ok) throw new Error(r.error);
         }}
       />
 
       {/* Barra de espacios flotante (móvil y tablet) */}
-      <nav aria-label="Espacios del panel" className="fixed inset-x-3 bottom-3 z-40 lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
+      <nav aria-label="Espacios del Admin" className="fixed inset-x-3 bottom-3 z-40 lg:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
         <ul className="mx-auto flex max-w-md items-stretch justify-between rounded-[26px] bg-noche/95 p-1.5 shadow-[0_16px_40px_rgba(10,8,12,.35)] backdrop-blur-xl">
           {espacios.map((e) => {
             const activo = espacio?.id === e.id;

@@ -9,10 +9,10 @@ import { mensajeError } from '@/lib/mensaje-error';
  * Montaje guiado OBLIGATORIO la primera vez (B5 de karc0, 07/10/2026).
  * - «Aprender haciendo»: lleva a la sección real, ilumina el sitio exacto y la
  *   tarea se hace ahí mismo. La base comprueba cada tarea (0049); aquí solo se mira.
- * - Bloquea el panel (el resto de secciones no se abren) salvo llamadas y reservas,
+ * - Bloquea el Admin (el resto de secciones no se abren) salvo llamadas y reservas,
  *   que siguen sonando. «Seguir luego» lo pausa en esta visita y vuelve en la siguiente.
  *   Desde 0079 (14/10, piloto) solo se puede pausar UNA vez: la base lo cuenta.
- * - Al completar: +10 créditos de IA (una sola vez) y el panel pasa a modo Día a día.
+ * - Al completar: +10 créditos de IA (una sola vez) y el Admin pasa a modo Día a día.
  */
 interface Paso { id: string; pestana: string; ancla: string; titulo: string; texto: string; hecho: (t: TutorialEstado) => boolean; incluir?: (t: TutorialEstado) => boolean }
 
@@ -67,7 +67,7 @@ export default function TutorialMontaje({ inicial, pestana, irA, onBloqueo, avis
   }, [pausa, premio, refrescar]);
   useEffect(() => { if (!pausa) void refrescar(); }, [pestana, pausa, refrescar]);
 
-  // Bloqueo: solo la sección del paso (y la de llamadas/reservas, que decide el panel)
+  // Bloqueo: solo la sección del paso (y la de llamadas/reservas, que decide el Admin)
   useEffect(() => {
     if (pausa || premio) onBloqueo(null);
     else onBloqueo(fase === 'paso' && actual ? [actual.pestana] : ['inicio']);
@@ -162,7 +162,7 @@ export default function TutorialMontaje({ inicial, pestana, irA, onBloqueo, avis
           <>
             <p className="text-xs font-bold uppercase tracking-wider text-oro">Montaje guiado · obligatorio la primera vez</p>
             <h2 id="tutorial-titulo" className="mt-1 font-display text-2xl font-semibold">Monta tu local en unos 10 minutos</h2>
-            <p className="mt-2 text-sm text-white/75">Te llevamos a cada sitio del panel y lo haces tú mismo: al terminar sabrás dónde está todo y tu carta estará lista para tus clientes.</p>
+            <p className="mt-2 text-sm text-white/75">Te llevamos a cada sitio del Admin y lo haces tú mismo: al terminar sabrás dónde está todo y tu carta estará lista para tus clientes.</p>
             <ol className="mt-4 space-y-1.5 text-sm">
               {pasos.map((p, i) => (
                 <li key={p.id} className="flex items-center gap-2">
@@ -197,7 +197,7 @@ export default function TutorialMontaje({ inicial, pestana, irA, onBloqueo, avis
           <>
             <p className="text-xs font-bold uppercase tracking-wider text-oro">Último paso</p>
             <h2 id="tutorial-titulo" className="mt-1 font-display text-2xl font-semibold">¡Tu local está montado!</h2>
-            <p className="mt-2 text-sm text-white/80">A partir de ahora el panel se ordena para el día a día: <b>Servicio</b> primero (pedidos, llamadas de mesa y reservas, que suenan solos), después <b>Carta</b> y <b>Negocio</b>. La ayuda está siempre en el botón «?».</p>
+            <p className="mt-2 text-sm text-white/80">A partir de ahora el Admin se ordena para el día a día: <b>Servicio</b> primero (pedidos, llamadas de mesa y reservas, que suenan solos), después <b>Carta</b> y <b>Negocio</b>. La ayuda está siempre en el botón «?».</p>
             {progreso}
             <button disabled={ocupado} onClick={completar} className="mt-4 w-full rounded-2xl bg-oro py-3 font-black text-tinta disabled:opacity-60">{ocupado ? 'Comprobando…' : 'Completar y recibir 10 créditos de IA'}</button>
           </>
@@ -208,7 +208,7 @@ export default function TutorialMontaje({ inicial, pestana, irA, onBloqueo, avis
             <p className="text-4xl">🎉</p>
             <h2 id="tutorial-titulo" className="mt-1 font-display text-2xl font-semibold">+10 créditos de IA</h2>
             <p className="mt-2 text-sm text-white/80">Ya están en tu saldo. Úsalos con «✨ Crear con IA» en cualquier plato, banner o portada.</p>
-            <button onClick={() => onCompletado(t)} className="mt-4 w-full rounded-2xl bg-oro py-3 font-black text-tinta">Ir a mi panel</button>
+            <button onClick={() => onCompletado(t)} className="mt-4 w-full rounded-2xl bg-oro py-3 font-black text-tinta">Ir a mi Admin</button>
           </>
         )}
 

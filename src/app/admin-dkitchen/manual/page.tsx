@@ -48,9 +48,9 @@ const ZONAS: Zona[] = [
     id: 'ficha', titulo: 'Ficha del cliente', ruta: '/admin-dkitchen/qr',
     que: 'Todo lo de un local en una pantalla: cobro, acciones, baja y archivo, servicios, diseño de la carta e historial.',
     pasos: [
-      'Entrar en su panel (modo soporte): abre su panel tal y como lo ve el cliente. Puedes cambiar carta, secciones, platos, datos del local, plano, QR, traducciones, promociones y combos. Arriba verás una franja vino «Modo soporte»; para salir, «Salir y volver a su ficha».',
+      'Entrar en su Admin (modo soporte): abre su Admin tal y como lo ve el cliente. Puedes cambiar carta, secciones, platos, datos del local, plano, QR, traducciones, promociones y combos. Arriba verás una franja vino «Modo soporte»; para salir, «Salir y volver a su ficha».',
       'Cobrar: «Enlace de pago a medida» prepara un pago con el plan o servicios y el precio que acordéis (1 €, Fundador o a medida). Marca «enviar por correo» para que le llegue. Al pagarlo se activa solo.',
-      'Prueba con todo incluido: 7, 15, 30 días o hasta una fecha. Al acabar sin pagar, su panel pasa a solo lectura y la carta sigue visible.',
+      'Prueba con todo incluido: 7, 15, 30 días o hasta una fecha. Al acabar sin pagar, su Admin pasa a solo lectura y la carta sigue visible.',
       'Cambiar de plan, reenviar el enlace de acceso (si no puede entrar) y cargar una carta de ejemplo (si aún no tiene platos).',
       'Servicios: marca la entrega de una puesta a punto o cancela un extra. Para activar un extra que no tiene, prepárale un enlace de pago.',
       'Diseño de la carta: plantilla, nivel y color (lo decide DKitchen; el cliente gestiona el contenido).',
@@ -63,10 +63,10 @@ const ZONAS: Zona[] = [
     que: 'En la ficha, sección «Baja, archivo y demo».',
     pasos: [
       'Dar de baja: elige el motivo, marca si quieres avisarle por correo, confirma y pulsa «Dar de baja». Se cancela su cuota en Stripe al FINAL del periodo que ya pagó (sin reembolso). Hasta ese día todo sigue igual.',
-      'El día de la baja (automático): su carta deja de verse, su panel se cierra y pasa a la pestaña «Bajas». Se borra todo a los 60 días; 7 días antes le avisamos por correo.',
+      'El día de la baja (automático): su carta deja de verse, su Admin se cierra y pasa a la pestaña «Bajas». Se borra todo a los 60 días; 7 días antes le avisamos por correo.',
       'Si no tiene cuota en Stripe (prueba o cuenta sin pago), la baja es inmediata.',
       'Anular la baja: mientras no haya llegado el día, «Anular la baja» vuelve a activar su renovación. Después del día, solo «Reactivar cuenta» (y si tiene que pagar, prepárale antes un enlace).',
-      'Si el cliente pide la baja desde su panel, aparece aquí con «la pidió el cliente» y se ejecuta igual el día que termina lo pagado.',
+      'Si el cliente pide la baja desde su Admin, aparece aquí con «la pidió el cliente» y se ejecuta igual el día que termina lo pagado.',
       'Archivar: saca un local de la lista principal sin tocar nada (duplicados, pruebas que no siguieron, bajas antiguas). Se puede sacar del archivo.',
       'Demo interna: tus cuentas para enseñar o grabar. Todo incluido sin fecha y fuera de ingresos, del parte y de las alertas.',
     ],
@@ -94,7 +94,7 @@ const ZONAS: Zona[] = [
     pasos: [
       'Cada ticket trae un diagnóstico y una respuesta propuesta. Léela y CAMBIA los huecos entre corchetes ([Respuesta], [pasos]) por la respuesta real: si los dejas, no se envía.',
       'Si hace falta, usa los botones de arreglo (reenviar acceso, regenerar enlace del equipo, reintentar el TPV).',
-      'Escribe la respuesta, marca «Cerrar el ticket» si está resuelto y pulsa «Responder». Le llega por correo y en su panel.',
+      'Escribe la respuesta, marca «Cerrar el ticket» si está resuelto y pulsa «Responder». Le llega por correo y en su Admin.',
       'Pedidos de QR físico: cambia el estado según avanza (presupuestado, pagado, en producción, enviado).',
     ],
   },

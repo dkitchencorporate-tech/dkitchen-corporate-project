@@ -14,11 +14,11 @@ const eur = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: Nu
 
 const OBJECIONES: [string, string][] = [
   ['«Ya tengo la carta en PDF.»', 'El PDF no se actualiza solo ni se ve bien en el móvil. Aquí cambias un precio o quitas un plato agotado en 10 segundos desde tu móvil y tus clientes lo ven al momento. Además entran reservas y avisos al camarero.'],
-  ['«No tengo tiempo para montarlo.»', 'Por eso vengo yo: te dejo la carta montada con tus platos, fotos y precios. Tú solo la revisas. El panel te guía paso a paso y tienes ayuda dentro.'],
-  ['«Es caro.»', `Carta cuesta ${eur(QR_MENU.planes.basico.mensual)} al mes, menos que reimprimir una carta. Y sin permanencia: si no te sirve, lo cancelas desde tu panel.`],
+  ['«No tengo tiempo para montarlo.»', 'Por eso vengo yo: te dejo la carta montada con tus platos, fotos y precios. Tú solo la revisas. El Admin te guía paso a paso y tienes ayuda dentro.'],
+  ['«Es caro.»', `Carta cuesta ${eur(QR_MENU.planes.basico.mensual)} al mes, menos que reimprimir una carta. Y sin permanencia: si no te sirve, lo cancelas desde tu Admin.`],
   ['«Mis clientes no usan el QR.»', 'Desde la pandemia lo usa casi todo el mundo. Y no sustituye al camarero: el cliente mira la carta, alergias e idiomas, y llama al camarero con un toque.'],
-  ['«¿Y si me quiero ir?»', 'Sin permanencia. Lo cancelas cuando quieras desde tu panel y sigue activo hasta el final de lo que hayas pagado.'],
-  ['«¿Quién ve mis datos y mis pagos?»', 'Tus pagos solo los ves tú. Yo puedo ayudarte con la carta si me das permiso, y me lo puedes retirar desde tu panel cuando quieras.'],
+  ['«¿Y si me quiero ir?»', 'Sin permanencia. Lo cancelas cuando quieras desde tu Admin y sigue activo hasta el final de lo que hayas pagado.'],
+  ['«¿Quién ve mis datos y mis pagos?»', 'Tus pagos solo los ves tú. Yo puedo ayudarte con la carta si me das permiso, y me lo puedes retirar desde tu Admin cuando quieras.'],
 ];
 
 /** Kit de venta del socio (0052, punto 5d): guion, objeciones, demo y precios oficiales. */
@@ -45,7 +45,7 @@ export default async function KitVenta() {
         <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-sm">
           <li><strong>Entrada (20 s).</strong> «Hola, soy {ficha?.nombre.split(' ')[0] ?? 'de DKitchen'}, de DKitchen. Ayudamos a bares y restaurantes de la zona a tener la carta en el móvil con reservas y aviso al camarero. ¿Tienes dos minutos cuando baje el servicio?»</li>
           <li><strong>Pregunta (1 min).</strong> «¿Cómo cambias hoy un precio o un plato agotado? ¿Te llegan reservas por teléfono a deshoras? ¿Tienes clientes extranjeros?»</li>
-          <li><strong>Demo en su móvil (2 min).</strong> Que escanee tu QR de demo o abre la carta de ejemplo (abajo). Enséñale alérgenos, idiomas y el botón de llamar al camarero; después el panel: cambiar un precio y verlo al momento.</li>
+          <li><strong>Demo en su móvil (2 min).</strong> Que escanee tu QR de demo o abre la carta de ejemplo (abajo). Enséñale alérgenos, idiomas y el botón de llamar al camarero; después el Admin: cambiar un precio y verlo al momento.</li>
           <li><strong>Plan (1 min).</strong> Recomienda según el local: barra o local pequeño → Carta; con mesas y camareros → Local (primer mes a {eur(QR_MENU.primerMes)}); con mucho volumen o equipo grande → Sala (todos traen TPV y comandero; Local añade español + inglés y Sala un tercer idioma; cambia la cantidad).{fundador?.abierto ? ` Si es Sala, ofrece Fundador mientras queden plazas (${fundador.quedan}).` : ''}</li>
           <li><strong>Cierre (30 s).</strong> «Lo damos de alta ahora en dos minutos y esta semana te dejo la carta montada.» Alta desde tu enlace o tu QR: el código {codigo} se rellena solo. Si lo hace él más tarde, que escriba tu código en «Código de tu asesor».</li>
         </ol>
@@ -99,7 +99,7 @@ export default async function KitVenta() {
 
       <section className={tarjeta}>
         <p className="text-sm font-semibold">Después de la venta: puesta a punto</p>
-        <p className="mt-2 text-sm text-niebla">En «Mis clientes», pulsa «Puesta a punto» y trabajas en su panel: logo, horario y dirección, platos con precio y foto, diseño, banners y plano. No verás sus pagos ni su plan. Cada cambio queda registrado a tu nombre y el dueño puede retirarte el permiso.</p>
+        <p className="mt-2 text-sm text-niebla">En «Mis clientes», pulsa «Puesta a punto» y trabajas en su Admin: logo, horario y dirección, platos con precio y foto, diseño, banners y plano. No verás sus pagos ni su plan. Cada cambio queda registrado a tu nombre y el dueño puede retirarte el permiso.</p>
       </section>
     </div>
   );

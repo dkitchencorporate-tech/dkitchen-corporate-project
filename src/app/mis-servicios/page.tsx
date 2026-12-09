@@ -100,7 +100,7 @@ export default async function MisServicios({ searchParams }: { searchParams: Pro
           </div>
           <div className="flex flex-wrap gap-4">
             <Link href="/panel/documentos" className="text-sm font-semibold text-vino">Mis documentos</Link>
-            <Link href="/panel" className="text-sm font-semibold text-vino">Ir a mi panel →</Link>
+            <Link href="/panel" className="text-sm font-semibold text-vino">Ir a mi Admin →</Link>
           </div>
         </header>
         {aviso && <p role="status" className={`rounded-2xl px-4 py-3 text-sm ${q.ok ? 'bg-exito/10 text-exito' : 'bg-vino/10 text-vino'}`}>{aviso}</p>}

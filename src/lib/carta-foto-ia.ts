@@ -6,7 +6,7 @@ import { CODIGOS_ALERGENOS } from './alergenos';
  * CARTA DESDE FOTO (13/10, karc0: «sube la foto de tu carta y la IA la monta»).
  * Lee 1–4 fotos de la carta en papel y propone secciones y platos con precio,
  * descripción y alérgenos probables. Nada se guarda aquí: el dueño revisa la
- * propuesta en el panel y la añade. Gasta 1 crédito de IA (el alta trae los de regalo).
+ * propuesta en el Admin y la añade. Gasta 1 crédito de IA (el alta trae los de regalo).
  * Modelo comprobado en la lista de AI Gateway el 13/10 (visión, ~1–2 céntimos por lectura).
  */
 export const MODELO_CARTA_FOTO = 'google/gemini-3-flash';

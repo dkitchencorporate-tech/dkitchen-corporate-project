@@ -129,7 +129,7 @@ export default async function CartaPublica({
   const ancho = plantilla === 'visual' ? 'max-w-5xl' : 'max-w-2xl';
   const reservar = <Reservar slug={carta.slug} color={color} nombreLocal={carta.nombre} />;
 
-  // Cartas de autor (R3, 0096): gastro, taberna y urbano. ?vista=<composición> enseña cualquiera (vista previa de Central y del panel).
+  // Cartas de autor (R3, 0096): gastro, taberna y urbano. ?vista=<composición> enseña cualquiera (vista previa de Central y del Admin).
   // 26/10: sin composición elegida, la automática según el tipo de local (lib/composiciones.ts), con su firma completada.
   const composicion: Composicion | null = (COMPOSICIONES as string[]).includes(vista ?? '') ? (vista as Composicion)
     : premiumElegida ? null : composicionDe(carta);

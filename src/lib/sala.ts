@@ -113,7 +113,7 @@ export async function cargarPlano(jwt: string, restauranteId: string): Promise<{
 
 /**
  * Guarda el plano entero en UNA transacción (antes se guardaba mesa a mesa en
- * cada arrastre y el panel se recargaba entero: en móvil agotaba la memoria).
+ * cada arrastre y el Admin se recargaba entero: en móvil agotaba la memoria).
  * Las mesas que ya no están se borran; los elementos se reemplazan.
  */
 export async function guardarPlano(jwt: string, restauranteId: string, mesas: MesaPlano[], elementos: ElementoPlano[]) {

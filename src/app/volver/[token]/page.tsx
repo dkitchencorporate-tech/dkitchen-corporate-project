@@ -62,9 +62,9 @@ export default async function Volver({ params, searchParams }: {
   if (v.estado === 'activa') {
     return (
       <Marco antetitulo={nombre} titulo={q.anulada ? 'Baja anulada. Seguimos contigo' : 'Tu carta está activa'}>
-        {q.anulada && <Aviso>Hemos vuelto a activar la renovación: tu carta y tu panel siguen como siempre.</Aviso>}
-        <p>Puedes entrar en tu panel cuando quieras para cambiar platos, precios o fotos.</p>
-        <a href="/panel" className={botonPrincipal}>Entrar en mi panel</a>
+        {q.anulada && <Aviso>Hemos vuelto a activar la renovación: tu carta y tu Admin siguen como siempre.</Aviso>}
+        <p>Puedes entrar en tu Admin cuando quieras para cambiar platos, precios o fotos.</p>
+        <a href="/panel" className={botonPrincipal}>Entrar en mi Admin</a>
       </Marco>
     );
   }

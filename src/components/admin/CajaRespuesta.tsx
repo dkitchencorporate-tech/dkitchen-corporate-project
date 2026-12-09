@@ -21,7 +21,7 @@ export default function CajaRespuesta({ inicial, hayRespuesta }: { inicial?: str
         ))}
       </div>
       <textarea ref={caja} name="respuesta" required maxLength={4000} rows={6} defaultValue={inicial}
-        placeholder={hayRespuesta ? 'Añadir otra respuesta (sustituye a la anterior)…' : 'Escribe la respuesta. Le llega por correo y en su panel.'}
+        placeholder={hayRespuesta ? 'Añadir otra respuesta (sustituye a la anterior)…' : 'Escribe la respuesta. Le llega por correo y en su Admin.'}
         className="w-full rounded-2xl border border-linea bg-white px-4 py-3 text-[15px] outline-none focus:border-vino" />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="cerrar" className="h-4 w-4 accent-vino" /> Cerrar al enviar</label>

@@ -21,7 +21,7 @@ export default async function PartesCentral() {
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Central · Partes</p>
         <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">Partes diarios</h1>
-        <p className="mt-1 text-sm text-niebla">Cada mañana a las 08:30 (07:30 en horario de invierno) se genera el parte con lo que necesita a una persona y te llega por correo. El panel en vivo está en <Link href="/admin-dkitchen/inicio" className="text-vino underline">Inicio</Link>.</p>
+        <p className="mt-1 text-sm text-niebla">Cada mañana a las 08:30 (07:30 en horario de invierno) se genera el parte con lo que necesita a una persona y te llega por correo. El Admin en vivo está en <Link href="/admin-dkitchen/inicio" className="text-vino underline">Inicio</Link>.</p>
       </div>
       <GuiaZona titulo="Partes diarios" ancla="partes"
         que="El resumen que llega por correo cada mañana, guardado día a día."

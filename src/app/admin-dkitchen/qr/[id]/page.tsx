@@ -63,7 +63,7 @@ const ACCION: Record<string, string> = {
   'admin.demo': 'DKitchen cambió la marca de cuenta demo interna',
   'admin.programar_baja': 'DKitchen programó la baja',
   'admin.anular_baja': 'DKitchen anuló la baja programada',
-  'panel.programar_baja': 'Pidió la baja desde su panel',
+  'panel.programar_baja': 'Pidió la baja desde su Admin',
   'sistema.baja_ejecutada': 'Baja ejecutada: carta fuera y panel cerrado',
   'sistema.borrado_60_dias': 'Borrado a los 60 días de la baja',
   'admin.carta_demo': 'DKitchen cargó la carta de ejemplo',
@@ -186,7 +186,7 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
     : pendiente ? { t: 'Ver su enlace de pago', href: '?tab=cobros' }
     : r.pago_fallido_desde || r.estado_acceso === 'solo_lectura' ? { t: 'Cobrar', href: '?tab=cobros#enlace' }
     : ficha.platos === 0 ? { t: 'Montar su carta', soporte: 'carta' }
-    : { t: 'Entrar en su panel', soporte: '' };
+    : { t: 'Entrar en su Admin', soporte: '' };
   const pasoGuardado = (r as { siguiente_paso?: string | null }).siguiente_paso ?? null;
   const pasoSiguiente = pendiente ? 'Esperando el pago de su enlace'
     : pasoGuardado && !(r.estado_acceso === 'activo' && /^Alta tramitada/i.test(pasoGuardado)) ? pasoGuardado
@@ -252,7 +252,7 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-vino">Demo para captar</p>
           <h2 className="mt-1 font-display text-xl font-semibold tracking-tight">De demo a cliente en 3 pasos</h2>
           <ol className="mt-3 space-y-1.5 text-sm text-pizarra">
-            <li><strong>1.</strong> Déjala con la cara del local: nombre, logo, fotos y 3–5 platos. Usa «Entrar en su panel».</li>
+            <li><strong>1.</strong> Déjala con la cara del local: nombre, logo, fotos y 3–5 platos. Usa «Entrar en su Admin».</li>
             <li><strong>2.</strong> Prepara el cobro: «Convertir esta demo en cliente» → plan (Local = 1 € + IVA el primer mes). Cópialo o envíalo por WhatsApp.</li>
             <li><strong>3.</strong> Si el local está en Prospección, su propuesta ya enseña esta carta y el botón de pago. Al pagar, deja de ser demo y cuenta como cliente.</li>
           </ol>
@@ -436,7 +436,7 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
               </select>
               <input type="date" name="hasta" aria-label="Fecha de fin de la prueba" className="rounded-lg border border-acero bg-white px-3 py-2 text-sm" />
               <button className="rounded-full bg-vino px-4 py-2 text-sm font-bold text-white hover:bg-vino-hondo">Activar prueba</button>
-              <p className="w-full text-xs text-niebla">Siempre con fecha de fin (no hay regalos sin fecha). La fecha solo cuenta con «Hasta una fecha…». Si termina sin pago, el panel pasa a solo lectura y la carta sigue visible.</p>
+              <p className="w-full text-xs text-niebla">Siempre con fecha de fin (no hay regalos sin fecha). La fecha solo cuenta con «Hasta una fecha…». Si termina sin pago, el Admin pasa a solo lectura y la carta sigue visible.</p>
             </form>
           )}
           {/* 18/10 (karc0): cada acción dice qué hace y cuándo usarla */}
@@ -444,7 +444,7 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
             {/* 18/10 (revisión de karc0): acciones con sentido para un cliente que ya paga: vender mejor, no regalar */}
             <div className="rounded-2xl border border-linea p-4">
               <p className="font-semibold">Montar su carta desde una foto</p>
-              <p className="mt-1 text-xs text-niebla">{ficha.platos === 0 ? 'Su carta está vacía.' : `Tiene ${ficha.platos} platos.`} Pídele una foto o el PDF de su carta (plantilla «Mensaje libre» por WhatsApp) y la cargamos nosotros entrando en su panel. Si no tiene la Puesta a punto, ofrécesela con descuento.</p>
+              <p className="mt-1 text-xs text-niebla">{ficha.platos === 0 ? 'Su carta está vacía.' : `Tiene ${ficha.platos} platos.`} Pídele una foto o el PDF de su carta (plantilla «Mensaje libre» por WhatsApp) y la cargamos nosotros entrando en su Admin. Si no tiene la Puesta a punto, ofrécesela con descuento.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <a href="?tab=comunicacion" className="rounded-full bg-papel px-4 py-2 text-sm font-semibold hover:bg-linea">Pedirle la foto</a>
                 <a href="?tab=cobros#enlace" className="rounded-full bg-papel px-4 py-2 text-sm font-semibold hover:bg-linea">Puesta a punto con descuento</a>
@@ -540,7 +540,7 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
             </div>
             <input name="credencial" type="text" autoComplete="off" spellCheck={false} data-1p-ignore data-lpignore="true" placeholder="Cabecera Authorization (p. ej. Bearer xxx). Vacío = mantener" className="w-full rounded-lg border border-acero bg-white px-3 py-2 font-mono [-webkit-text-security:disc]" />
             <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="activa" defaultChecked className="accent-vino" /> Activa</label>
-            <p className="text-[11px] text-ceniza">La credencial se cifra (AES-256-GCM) antes de guardarse; nadie puede volver a leerla desde el panel.</p>
+            <p className="text-[11px] text-ceniza">La credencial se cifra (AES-256-GCM) antes de guardarse; nadie puede volver a leerla desde el Admin.</p>
             <button className="rounded-md bg-vino px-3 py-1.5 text-xs font-bold">Guardar conexión</button>
           </form>
         )}
@@ -548,7 +548,7 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
       <section id="diseno" className="scroll-mt-20 rounded-[22px] border border-linea bg-white p-5 sm:p-6">
         <h2 className="font-display text-xl font-semibold tracking-tight">Ficha 360 · Diseño y editores</h2>
         <p className="text-xs text-niebla">
-          La carta de autor se monta aquí: composición, fondo, color libre y firma, con vista previa. Con nivel Esencial el cliente puede seguir cambiándolo en su panel; con Autor o Signature queda bloqueado para él.
+          La carta de autor se monta aquí: composición, fondo, color libre y firma, con vista previa. Con nivel Esencial el cliente puede seguir cambiándolo en su Admin; con Autor o Signature queda bloqueado para él.
         </p>
         <DisenoCentral accion={asignarDisenoAction} restauranteId={r.id} slug={r.slug} nombre={r.nombre} logo={r.logo_url} portada={r.portada_url ?? null}
           fotos={fotosCarta}
@@ -556,7 +556,7 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
         {r.estado_acceso !== 'suspendido' && (
           <div className="mt-8 border-t border-linea pt-5">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ceniza">Editar el resto de su carta</p>
-            <p className="mt-1 text-xs text-niebla">Cada botón abre esa pantalla de su panel en modo soporte (franja vino arriba; «Salir y volver a su ficha» para regresar). Cada cambio queda en su historial como DKitchen.</p>
+            <p className="mt-1 text-xs text-niebla">Cada botón abre esa pantalla de su Admin en modo soporte (franja vino arriba; «Salir y volver a su ficha» para regresar). Cada cambio queda en su historial como DKitchen.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {EDITORES_360.map(([pestana, texto]) => (
                 <form key={pestana} action={entrarSoporteAction}>
@@ -721,13 +721,13 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
               <input type="hidden" name="restauranteId" value={r.id} />
               <input type="hidden" name="estado" value="activo" />
               <button className="rounded-full bg-green-500/15 px-4 py-2 text-sm font-semibold text-green-700 hover:bg-green-500/25">Reactivar cuenta</button>
-              <p className="mt-1 text-xs text-ceniza">Reactivar vuelve a publicar su carta y abre su panel. Si tiene que pagar, prepárale antes un enlace en «Cobrar».</p>
+              <p className="mt-1 text-xs text-ceniza">Reactivar vuelve a publicar su carta y abre su Admin. Si tiene que pagar, prepárale antes un enlace en «Cobrar».</p>
             </form>
           </div>
         ) : bajaPendiente ? (
           <div className="rounded-2xl bg-vino/[0.06] p-4 text-sm">
-            <p className="font-semibold text-vino">Baja programada para el {fecha.format(new Date(bajaPendiente + 'T12:00:00Z'))}{r.baja_por === 'cliente' ? ' (la pidió el cliente desde su panel)' : ''}.</p>
-            <p className="mt-1 text-niebla">Hasta ese día todo sigue funcionando. Ese día su carta deja de verse y su panel se cierra.{r.baja_motivo ? ` Motivo: ${r.baja_motivo}` : ''}</p>
+            <p className="font-semibold text-vino">Baja programada para el {fecha.format(new Date(bajaPendiente + 'T12:00:00Z'))}{r.baja_por === 'cliente' ? ' (la pidió el cliente desde su Admin)' : ''}.</p>
+            <p className="mt-1 text-niebla">Hasta ese día todo sigue funcionando. Ese día su carta deja de verse y su Admin se cierra.{r.baja_motivo ? ` Motivo: ${r.baja_motivo}` : ''}</p>
             <form action={anularBajaAction} className="mt-3">
               <input type="hidden" name="restauranteId" value={r.id} />
               <button className="rounded-full border border-linea-fuerte bg-white px-4 py-2 text-sm font-semibold hover:border-vino">Anular la baja (sigue como cliente)</button>
@@ -739,7 +739,7 @@ export default async function FichaClienteQr({ params, searchParams }: { params:
             <summary className="cursor-pointer list-none font-semibold text-red-700">Dar de baja…</summary>
             <form action={darDeBajaAction} className="mt-3 space-y-3">
               <input type="hidden" name="restauranteId" value={r.id} />
-              <p className="text-niebla">Cancela su cuota en Stripe <strong>al final del periodo que ya pagó</strong> (sin reembolso). Hasta ese día sigue todo igual; ese día su carta deja de verse y su panel se cierra. Si no tiene cuota en Stripe (prueba o cuenta sin pago), la baja es <strong>inmediata</strong>.</p>
+              <p className="text-niebla">Cancela su cuota en Stripe <strong>al final del periodo que ya pagó</strong> (sin reembolso). Hasta ese día sigue todo igual; ese día su carta deja de verse y su Admin se cierra. Si no tiene cuota en Stripe (prueba o cuenta sin pago), la baja es <strong>inmediata</strong>.</p>
               <label className="block">
                 <span className="text-xs text-niebla">Motivo</span>
                 <select name="motivo" required defaultValue="" className="mt-1 w-full rounded-lg border border-acero bg-white px-3 py-2">

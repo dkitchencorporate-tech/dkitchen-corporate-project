@@ -93,9 +93,15 @@ export async function crearCuentaCliente(params: {
  * fuera del control de esta aplicación); aquí solo se activa el flujo.
  */
 export async function enviarEnlaceDeContrasena(email: string): Promise<void> {
+  // 0139: el enlace lleva a cada cuenta a su puerta (Central, Mi Agencia o Admin) al terminar.
+  let puerta = 'admin';
+  try {
+    const { comoAprovisionamiento } = await import('@/lib/db');
+    puerta = (await comoAprovisionamiento((c) => c.query<{ p: string | null }>('SELECT dk.puerta_por_correo($1) AS p', [email]))).rows[0]?.p ?? 'admin';
+  } catch (e) { console.error('Enlace de contraseña: no se pudo saber la puerta', (e as Error).message); }
   await llamar('/request-password-reset', {
     email,
-    redirectTo: `${ORIGEN}/panel/nueva-contrasena`,
+    redirectTo: `${ORIGEN}/panel/nueva-contrasena${puerta === 'central' || puerta === 'agencia' ? `/${puerta}` : ''}`,
   });
 }
 

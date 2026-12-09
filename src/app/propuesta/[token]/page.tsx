@@ -195,7 +195,7 @@ export default async function PropuestaPublica({
                     </a>
                     {p.demo_slug && (
                       <a href={`${SITIO}/demo/panel?local=${p.demo_slug}${esInterno ? '&preview=1' : ''}`} className="inline-flex w-full items-center justify-center rounded-full bg-vino px-5 py-3 text-center text-sm font-semibold text-white sm:w-auto">
-                        Probar mi panel y comandas
+                        Probar mi Admin y comandas
                       </a>
                     )}
                   </div>

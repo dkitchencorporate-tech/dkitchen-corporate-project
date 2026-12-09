@@ -11,7 +11,7 @@ import { useAjusteAlto } from '@/components/dk/useAjusteAlto';
  * cambia con cada paso y enseña la interfaz REAL (alta, panel, carta).
  */
 const PASOS = [
-  { n: '01', t: 'Te das de alta en 2 minutos', d: 'Eliges plan, pagas 1 € y entras en tu panel. Sin instalaciones ni llamadas comerciales.' },
+  { n: '01', t: 'Te das de alta en 2 minutos', d: 'Eliges plan, pagas 1 € y entras en tu Admin. Sin instalaciones ni llamadas comerciales.' },
   { n: '02', t: 'Subes tu carta y eliges su estilo', d: 'Platos, precios, fotos y alérgenos desde el móvil. Cuatro estilos, fondos y colores para que sea tuya.' },
   { n: '03', t: 'Imprimes tu QR una sola vez', d: 'Tus clientes escanean y ven la carta al momento. Cambias lo que quieras y el QR sigue valiendo para siempre.' },
 ];
@@ -86,7 +86,7 @@ export default function ComoFuncionaQr() {
       <div id="como-funciona" className="scroll-mt-20" />
       <section ref={ref} className="relative hidden h-[240vh] bg-white md:block">
         <div className="sticky top-0 flex h-screen items-center pt-20">
-          <GuiaScroll progreso={scrollYProgress} pasos={['Alta', 'Tu panel', 'Tu cliente']} cortes={[0.34, 0.67]} />
+          <GuiaScroll progreso={scrollYProgress} pasos={['Alta', 'Tu Admin', 'Tu cliente']} cortes={[0.34, 0.67]} />
           <div className="mx-auto grid w-full max-w-6xl grid-cols-[1fr_340px] gap-12 px-8" style={{ transform: `scale(${ajuste})` }}>
             <div>
               {cabecera}
@@ -107,7 +107,7 @@ export default function ComoFuncionaQr() {
                   </motion.div>
                 </AnimatePresence>
               </Marco>
-              <p className="mt-4 text-center text-xs text-ceniza">{['Alta y pago seguro', 'Tu panel', 'Lo que ve tu cliente'][paso]}</p>
+              <p className="mt-4 text-center text-xs text-ceniza">{['Alta y pago seguro', 'Tu Admin', 'Lo que ve tu cliente'][paso]}</p>
             </div>
           </div>
         </div>

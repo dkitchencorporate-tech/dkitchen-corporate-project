@@ -2,7 +2,7 @@
 
 /**
  * Carta real en miniatura (HTML, no vídeo) para los mockups de la web.
- * Mismos estilos que el selector del panel: estilo, fondo, letra y color.
+ * Mismos estilos que el selector del Admin: estilo, fondo, letra y color.
  * `desplazar` hace que la carta suba sola como si alguien la estuviera leyendo.
  */
 export type EstiloMini = { plantilla: 'clasica' | 'editorial' | 'visual' | 'express'; fondo: 'papel' | 'blanco' | 'oscuro'; letra: 'sans' | 'serif'; color: string };

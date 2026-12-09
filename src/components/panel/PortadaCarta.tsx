@@ -18,7 +18,7 @@ export default function PortadaCarta({ inicial, conNombreInicial = false, demo =
     setUrl(nueva);
     setConNombre(nombre);
     onCambio?.(nueva, nombre);
-    if (demo) { setAviso({ ok: true, texto: 'En tu panel real, la portada se guardaría al momento.' }); return; }
+    if (demo) { setAviso({ ok: true, texto: 'En tu Admin real, la portada se guardaría al momento.' }); return; }
     const r = await guardarPortadaAction(nueva, nombre);
     setAviso(r.ok ? { ok: true, texto: nueva ? 'Portada guardada. Ya se ve en tu carta.' : 'Portada quitada: se usará la primera foto de tus platos.' } : { ok: false, texto: r.error });
   }

@@ -4,6 +4,8 @@ import { redirect } from 'next/navigation';
 import { comoCliente } from '@/lib/db';
 import { obtenerJwtDeSesion } from '@/lib/sesion';
 import { estadoInterno } from '@/lib/guard-admin';
+import { headers } from 'next/headers';
+import { ENTRADA, esHostAgencia } from '@/lib/puertas';
 
 /**
  * Verifica el código TOTP del super admin o del socio (0052). La comprobación (secreto, ventana
@@ -12,7 +14,7 @@ import { estadoInterno } from '@/lib/guard-admin';
  */
 export async function verificarSegundoFactorAction(formulario: FormData) {
   const jwt = await obtenerJwtDeSesion().catch(() => null);
-  if (!jwt) redirect('/panel/iniciar-sesion');
+  if (!jwt) redirect(esHostAgencia((await headers()).get('x-forwarded-host') ?? (await headers()).get('host')) ? ENTRADA.agencia : ENTRADA.central);
 
   const codigo = String(formulario.get('codigo') ?? '').replace(/\s/g, '');
   if (!/^[0-9]{6}$/.test(codigo)) redirect('/acceso-seguro?e=formato');

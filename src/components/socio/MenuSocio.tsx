@@ -13,7 +13,7 @@ export default function MenuSocio({ cuenta }: { cuenta: { nombre: string; email:
     setSaliendo(true);
     await fetch('/socio/salir?cerrar=1', { method: 'GET', credentials: 'same-origin' }).catch(() => {});
     await authClient.signOut().catch(() => {});
-    window.location.href = '/panel/iniciar-sesion';
+    window.location.href = '/entrar';
   };
   const ini = (cuenta.nombre || cuenta.email).trim().slice(0, 1).toUpperCase();
   return (

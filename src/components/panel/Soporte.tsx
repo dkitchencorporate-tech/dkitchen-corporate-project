@@ -17,7 +17,7 @@ export default function Soporte({ tickets }: { tickets: Ticket[] }) {
   const [mensaje, setMensaje] = useState('');
   const [enviado, setEnviado] = useState(false);
 
-  // Asunto precargado desde un enlace del panel (p. ej. «Lo quiero» del Setup)
+  // Asunto precargado desde un enlace del Admin (p. ej. «Lo quiero» del Setup)
   useEffect(() => {
     const a = new URLSearchParams(window.location.search).get('asunto');
     if (a) {

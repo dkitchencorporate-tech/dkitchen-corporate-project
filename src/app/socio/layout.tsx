@@ -5,12 +5,12 @@ import MenuSocio from '@/components/socio/MenuSocio';
 import { identidadActual } from '@/lib/sesion';
 import { rutaSiBloqueada } from '@/lib/licencia-cobro';
 
-export const metadata = { title: 'Agencia DKitchen · Central', robots: { index: false, follow: false } };
+export const metadata = { title: 'Agencia DKitchen · Mi Agencia', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
 
 /**
- * Central limitado del socio (0052). Acceso aparte y recortado, nunca el
- * panel de mando de Central (regla de acceso de karc0 del 07/10).
+ * Mi Agencia (0052; nombre desde el 09/12, 0138): la zona privada del licenciado, en su propio subdominio
+ * (agencia.dkitchencorporate.es). Nunca es Central, que es solo de DKitchen (regla de acceso de karc0).
  */
 export default async function SocioLayout({ children }: { children: React.ReactNode }) {
   const jwt = await exigirSocio();
@@ -22,7 +22,7 @@ export default async function SocioLayout({ children }: { children: React.ReactN
         {/* Móvil: marca y menú en dos filas; el menú se desliza entero sin cortar ninguna sección (09/12). */}
         <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-6 sm:py-3">
           <div className="flex items-center justify-between gap-3">
-            <Link href="/socio" className="shrink-0 text-[15px] font-bold">Agencia D<span className="text-vino">Kitchen</span> · Central</Link>
+            <Link href="/socio" className="shrink-0 text-[15px] font-bold">Agencia D<span className="text-vino">Kitchen</span> · Mi Agencia</Link>
             <div className="sm:hidden"><MenuSocio cuenta={{ nombre: yo?.nombre || 'Socio', email: yo?.email ?? '' }} /></div>
           </div>
           <nav className="-mx-1 flex min-w-0 items-center gap-0.5 overflow-x-auto whitespace-nowrap text-[13px] [scrollbar-width:none] sm:mx-0 sm:gap-1 sm:text-sm">

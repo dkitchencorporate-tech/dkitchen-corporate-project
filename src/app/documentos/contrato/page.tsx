@@ -28,8 +28,8 @@ export default async function ContratoCliente({ searchParams }: { searchParams: 
       <main className="min-h-screen bg-crema px-6 py-24 text-tinta">
         <div className="mx-auto max-w-lg text-center">
           <h1 className="font-display text-3xl font-semibold">Este enlace no es válido</h1>
-          <p className="mt-4 text-pizarra">Puede que esté incompleto o que el pago todavía no se haya confirmado. Tus contratos están siempre en tu panel, en «Mis documentos».</p>
-          <Link href="/panel" className="mt-8 inline-block rounded-full bg-vino px-7 py-3.5 text-sm font-semibold text-white">Ir a mi panel</Link>
+          <p className="mt-4 text-pizarra">Puede que esté incompleto o que el pago todavía no se haya confirmado. Tus contratos están siempre en tu Admin, en «Mis documentos».</p>
+          <Link href="/panel" className="mt-8 inline-block rounded-full bg-vino px-7 py-3.5 text-sm font-semibold text-white">Ir a mi Admin</Link>
         </div>
       </main>
     );

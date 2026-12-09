@@ -177,7 +177,7 @@ function ResumenCuenta({ restaurante, servicios, precioPlan, nombrePlan }: {
 }
 
 
-/** Baja desde el panel (condiciones §4): discreta, con confirmación en la misma pantalla. */
+/** Baja desde el Admin (condiciones §4): discreta, con confirmación en la misma pantalla. */
 function DarseDeBaja() {
   const [abierto, setAbierto] = useState(false);
   const [motivo, setMotivo] = useState('');

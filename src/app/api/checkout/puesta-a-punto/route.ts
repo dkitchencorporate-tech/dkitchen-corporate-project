@@ -13,9 +13,9 @@ export const runtime = 'nodejs';
  * Upsell de la puesta a punto en «Pago confirmado» (08/10, karc0): 29 € + IVA
  * en vez de 49 €, SOLO desde aquí. La llave es la referencia firmada de un alta
  * QR o Fundador ya pagada: de ella sale el cliente de Stripe y, con 0064, su
- * local. El cobro es el mismo servicio `setup_esencial` del panel, así que la
+ * local. El cobro es el mismo servicio `setup_esencial` del Admin, así que la
  * entrega aparece en Central como cualquier otro servicio contratado.
- * Desde el panel (10/10, karc0; 0068): `{ panel: true }` con la sesión del dueño,
+ * Desde el Admin (10/10, karc0; 0068): `{ panel: true }` con la sesión del dueño,
  * solo mientras dk.puesta_bienvenida_mia() diga que aún no ha empezado su carta.
  */
 export async function POST(request: Request) {
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
 
 async function desdeElPanel(request: Request) {
   const [jwt, identidad] = await Promise.all([obtenerJwtDeSesion(), identidadActual()]);
-  if (!jwt || !identidad) return NextResponse.json({ error: 'Inicia sesión en tu panel.' }, { status: 401 });
+  if (!jwt || !identidad) return NextResponse.json({ error: 'Inicia sesión en tu Admin.' }, { status: 401 });
   const local = await comoCliente(jwt, async (c) => {
     const { rows } = await c.query<{ id: string; nombre: string; si: boolean }>(
       'SELECT r.id, r.nombre, dk.puesta_bienvenida_mia() AS si FROM restaurantes r WHERE r.propietario = dk.identidad_actual() LIMIT 1');
@@ -88,7 +88,7 @@ async function desdeElPanel(request: Request) {
     }));
     return NextResponse.json({ url });
   } catch (error) {
-    console.error('Error creando el cobro de la puesta a punto desde el panel:', error);
+    console.error('Error creando el cobro de la puesta a punto desde el Admin:', error);
     return NextResponse.json({ error: 'No se pudo abrir el pago. Inténtalo de nuevo.' }, { status: 500 });
   }
 }

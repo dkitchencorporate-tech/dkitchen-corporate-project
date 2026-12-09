@@ -93,7 +93,7 @@ export default function SimulacionCompra({ precioCentimos, titulo, local, fecha,
                 <p className="mt-1 font-semibold">{n} {n === 1 ? 'entrada' : 'entradas'} · {eur(total)}</p>
               </div>
             </div>
-            <p className="border-t border-dashed border-acero bg-papel px-4 py-2 text-[12px] text-niebla">En la puerta escanean este QR y la entrada queda usada. El local ve las ventas en directo en su panel.</p>
+            <p className="border-t border-dashed border-acero bg-papel px-4 py-2 text-[12px] text-niebla">En la puerta escanean este QR y la entrada queda usada. El local ve las ventas en directo en su Admin.</p>
           </div>
           <button type="button" onClick={() => { setPaso(0); setN(2); }} className="mt-3 w-full text-center text-sm text-niebla underline">Repetir la simulación</button>
         </div>

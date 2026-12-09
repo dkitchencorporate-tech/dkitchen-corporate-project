@@ -49,7 +49,7 @@ export default function LandingEstudio({ slug, plan, ir, inicial, platos, demo =
   }
 
   const guardar = () => {
-    if (demo) { setAviso({ ok: true, texto: 'Demostración: en tu panel real se guardaría y la verías al momento.' }); return; }
+    if (demo) { setAviso({ ok: true, texto: 'Demostración: en tu Admin real se guardaría y la verías al momento.' }); return; }
     setAviso(null);
     iniciar(async () => {
       const r = await guardarLandingAction(l);

@@ -5,9 +5,9 @@ import { comoCliente } from '@/lib/db';
 export const runtime = 'nodejs';
 
 /**
- * Seguimiento en vivo de cuentas piloto (0078, 14/10/2026). El panel manda lotes de
+ * Seguimiento en vivo de cuentas piloto (0078, 14/10/2026). El Admin manda lotes de
  * eventos (clics, pantallas, tiempos, errores); la base solo los guarda si la cuenta
- * de la sesión está en seguimiento_cuentas. Responde { activo } para que el panel
+ * de la sesión está en seguimiento_cuentas. Responde { activo } para que el Admin
  * deje de enviar si no lo está. Nunca recibe lo que el cliente escribe.
  */
 export async function POST(request: Request) {

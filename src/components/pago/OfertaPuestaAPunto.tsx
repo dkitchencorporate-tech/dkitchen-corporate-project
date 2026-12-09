@@ -5,7 +5,7 @@ import { SERVICIOS_QR, formatPrecio } from '@/lib/pricing-config';
 
 /**
  * Upsell de la puesta a punto a precio de bienvenida (08/10 y 10/10, karc0; 0068):
- * se ve en «Pago confirmado» (con `r`) y en el panel (sin `r`) MIENTRAS el local no
+ * se ve en «Pago confirmado» (con `r`) y en el Admin (sin `r`) MIENTRAS el local no
  * haya empezado a montar su carta; la base decide si sigue disponible. Va por encima de la
  * Auditoría. La lista dice todo lo que hacemos, incluido lo que más frena a un
  * bar: que funcione con su TPV y sus impresoras de tickets de siempre.
@@ -13,10 +13,10 @@ import { SERVICIOS_QR, formatPrecio } from '@/lib/pricing-config';
 const INCLUYE = [
   'Montamos tu carta completa: secciones, platos, precios y alérgenos.',
   'Imágenes orientativas de tus platos cuando no tengas las tuyas.',
-  'Configuramos tu panel: horarios, datos del local, estilo y QR listo para imprimir.',
+  'Configuramos tu Admin: horarios, datos del local, estilo y QR listo para imprimir.',
   'No cambias de sistema: revisamos tu TPV o POS y tus impresoras térmicas de tickets en remoto, sin visitas.',
   'Conectamos tu TPV y lo adaptamos a tu configuración (también VeriFactu): las comandas llegan a tu TPV y salen por tus impresoras de siempre.',
-  'Asistente en tu panel y una persona por WhatsApp el mismo día del arranque.',
+  'Asistente en tu Admin y una persona por WhatsApp el mismo día del arranque.',
 ];
 
 export default function OfertaPuestaAPunto({ r }: { r?: string }) {

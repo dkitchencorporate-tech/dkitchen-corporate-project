@@ -4,6 +4,8 @@ import { comoCliente } from '@/lib/db';
 import { obtenerJwtDeSesion, identidadActual } from '@/lib/sesion';
 import { estadoInterno, esAdminAcademia } from '@/lib/guard-admin';
 import { verificarSegundoFactorAction } from './actions';
+import { headers } from 'next/headers';
+import { ENTRADA, esHostAgencia } from '@/lib/puertas';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Acceso seguro · DKitchen', robots: { index: false, follow: false } };
@@ -32,7 +34,7 @@ function base32(bytes: Buffer): string {
 
 export default async function AccesoSeguro({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   const jwt = await obtenerJwtDeSesion().catch(() => null);
-  if (!jwt) redirect('/panel/iniciar-sesion');
+  if (!jwt) redirect(esHostAgencia((await headers()).get('x-forwarded-host') ?? (await headers()).get('host')) ? ENTRADA.agencia : ENTRADA.central);
 
   // Super admin y socio (0052) comparten el segundo factor; cada uno vuelve a su sitio.
   const { tipo, estado } = await estadoInterno(jwt);

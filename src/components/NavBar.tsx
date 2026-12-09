@@ -86,7 +86,7 @@ export default function NavBar() {
             </ul>
             <div className="mt-auto space-y-3">
               <Link href="/qr#planes" onClick={() => setAbierto(false)} className="block rounded-full bg-vino py-4 text-center font-semibold">Empieza por 1 €</Link>
-              <Link href="/panel/iniciar-sesion" onClick={() => setAbierto(false)} className="block rounded-full border border-white/15 py-4 text-center font-semibold">Zona cliente · mi panel</Link>
+              <Link href="/panel/iniciar-sesion" onClick={() => setAbierto(false)} className="block rounded-full border border-white/15 py-4 text-center font-semibold">Zona cliente · mi Admin</Link>
             </div>
           </motion.div>
         )}

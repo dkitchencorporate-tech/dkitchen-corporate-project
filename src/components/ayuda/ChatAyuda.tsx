@@ -26,7 +26,7 @@ type Entrada =
   | { tipo: 'ia'; lineas: string[]; ir: string | null }
   | { tipo: 'pensando' };
 
-/** Respuesta de la ayuda IA del panel (punto 6). `tope`: sin mensajes hoy, tope global de IA o sin IA de guardia (0080). */
+/** Respuesta de la ayuda IA del Admin (punto 6). `tope`: sin mensajes hoy, tope global de IA o sin IA de guardia (0080). */
 export type RespuestaIa =
   | { ok: true; respuesta?: string[]; ir?: string | null; ticket?: boolean; quedan?: number; tope?: 'diario' | 'global' | 'guardia' }
   | { ok: false; error: string };
@@ -44,7 +44,7 @@ export interface PropsChat {
   onIr?: (pestana: string) => void;
   /** Puesta a punto: solo panel y solo si no la tiene ya. */
   puesta?: { precio: string; comprar: () => Promise<void> } | null;
-  /** Paso a una persona. En el panel crea un ticket; en la web abre el formulario. */
+  /** Paso a una persona. En el Admin crea un ticket; en la web abre el formulario. */
   onPersona: (datos: { asunto: string; mensaje: string; contexto: ContextoAyuda }) => Promise<string | void>;
   onSolicitud?: (interes: string, contexto: ContextoAyuda) => void;
   /** Panel: las dudas escritas las responde la IA con la guía y los datos del local. */

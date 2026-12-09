@@ -91,13 +91,13 @@ export async function pedirPasarelaAction(formulario: FormData) {
   await enviarCorreoInterno(`LICENCIADO PIDE PASARELA: ${PASARELAS[pasarela]} · ${lic.nombre}`,
     `<p>${escaparHtml(lic.nombre)} (código ${escaparHtml(lic.codigo)}) quiere cobrar también con <strong>${escaparHtml(PASARELAS[pasarela])}</strong>.</p>${filasCorreo([
       ['Correo', lic.email], ['Licencia', lic.plan], ['Su Stripe', lic.cobro_listo ? 'conectado y activo' : lic.stripe_cuenta ? 'empezado, sin terminar' : 'sin conectar'], ['Detalle', detalle || '—']])}
-     <p>Si se aprueba, lo que cobre por esa pasarela se declara en Central y se liquida en su factura mensual de la tarifa de uso.</p>`).catch((e) => console.error('Cobro: aviso de pasarela no enviado', e));
+     <p>Si se aprueba, lo que cobre por esa pasarela se declara en Mi Agencia y se liquida en su factura mensual de la tarifa de uso.</p>`).catch((e) => console.error('Cobro: aviso de pasarela no enviado', e));
   redirect('/socio/cobro?ok=pasarela');
 }
 
 /**
  * Prueba de cobro de 1 € (IVA incluido) en SU cuenta, pagada por él mismo en nuestra página de pago:
- * comprueba de punta a punta que su pasarela cobra a su nombre y que Central lo ve al momento.
+ * comprueba de punta a punta que su pasarela cobra a su nombre y que Mi Agencia lo ve al momento.
  * No da ningún alta ni cuenta para la tarifa de uso. Puede devolvérsela desde su panel de Stripe.
  */
 export async function probarCobroAction() {

@@ -6,7 +6,7 @@ import { FICHAS_COMPOSICION, ADORNOS, esComposicion, type Firma } from '@/lib/co
 
 /**
  * Ficha 360 · Diseño (R3 + tarea 4, 19/10/2026): DKitchen monta desde Central
- * la carta de autor completa del cliente, igual que él en su panel pero con el
+ * la carta de autor completa del cliente, igual que él en su Admin pero con el
  * color libre y el nivel: composición, fondo, letra, color, firma y vista previa
  * en vivo. Guarda con dk.admin_guardar_diseno (0096).
  */

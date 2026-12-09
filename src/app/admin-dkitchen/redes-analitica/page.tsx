@@ -85,7 +85,7 @@ export default async function RedesAnaliticaPage({
         que="Espacio privado de Dirección para centralizar capturas de alcance, retención, reproducciones y conversiones de Instagram, Facebook y TikTok, junto al análisis y el rumbo diario."
         pasos={[
           'Elige la red, la fecha del corte y pon un título corto para identificar la tanda o pieza.',
-          'Adjunta hasta 10 capturas del panel profesional (puedes pegarlas con Ctrl+V) y añade tus notas.',
+          'Adjunta hasta 10 capturas del Admin profesional (puedes pegarlas con Ctrl+V) y añade tus notas.',
           'Agente DK revisará las capturas para dejar el análisis y el rumbo del día siguiente.',
         ]}
       />

@@ -23,7 +23,7 @@ export default async function KitPagina({ searchParams }: { searchParams: Promis
         estiloLetra: r.estiloLetra, descripcion: r.descripcion, direccion: r.direccion, horario: r.horario, telefono: r.telefono,
         instagram: r.instagram, portadaUrl: r.portadaUrl ?? null,
       }}
-      pieza={pieza} mesas={mesas} base="/kit" volver={{ href: '/panel?pestana=qr', texto: 'Volver al panel' }}
+      pieza={pieza} mesas={mesas} base="/kit" volver={{ href: '/panel?pestana=qr', texto: 'Volver al Admin' }}
     />
   );
 }

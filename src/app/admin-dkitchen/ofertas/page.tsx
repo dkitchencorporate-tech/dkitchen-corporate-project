@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Ofertas (decisión 6 de karc0, 01/11): asistente de 3 pasos con vista previa; precios del catálogo.
- * Las ofertas salen en el panel de los clientes (Negocio → Mejoras) solo entre sus fechas (0105).
+ * Las ofertas salen en el Admin de los clientes (Negocio → Mejoras) solo entre sus fechas (0105).
  * Una acción principal: «+ Nueva oferta». Las solicitudes avanzan con un botón.
  */
 type Solicitud = { id: string; restaurante_id: string; local: string; precio_centimos: number; estado: string; creado_en: string };

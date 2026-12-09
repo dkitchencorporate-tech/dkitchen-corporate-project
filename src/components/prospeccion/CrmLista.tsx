@@ -740,7 +740,7 @@ export default function CrmLista({
               <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-oro">Zona de Prospección Digital · Demos y Propuestas</p>
               <h2 className="font-display mt-1 text-2xl font-semibold">Trabajo remoto por Instagram, WhatsApp y Teléfono</h2>
               <p className="mt-1 max-w-2xl text-xs text-white/75">
-                Crea la demo interactiva de Autor en 1 clic, abre el panel para subir fotos de sus platos al momento y envíales su propuesta personalizada con el link de su demo incluido.
+                Crea la demo interactiva de Autor en 1 clic, abre el Admin para subir fotos de sus platos al momento y envíales su propuesta personalizada con el link de su demo incluido.
               </p>
             </div>
             <a href="#alta" className="rounded-full bg-oro px-4 py-2 text-xs font-bold text-noche hover:brightness-110">
