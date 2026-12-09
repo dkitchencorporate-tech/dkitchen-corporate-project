@@ -78,7 +78,7 @@ export default async function Accesos() {
                   <tr key={i} className="border-t border-linea align-top">
                     <td className="py-2 pr-3 whitespace-nowrap">{hora.format(new Date(u.creado_en))}</td>
                     <td className="py-2 pr-3 whitespace-nowrap">{NOMBRE_PUERTA[u.puerta]}</td>
-                    <td className="py-2 pr-3">{u.nombre || u.email || <span className="text-niebla">Correo sin cuenta</span>}
+                    <td className="py-2 pr-3">{u.nombre || u.email || <span className="text-niebla">Sin identificar (no llegó a entrar)</span>}
                       {u.resultado === 'puerta' && u.suya && <span className="block text-xs text-niebla">Su puerta: {NOMBRE_PUERTA[u.suya]}</span>}</td>
                     <td className="py-2 pr-3"><span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>{txt}</span>
                       {u.nuevo_dispositivo && <span className="ml-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-800">Nuevo</span>}</td>

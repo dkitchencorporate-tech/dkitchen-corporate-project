@@ -38,7 +38,7 @@ export default async function AccesoSeguro({ searchParams }: { searchParams: Pro
 
   // Super admin y socio (0052) comparten el segundo factor; cada uno vuelve a su sitio.
   const { tipo, estado } = await estadoInterno(jwt);
-  const destino = tipo === 'socio' ? '/socio' : '/admin-dkitchen/qr';
+  const destino = tipo === 'socio' ? '/socio/hoy' : '/admin-dkitchen/qr';
   if (estado === 'ok') redirect(destino);
   // 02/11: comercial en formación con el 2FA ya hecho en esta sesión → su sitio es la Academia (antes: bucle).
   if (estado === 'pendiente' && tipo === 'admin' && (await esAdminAcademia(jwt))) redirect('/academia');

@@ -39,7 +39,7 @@ export const ZONAS: Zona[] = [
     { nombre: 'Academia', href: '/academia' }, { nombre: 'Mi entrenamiento', href: '/admin-dkitchen/entrenamiento' }, { nombre: 'Manual de Central', href: '/admin-dkitchen/manual' }, { nombre: 'Precios y funciones', href: '/admin-dkitchen/precios' }, { nombre: 'Documentos', href: '/admin-dkitchen/documentos' }, { nombre: 'Contratos', href: '/admin-dkitchen/contratos' },
     { nombre: 'Reportes', href: '/admin-dkitchen/reportes' }, { nombre: 'Equipo', href: '/admin-dkitchen/administradores' }, { nombre: 'Accesos', href: '/admin-dkitchen/accesos' }] },
   // 05/12 (Alex, 0133): zona privada de Dirección. No se transfiere al vender y un comercial nunca la ve (filtrarZonas la descarta).
-  { id: 'privado', nombre: 'Privado', icono: 'candado', items: [{ nombre: 'Zona privada', href: '/admin-dkitchen/privado' }, { nombre: 'Licenciados', href: '/admin-dkitchen/licenciados' }] },
+  { id: 'privado', nombre: 'Privado', icono: 'candado', items: [{ nombre: 'Zona privada', href: '/admin-dkitchen/privado' }, { nombre: 'Licenciados', href: '/admin-dkitchen/licenciados' }, { nombre: 'Agencias', href: '/admin-dkitchen/agencias' }] },
 ];
 
 /** 18/10 (karc0): avisos con número (lo que te toca a ti) por pestaña, sumados por zona en el raíl. */

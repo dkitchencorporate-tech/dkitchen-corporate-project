@@ -54,6 +54,7 @@ export default async function Licenciados({ searchParams }: { searchParams: Prom
               <span className={`rounded-full px-3 py-1 ${l.cobro_listo ? 'bg-emerald-50 text-emerald-800' : 'bg-oro/15 text-carbon'}`}>Stripe: {l.cobro_listo ? 'activo' : l.stripe_cuenta ? 'a medias' : 'sin conectar'}</span>
               <span className={`rounded-full px-3 py-1 ${l.prueba_cobro_en ? 'bg-emerald-50 text-emerald-800' : 'bg-papel text-carbon'}`}>Prueba 1 €: {l.prueba_cobro_en ? dia(l.prueba_cobro_en) : 'pendiente'}</span>
               <span className={`rounded-full px-3 py-1 ${l.tarjeta_lista ? 'bg-emerald-50 text-emerald-800' : 'bg-vino/10 text-vino'}`}>Tarjeta tarifa: {l.tarjeta_lista ? 'sí' : 'no'}</span>
+              <span className={`rounded-full px-3 py-1 ${rutas[l.id]?.fiscal ? 'bg-emerald-50 text-emerald-800' : 'bg-vino/10 text-vino'}`}>Datos fiscales: {rutas[l.id]?.fiscal ? 'sí' : 'no'}</span>
               <span className="rounded-full bg-papel px-3 py-1">{l.locales} local(es)</span>
               <span className={`rounded-full px-3 py-1 ${rutas[l.id]?.habilitada ? 'bg-emerald-50 text-emerald-800' : 'bg-vino/10 text-vino'}`}>{rutas[l.id]?.habilitada ? 'Puede vender' : 'Sin habilitar'}</span>
             </div>

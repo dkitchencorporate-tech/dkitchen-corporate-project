@@ -3,7 +3,8 @@ import { exigirSocio } from '@/lib/guard-admin';
 import { comprobarVuelta, miLicencia } from '@/lib/licencia-cobro';
 import { LICENCIA } from '@/lib/pricing-config';
 import { calcularMes, NOMBRE_CATEGORIA, porcentajeTarifa, type Categoria } from '@/lib/tarifa-uso';
-import { conectarExistenteAction, conectarStripeAction, domiciliarTarjetaAction, pedirPasarelaAction, probarCobroAction } from './actions';
+import { conectarExistenteAction, conectarStripeAction, domiciliarTarjetaAction, guardarFiscalAction, pedirPasarelaAction, probarCobroAction } from './actions';
+import { comoCliente } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,9 @@ const ERRORES: Record<string, string> = {
   prueba: 'No se pudo preparar la prueba de cobro. Vuelve a intentarlo en unos minutos.',
   cancelado: 'Has cancelado la conexión en Stripe. Puedes volver a intentarlo cuando quieras.',
   otra: 'Ya tenías empezada otra cuenta de Stripe en Mi Agencia. Escríbenos y la cambiamos.',
+  fiscal: 'No se han guardado tus datos fiscales.',
 };
+type Fiscal = { nombre: string | null; nif: string | null; domicilio: string | null; en: string | null };
 const ESTADO_LIQ: Record<string, string> = { calculada: 'Calculada', sin_tarifa: 'Sin tarifa', facturada: 'Facturada · cargo en curso', pagada: 'Pagada', impagada: 'Pendiente de pago', error: 'En revisión' };
 const PASARELA: Record<string, string> = { sumup: 'SumUp', revolut: 'Revolut Business', kungfupay: 'KungfuPay', otra: 'Otra' };
 
@@ -29,7 +32,7 @@ const PASARELA: Record<string, string> = { sumup: 'SumUp', revolut: 'Revolut Bus
  * 1) su pasarela (su Stripe, a su nombre), 2) la tarjeta para la tarifa de uso, 3) el detalle mensual
  * de la tarifa (5.3: «el Licenciado ve el detalle en todo momento») y 4) solicitar otra pasarela.
  */
-export default async function CobroLicenciado({ searchParams }: { searchParams: Promise<{ vuelta?: string; reintentar?: string; tarjeta?: string; e?: string; ok?: string; prueba?: string }> }) {
+export default async function CobroLicenciado({ searchParams }: { searchParams: Promise<{ vuelta?: string; reintentar?: string; tarjeta?: string; e?: string; m?: string; ok?: string; prueba?: string }> }) {
   const sp = await searchParams;
   const jwt = await exigirSocio();
   if (sp.vuelta || sp.reintentar || sp.tarjeta) await comprobarVuelta(jwt, sp.tarjeta).catch((e) => console.error('Cobro: comprobación al volver', e));
@@ -44,6 +47,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
     );
   }
 
+  const fiscal = await comoCliente(jwt, async (q) => (await q.query<{ f: Fiscal | null }>('SELECT dk.licencia_fiscal_mia() AS f')).rows[0]?.f ?? null).catch(() => null);
   const plan = lic.plan;
   const esteMes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 7);
   const enCurso = lic.stripe_cuenta && lic.cobro_listo ? await calcularMes(lic.stripe_cuenta, plan, esteMes).catch(() => null) : null;
@@ -57,7 +61,8 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
         <p className="mt-2 max-w-2xl text-sm text-pizarra">Tus clientes te pagan a ti: el dinero entra en tu cuenta y la factura sale con tus datos. DKitchen nunca toca ese dinero; cada mes te factura solo la tarifa de uso de la Plataforma sobre lo que hayas cobrado.</p>
       </div>
 
-      {sp.e && ERRORES[sp.e] && <p role="alert" className="rounded-2xl bg-vino/10 px-4 py-3 text-sm font-medium text-vino">{ERRORES[sp.e]}</p>}
+      {sp.e && ERRORES[sp.e] && <p role="alert" className="rounded-2xl bg-vino/10 px-4 py-3 text-sm font-medium text-vino">{ERRORES[sp.e]}{sp.m ? ` ${sp.m.slice(0, 160)}.` : ''}</p>}
+      {sp.ok === 'fiscal' && <p role="status" className="rounded-2xl bg-exito/15 px-4 py-3 text-sm font-medium text-tinta">Datos fiscales guardados. Ya salen como proveedor en los contratos de tus clientes.</p>}
       {sp.prueba && <p role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{lic.prueba_cobro_en ? 'Prueba de cobro correcta: el euro ha entrado en tu Stripe, con tu factura.' : 'Pago hecho. Stripe tarda unos segundos en avisarnos: recarga la página y verás la prueba marcada.'}</p>}
       {sp.ok === 'pasarela' && <p role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">Solicitud enviada. Te respondemos por correo y la verás aquí abajo.</p>}
 
@@ -105,9 +110,35 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
         )}
       </section>
 
+      {/* 2 · Datos fiscales (0140): proveedor en los contratos automáticos */}
+      <section id="fiscal" className="scroll-mt-24 rounded-[22px] border border-linea bg-white p-5 sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">2 · Tus datos fiscales</p>
+        <h2 className="mt-1 text-lg font-bold">{fiscal?.en ? 'Datos fiscales guardados' : 'Rellena tus datos fiscales'}</h2>
+        <p className="mt-2 max-w-2xl text-sm text-pizarra">
+          Cada vez que un cliente paga un alta tuya, la Plataforma genera su contrato al momento. En ese contrato el proveedor eres tú:
+          salen estos datos, tal cual. Sin ellos no puedes dar de alta a nadie. Si cambian (por ejemplo, pasas de autónomo a sociedad), actualízalos aquí;
+          los contratos nuevos saldrán con los datos nuevos.
+        </p>
+        <form action={guardarFiscalAction} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <label className="text-sm font-medium sm:col-span-2">Nombre completo o razón social
+            <input name="nombre" required minLength={2} maxLength={120} defaultValue={fiscal?.nombre ?? ''} autoComplete="organization" placeholder="Como figura en Hacienda" className="mt-1 w-full rounded-xl border border-linea bg-white px-3 py-2.5 text-sm" />
+          </label>
+          <label className="text-sm font-medium">NIF, NIE o CIF
+            <input name="nif" required maxLength={12} defaultValue={fiscal?.nif ?? ''} placeholder="12345678Z" className="mt-1 w-full rounded-xl border border-linea bg-white px-3 py-2.5 text-sm uppercase" />
+          </label>
+          <label className="text-sm font-medium">Domicilio fiscal
+            <input name="domicilio" required minLength={8} maxLength={200} defaultValue={fiscal?.domicilio ?? ''} autoComplete="street-address" placeholder="Calle, número, CP y localidad" className="mt-1 w-full rounded-xl border border-linea bg-white px-3 py-2.5 text-sm" />
+          </label>
+          <div className="sm:col-span-2 flex flex-wrap items-center gap-3">
+            <button className="rounded-full bg-carbon px-5 py-3 text-sm font-semibold text-white">{fiscal?.en ? 'Actualizar mis datos' : 'Guardar mis datos fiscales'}</button>
+            {fiscal?.en && <span className="text-xs text-pizarra">Guardados el {new Date(fiscal.en).toLocaleDateString('es-ES')}.</span>}
+          </div>
+        </form>
+      </section>
+
       {/* 2 · Tarjeta para la tarifa */}
       <section className="rounded-[22px] border border-linea bg-white p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">2 · Tarjeta para tu tarifa de uso</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">3 · Tarjeta para tu tarifa de uso</p>
         <h2 className="mt-1 text-lg font-bold">{lic.tarjeta_lista ? 'Tarjeta domiciliada' : 'Domicilia una tarjeta'}</h2>
         <p className="mt-2 text-sm text-pizarra">Entre el día 1 y el 5 de cada mes te llega la factura de la tarifa de uso del mes anterior y se carga sola en esta tarjeta (cláusula 5.3 de tu contrato). {plan === 'pro' ? 'Con la licencia Pro usamos la misma tarjeta de tu cuota si no eliges otra.' : ''}</p>
         <form action={domiciliarTarjetaAction} className="mt-4">
@@ -117,7 +148,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
 
       {/* 3 · Tarifa de uso */}
       <section className="rounded-[22px] border border-linea bg-white p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">3 · Tu tarifa de uso</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">4 · Tu tarifa de uso</p>
         <h2 className="mt-1 text-lg font-bold">Lo que te quedas y lo que se factura</h2>
         <div className="mt-4 overflow-x-auto">
           <table className={`w-full text-left text-sm ${enCurso ? "min-w-[420px]" : ""}`}>
@@ -154,7 +185,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
 
       {/* 4 · Otra pasarela */}
       <section className="rounded-[22px] border border-linea bg-white p-5 sm:p-6">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">4 · ¿Quieres cobrar también con otra pasarela?</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">5 · ¿Quieres cobrar también con otra pasarela?</p>
         <p className="mt-2 text-sm text-pizarra">Stripe es la pasarela que la Plataforma conecta sola. Si además quieres cobrar con SumUp, Revolut Business, KungfuPay u otra a tu nombre, pídelo aquí: dirección lo revisa y te responde. Si se aprueba, lo que cobres por ella se suma a tu liquidación mensual. Revolut Pay no hace falta pedirlo: se activa dentro de tu Stripe.</p>
         <form action={pedirPasarelaAction} className="mt-4 grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
           <label className="text-sm font-medium">Pasarela

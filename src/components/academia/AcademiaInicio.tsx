@@ -88,12 +88,12 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
         <div className="dk-barra-prog mt-4 h-2.5 overflow-hidden rounded-full bg-white/10"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
         {lic ? (
           <ol className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            <Hito n={1} titulo="Cobro listo" valor={cobroOk ? 'Stripe y prueba de 1 €' : `${ruta?.cobro ? '✓' : '·'} Stripe · ${ruta?.prueba ? '✓' : '·'} 1 €`} ok={cobroOk} activo={!cobroOk} />
+            <Hito n={1} titulo="Cobro listo" valor={cobroOk ? 'Stripe y prueba de 1 €' : `Stripe ${ruta?.cobro ? 'listo' : 'pendiente'} · 1 € ${ruta?.prueba ? 'pagado' : 'pendiente'}`} ok={cobroOk} activo={!cobroOk} />
             <Hito n={2} titulo="Lecciones" valor={`${lecHechas} de ${lecciones.length}`} ok={lecHechas === lecciones.length} activo={lecHechas < lecciones.length} />
             <Hito n={3} titulo="Tests N1–N3" valor={`${testsOk} de 3 al 90 %`} ok={testsOk === 3} activo={testsAbiertos && testsOk < 3} />
             <Hito n={4} titulo="Escenarios" valor={`${escOk} de 8 aprobados`} ok={escOk === 8} activo={testsAbiertos && testsOk === 3 && escOk < 8} />
             <Hito n={5} titulo="Entrenador" valor={`${diasOk} de 3 días`} ok={diasOk === 3} activo={diasOk < 3} />
-            <Hito n={6} titulo="Certificado" valor={certOk ? 'Altas abiertas' : 'Al terminar todo'} ok={certOk} activo={false} />
+            <Hito n={6} titulo="Certificado" valor={certOk ? (ruta?.habilitada ? 'Altas abiertas' : 'Hecho · faltan tus datos fiscales') : 'Al terminar todo'} ok={certOk} activo={false} />
           </ol>
         ) : (
           <ol className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">

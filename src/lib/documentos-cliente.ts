@@ -1,5 +1,6 @@
 import 'server-only';
 import { stripe, refPago, cuentaActual } from '@/lib/payments/stripe';
+import { comoAprovisionamiento } from '@/lib/db';
 import { contratosDeCobro, contratoDe, rellenar, type Contrato } from '@/lib/contratos';
 
 /**
@@ -71,10 +72,16 @@ export async function cobroDocumentado(factura: string): Promise<CobroDocumentad
   // 0136 (Alex, 09/12): cliente de un licenciado → el proveedor que vende y factura es el licenciado;
   // DKitchen figura como titular de la Plataforma tecnológica (y sigue siendo el encargado del tratamiento).
   let proveedor: string | undefined;
-  if (cuentaActual()) {
-    const a: O | null = await stripe('GET', '/account').catch(() => null);
-    const nombre = String(a?.business_profile?.name || a?.settings?.dashboard?.display_name || a?.email || 'el licenciado');
-    proveedor = `${nombre}${a?.email ? `, con el correo ${a.email}` : ''}, licenciado de Agencia DKitchen, que vende el servicio en su propio nombre, lo cobra y lo factura (en adelante, «el Proveedor»; en este contrato, las menciones a «DKitchen» referidas a la venta, el cobro, la facturación y la atención al Cliente se entienden hechas al Proveedor). La Plataforma tecnológica con la que se presta el servicio es de DKitchen (dkitchencorporate.es), que la mantiene y la actualiza`;
+  const cuenta = cuentaActual();
+  if (cuenta) {
+    // 0140: los datos fiscales que el licenciado guarda en Mi Agencia → Cobro; si no los hubiera, los de su cuenta de Stripe.
+    const fiscal = await comoAprovisionamiento((q) => q.query<{ f: { nombre: string; nif: string; domicilio: string; email: string } | null }>(
+      'SELECT dk.licencia_fiscal_por_cuenta($1) AS f', [cuenta])).then((r) => r.rows[0]?.f ?? null).catch(() => null);
+    const a: O | null = fiscal ? null : await stripe('GET', '/account').catch(() => null);
+    const nombre = fiscal ? `${fiscal.nombre}, con NIF ${fiscal.nif} y domicilio en ${fiscal.domicilio}`
+      : String(a?.business_profile?.name || a?.settings?.dashboard?.display_name || a?.email || 'el licenciado');
+    const correo = fiscal?.email ?? a?.email;
+    proveedor = `${nombre}${correo ? `, con el correo ${correo}` : ''}, licenciado de Agencia DKitchen, que vende el servicio en su propio nombre, lo cobra y lo factura (en adelante, «el Proveedor»; en este contrato, las menciones a «DKitchen» referidas a la venta, el cobro, la facturación y la atención al Cliente se entienden hechas al Proveedor). La Plataforma tecnológica con la que se presta el servicio es de DKitchen (dkitchencorporate.es), que la mantiene y la actualiza`;
   }
   return {
     proveedor,

@@ -27,7 +27,7 @@ export async function verificarSegundoFactorAction(formulario: FormData) {
   if (resultado === 'ok') {
     const i = await estadoInterno(jwt);
     // 02/11: en formación → Academia directamente (Central le diría «pendiente» y volvería aquí).
-    redirect(i.tipo === 'socio' ? '/socio' : i.estado === 'ok' ? '/admin-dkitchen/qr' : '/academia');
+    redirect(i.tipo === 'socio' ? '/socio/hoy' : i.estado === 'ok' ? '/admin-dkitchen/qr' : '/academia');
   }
   redirect(`/acceso-seguro?e=${resultado === 'bloqueado' ? 'bloqueado' : 'codigo'}`);
 }

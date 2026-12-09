@@ -132,3 +132,19 @@ export async function conectarExistenteAction() {
     redirect_uri: `${await origen()}/socio/cobro/oauth`, 'stripe_user[email]': lic.email, 'stripe_user[country]': 'ES' });
   redirect(`https://connect.stripe.com/oauth/authorize?${q}`);
 }
+
+/** Datos fiscales del licenciado (0140): salen como proveedor en cada contrato automático de sus clientes. */
+export async function guardarFiscalAction(formulario: FormData) {
+  const jwt = await exigirSocio();
+  const dato = (k: string) => String(formulario.get(k) ?? '').trim();
+  let error: string | null = null;
+  try {
+    await comoCliente(jwt, (c) => c.query('SELECT dk.licencia_fiscal_guardar($1, $2, $3)', [dato('nombre'), dato('nif'), dato('domicilio')]));
+  } catch (e) {
+    const m = (e as { code?: string; message?: string });
+    error = m.code === '22023' && m.message ? m.message : 'Inténtalo de nuevo en unos minutos';
+    if (m.code !== '22023') console.error('Cobro: no se pudieron guardar los datos fiscales', e);
+  }
+  if (error) redirect(`/socio/cobro?e=fiscal&m=${encodeURIComponent(error)}#fiscal`);
+  redirect('/socio/cobro?ok=fiscal#fiscal');
+}

@@ -52,7 +52,7 @@ export async function comprobarVuelta(jwt: string, sesionTarjeta?: string): Prom
 
 /** Ruta del licenciado (0137): cobro listo + prueba de 1 € + certificado de la Academia. Sin las tres, no vende. */
 export interface RutaLicencia {
-  cobro: boolean; prueba: boolean; lecciones: number; tests: number; escenarios: number;
+  cobro: boolean; prueba: boolean; fiscal: boolean; lecciones: number; tests: number; escenarios: number;
   repaso: { completos: number; racha: number; hoy: number };
   certificada_en: string | null; certificada_por: string | null; activa: boolean; habilitada: boolean;
 }

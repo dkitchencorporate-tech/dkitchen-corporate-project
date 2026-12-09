@@ -15,7 +15,7 @@ export function proxy(req: NextRequest) {
   const host = (req.headers.get('x-forwarded-host') ?? req.headers.get('host') ?? '').split(':')[0].toLowerCase();
   const { pathname, search } = req.nextUrl;
   if (host === HOST_AGENCIA) {
-    if (pathname === '/') return NextResponse.redirect(new URL('/socio', `https://${HOST_AGENCIA}`));
+    if (pathname === '/') return NextResponse.redirect(new URL('/socio/hoy', `https://${HOST_AGENCIA}`));
     if (EN_AGENCIA.test(pathname)) return NextResponse.next();
     return NextResponse.redirect(new URL(pathname + search, `https://${DOMINIO}`));
   }
