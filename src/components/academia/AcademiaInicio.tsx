@@ -68,7 +68,9 @@ export default function AcademiaInicio({ estado, modulos, perfiles, lecciones, d
   const tests = (['N1', 'N2', 'N3'] as const).map((n) => ({ n, x: b(`${n}:test`) }));
   const testsOk = tests.filter((t) => (t.x?.mejor ?? 0) >= 90).length;
   const escOk = ESC.reduce((s, [e]) => s + (b(`${e}:pie`)?.aprobado ? 1 : 0) + (b(`${e}:digital`)?.aprobado ? 1 : 0), 0);
-  const firmado = dir || !!contrato?.firmado;
+  // 0135: el licenciado de Agencia DKitchen ya aceptó su contrato de licencia al pagar y vende desde el primer día.
+  const lic = !!estado.licenciado;
+  const firmado = dir || lic || !!contrato?.firmado;
   const total = 1 + lecciones.length + 3 + 8;
   const pct = Math.round(((firmado ? 1 : 0) + lecHechas + testsOk + escOk) / total * 100);
   const testsAbiertos = dir || lecHechas === lecciones.length;
@@ -87,11 +89,11 @@ export default function AcademiaInicio({ estado, modulos, perfiles, lecciones, d
         </div>
         <div className="dk-barra-prog mt-4 h-2.5 overflow-hidden rounded-full bg-white/10"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
         <ol className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
-          <Hito n={0} titulo="Contrato" valor={dir ? 'No aplica a dirección' : contrato?.firmado ? `Firmado${contrato.simulacion ? ' (simulación)' : ''}` : 'Sin firmar'} ok={firmado} activo={!firmado} />
+          <Hito n={0} titulo="Contrato" valor={dir ? 'No aplica a dirección' : lic ? 'Licencia aceptada al pagar' : contrato?.firmado ? `Firmado${contrato.simulacion ? ' (simulación)' : ''}` : 'Sin firmar'} ok={firmado} activo={!firmado} />
           <Hito n={1} titulo="Lecciones" valor={`${lecHechas} de ${lecciones.length}`} ok={lecHechas === lecciones.length} activo={firmado && lecHechas < lecciones.length} />
           <Hito n={2} titulo="Tests N1–N3" valor={`${testsOk} de 3 al 90 %`} ok={testsOk === 3} activo={testsAbiertos && testsOk < 3} />
           <Hito n={3} titulo="Escenarios" valor={`${escOk} de 8 aprobados`} ok={escOk === 8} activo={testsAbiertos && testsOk === 3 && escOk < 8} />
-          <Hito n={4} titulo="Habilitación" valor={estado.cumple ? 'Lista para dirección' : 'Al terminar todo'} ok={estado.rol === 'comercial'} activo={estado.cumple && estado.rol === 'en_formacion'} />
+          <Hito n={4} titulo="Habilitación" valor={lic ? 'Ya puedes vender' : estado.cumple ? 'Lista para dirección' : 'Al terminar todo'} ok={lic || estado.rol === 'comercial'} activo={estado.cumple && estado.rol === 'en_formacion'} />
         </ol>
         {contrato?.firmado && <a href="/academia/contrato-pdf" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/15">Descargar mi contrato firmado (PDF)</a>}
       </section>
