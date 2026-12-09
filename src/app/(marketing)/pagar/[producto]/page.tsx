@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MundoLicencia, { PieLicencia } from '@/components/licencia/MundoLicencia';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { PRODUCTOS_PAGO } from '@/lib/productos-pago';
@@ -91,8 +92,10 @@ export default async function Pagar({
       ? ` · ${modeloLegible(p.id, modelo)}`
       : '';
 
+  const esLicencia = p.contrato === 'licencia';
   return (
     <div className="bg-crema text-tinta">
+      {esLicencia && <MundoLicencia />}
       <section className="relative overflow-hidden bg-noche pb-20 pt-36 text-white md:pb-24 md:pt-40">
         <FondoVivo />
         <div className="relative mx-auto max-w-6xl px-6 md:px-8">
@@ -228,6 +231,7 @@ export default async function Pagar({
           </div>
         )}
       </section>
+      {esLicencia && <PieLicencia />}
     </div>
   );
 }

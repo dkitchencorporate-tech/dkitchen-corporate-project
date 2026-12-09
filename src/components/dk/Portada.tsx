@@ -178,15 +178,6 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
         </div>
       </section>
 
-      <section className="solo-dk bg-crema py-16 md:py-20">
-        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 px-6 md:flex-row md:items-center md:px-8">
-          <div>
-            <p className="etiqueta-dk text-vino">Para emprendedores y agencias</p>
-            <p className="font-display mt-3 max-w-2xl text-3xl font-semibold leading-tight md:text-4xl">¿Quieres vender todo esto en tu zona con tu propia cartera de clientes?</p>
-          </div>
-          <Link href="/emprende" className="inline-flex shrink-0 items-center justify-center rounded-full bg-tinta px-8 py-4 text-[15px] font-semibold text-white">Ver el sistema completo →</Link>
-        </div>
-      </section>
     </div>
   );
 }

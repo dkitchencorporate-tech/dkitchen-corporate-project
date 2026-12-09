@@ -458,7 +458,7 @@ export const CONTRATOS: Contrato[] = [
         '• es el único responsable de sus obligaciones fiscales, contables, de facturación, de Seguridad Social y de alta de actividad en su país.',
         '6.2. DKitchen pone a su disposición en la Academia una guía orientativa sobre el alta de actividad. La guía no constituye asesoramiento fiscal ni legal.',
         '6.3. DKitchen nunca recibe, retiene ni gestiona el dinero de los clientes del Licenciado ni el de sus comensales.',
-        '6.4. Con la licencia estándar, el Licenciado opera utilizando las tarifas oficiales de referencia de la Plataforma y los enlaces de cobro automatizados generados desde Central para España, garantizando así la correcta liquidación de comisiones y la activación automática del servicio.',
+        '6.4. Con la licencia estándar, el Licenciado opera utilizando las tarifas oficiales de referencia de la Plataforma y los enlaces de cobro automatizados generados desde Central para España, garantizando así la correcta liquidación de la tarifa de uso de la Plataforma y la activación automática del servicio.',
         '• Fuera de España, se aplican las tarifas adaptadas a su país que DKitchen fije por escrito.',
         '• Las promociones que DKitchen publique en Central se aplican a todos los licenciados por igual.',
       ] },

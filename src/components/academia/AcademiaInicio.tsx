@@ -11,7 +11,7 @@ import Leccion, { type LeccionVista, type DatosCalc } from '@/components/academi
  * práctica) → habilitación por dirección. El repaso rápido (tarjetas) queda al final.
  */
 type Bloque = { mejor: number; aprobado: boolean; intentos: number };
-export type EstadoAcademia = { bloques: Record<string, Bloque>; cumple: boolean; rol: string; alex: boolean };
+export type EstadoAcademia = { bloques: Record<string, Bloque>; cumple: boolean; rol: string; alex: boolean; licenciado?: boolean };
 export type Tarjeta = { titulo: string; frente: string; dorso: string[] };
 export type Contrato = { firmado: boolean; simulacion: boolean; fecha: string | null } | null;
 

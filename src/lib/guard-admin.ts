@@ -61,11 +61,18 @@ export async function esAdminAcademia(jwt: string): Promise<boolean> {
   } catch { return false; }
 }
 
-/** Puerta de /academia (0112): cualquier administrador con 2FA; sin 2FA → /acceso-seguro. */
+/** 0135: equipo con 2FA (dk.es_admin_academia) O licenciado de Agencia DKitchen con 2FA (dk.es_socio). */
+export async function esAcademia(jwt: string): Promise<boolean> {
+  try {
+    return await comoCliente(jwt, async (c) => (await c.query<{ a: boolean }>('SELECT dk.es_academia() AS a')).rows[0]?.a === true);
+  } catch { return esAdminAcademia(jwt); } // antes de aplicar 0135, se comporta como siempre
+}
+
+/** Puerta de /academia (0112 + 0135): equipo o licenciado, con 2FA; sin 2FA → /acceso-seguro. */
 export async function exigirAcademia(): Promise<string> {
   const jwt = await obtenerJwtDeSesion().catch(() => null);
   if (!jwt) redirect('/panel/iniciar-sesion');
-  if (await esAdminAcademia(jwt)) return jwt;
+  if (await esAcademia(jwt)) return jwt;
   const i = await estadoInterno(jwt);
   if (i.estado === 'pendiente' || i.estado === 'sin_configurar') redirect('/acceso-seguro');
   redirect('/panel');

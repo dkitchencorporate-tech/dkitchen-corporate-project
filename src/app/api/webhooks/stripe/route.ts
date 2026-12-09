@@ -19,6 +19,7 @@ import { pasarSignatureAMantenimiento } from '@/lib/payments/cobros';
 import { avisarCobroFallido } from '@/lib/avisos-impago';
 import { crearProyecto, type AltaProyecto } from '@/lib/proyectos';
 import { darAccesoExperience } from '@/lib/acceso-experience';
+import { darAccesoLicencia, enviarBienvenidaLicencia } from '@/lib/acceso-licencia';
 import { enviarEnlaceDeContrasena } from '@/lib/neon-auth';
 import { enviarBienvenidaQr } from '@/lib/bienvenida';
 
@@ -180,6 +181,11 @@ async function procesar(evento: ObjetoStripe, o: ObjetoStripe, origen: string): 
     case 'customer.subscription.deleted': {
       // Sustituida al aplicar un código promocional en /pago: no es una baja.
       if (o.metadata?.sustituida_por) return ok({ ignorado: 'sustituida' });
+      // 0135: fin de la licencia Pro (cancelación o impago agotado): se cierra el acceso del licenciado.
+      if (o.metadata?.producto === 'licencia-pro') {
+        await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_baja($1, $2, $3)', [String(o.customer ?? ''), String(o.id), 'cancelada']))
+          .catch((e) => console.error('Licencia: baja no anotada', e));
+      }
       // 0061: si el local tenía la baja programada (panel o Central), hoy se ejecuta: carta fuera,
       // panel cerrado y arranca el borrado a 60 días. Sin baja programada solo se avisa (decide karc0).
       let suspendidos: { nombre: string }[] = [];
@@ -199,8 +205,14 @@ async function procesar(evento: ObjetoStripe, o: ObjetoStripe, origen: string): 
     case 'charge.refunded':
     case 'charge.dispute.created': {
       const disputa = evento.type === 'charge.dispute.created';
+      // 0135: reembolso TOTAL de un licenciado (garantía de 15 días): se cierra su acceso. Sin licencia, no hace nada.
+      let licBaja = false;
+      if (!disputa && o.refunded === true && o.customer) {
+        licBaja = Boolean((await comoAprovisionamiento((c) => c.query<{ id: string | null }>('SELECT dk.licencia_baja($1, $2, $3) AS id', [String(o.customer), '', 'reembolsada']))
+          .catch((e) => { console.error('Licencia: baja por reembolso no anotada', e); return null; }))?.rows[0]?.id);
+      }
       await enviarCorreoInterno(`${disputa ? 'DISPUTA ABIERTA (contracargo)' : 'REEMBOLSO'} en Stripe: ${euros(Number(o.amount ?? 0))}`,
-        `<p>${disputa ? 'Un cliente ha abierto una disputa con su banco. Responde con pruebas desde el panel de Stripe antes de la fecha límite.' : 'Se ha devuelto un cobro. Si corresponde, suspende el servicio en Central.'}</p>${filasCorreo([
+        `<p>${disputa ? 'Un cliente ha abierto una disputa con su banco. Responde con pruebas desde el panel de Stripe antes de la fecha límite.' : (licBaja ? 'Se ha devuelto un cobro de una licencia: el acceso del licenciado ya está cerrado.' : 'Se ha devuelto un cobro. Si corresponde, suspende el servicio en Central.')}</p>${filasCorreo([
           ['Importe', euros(Number(o.amount ?? 0))], ['Cargo', disputa ? o.charge : o.id], ['Motivo', o.reason], ['Correo', o.billing_details?.email ?? o.receipt_email]])}`).catch(() => {});
       return ok();
     }
@@ -310,6 +322,22 @@ async function alta(ctx: Contexto) {
       }));
       // 0088: cuenta + acceso a su zona de Experience (/mi-experience) con el briefing y la llamada
       await darAccesoExperience(meta.email, meta.nombreContacto);
+    }
+    // 0135 (09/12): Agencia DKitchen · alta automática del licenciado (cuenta, socio, código, Academia y bienvenida).
+    if ((meta.producto === 'licencia' || meta.producto === 'licencia-pro') && meta.email) {
+      const plan = meta.producto === 'licencia-pro' ? 'pro' : 'vitalicia';
+      const altaLic = await darAccesoLicencia({
+        email: meta.email, nombre: meta.nombreContacto || meta.restauranteNombre || '', plan, cliente: ctx.cliente,
+        suscripcion: ctx.suscripcion, factura: ctx.idPago, primeros: meta.primeros_pro === '1', importe: ctx.importe,
+      });
+      if (!altaLic) {
+        await enviarCorreoInterno(`LICENCIA PAGADA SIN ALTA (revisar): ${meta.email}`,
+          `<p>El pago entró pero el alta automática falló. Stripe reintentará; si sigue fallando, da el alta a mano desde Central → Socios.</p>${filasCorreo([['Correo', meta.email], ['Plan', plan], ['Factura', ctx.idPago]])}`).catch(() => {});
+        return fallo('Alta de licencia pendiente');
+      }
+      if (await marcarCorreoEnviado(`licencia:${ctx.idPago}`)) {
+        await enviarBienvenidaLicencia(meta.email, meta.nombreContacto || '', altaLic, plan).catch((e) => console.error('Licencia: bienvenida no enviada', e));
+      }
     }
     if (productoDirecto) {
       const filasAviso: [string, string | null | undefined][] = [

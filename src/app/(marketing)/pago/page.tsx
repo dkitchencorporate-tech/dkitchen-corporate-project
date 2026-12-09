@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MundoLicencia, { PieLicencia } from '@/components/licencia/MundoLicencia';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import CheckoutStripe from '@/components/pago/CheckoutStripe';
@@ -49,8 +50,10 @@ export default async function Pago({ searchParams }: { searchParams: Promise<{ r
     contratos: contratosDeCobro(resumen.metadata).map((id) => ({ id, titulo: contratoDe(id).titulo })),
   };
 
+  const esLicencia = /^licencia(-pro)?$/.test(String(resumen.metadata.producto ?? ''));
   return (
     <div className="bg-crema text-tinta">
+      {esLicencia && <MundoLicencia />}
       <section className="mx-auto max-w-5xl px-4 pb-20 pt-28 sm:px-6 md:pt-36">
         <PasosPago actual={2} />
         {modoPruebaStripe() && (

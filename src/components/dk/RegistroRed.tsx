@@ -84,7 +84,6 @@ export default function RegistroRed() {
     <>
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setAbierto('recomendacion')} className="rounded-full border border-white/15 px-4 py-2 text-sm hover:border-white/40">Recomendar a un hostelero</button>
-        <a href="/emprende" className="solo-dk rounded-full border border-white/15 px-4 py-2 text-sm hover:border-white/40">Monta tu negocio con DKitchen</a>
       </div>
       <AnimatePresence>
         {abierto && (

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MundoLicencia, { PieLicencia } from '@/components/licencia/MundoLicencia';
 import Link from 'next/link';
 import { PRODUCTOS_PAGO } from '@/lib/productos-pago';
 import { FondoVivo } from '@/components/dk/Movimiento';
@@ -8,7 +9,10 @@ export const metadata: Metadata = { title: 'Pago recibido · DKitchen Corporate'
 /** Vuelta del checkout tras pagar (29/09/2026): confirma y recuerda qué pasa ahora. */
 export default async function Gracias({ searchParams }: { searchParams: Promise<{ p?: string }> }) {
   const p = PRODUCTOS_PAGO[String((await searchParams).p ?? '')];
+  const esLicencia = p?.contrato === 'licencia';
   return (
+    <>
+    {esLicencia && <MundoLicencia />}
     <section className="relative min-h-[100svh] overflow-hidden bg-noche px-6 pb-20 pt-36 text-white md:pt-44">
       <FondoVivo />
       <div className="relative mx-auto max-w-2xl text-center">
@@ -34,8 +38,20 @@ export default async function Gracias({ searchParams }: { searchParams: Promise<
             <p className="mt-3 text-center text-xs text-white/50">¿Ya tenías cuenta en DKitchen? Entra con la de siempre.</p>
           </div>
         )}
-        <Link href="/" className="mt-12 inline-block rounded-full border border-white/20 px-7 py-3.5 text-sm font-semibold hover:border-white/50">Volver a la web</Link>
+        {/* 0135: la licencia se activa sola al pagar (cuenta, código, zona y Academia) */}
+        {esLicencia && (
+          <div className="mx-auto mt-12 max-w-lg rounded-[24px] border border-oro/40 bg-white/5 p-6 text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">Tu zona de Agencia DKitchen</p>
+            <p className="mt-2 text-white/80">Tu acceso ya está creado con el correo con el que pagaste. En unos minutos te llegan tres correos: «fija tu contraseña», tu bienvenida con tu código y tu enlace personal, y tu factura con el contrato.</p>
+            <p className="mt-3 text-white/80">La primera vez que entres te pediremos activar el segundo factor con una app de autenticación (Google Authenticator o similar).</p>
+            <Link href="/panel/iniciar-sesion" className="mt-5 block rounded-full bg-vino py-3.5 text-center text-[15px] font-semibold">Entrar en mi zona →</Link>
+            <p className="mt-3 text-center text-xs text-white/50">¿Ya tenías cuenta en DKitchen con ese correo? Entra con la de siempre.</p>
+          </div>
+        )}
+        <Link href={esLicencia ? '/emprende' : '/'} className="mt-12 inline-block rounded-full border border-white/20 px-7 py-3.5 text-sm font-semibold hover:border-white/50">Volver a la web</Link>
       </div>
     </section>
+    {esLicencia && <PieLicencia />}
+    </>
   );
 }

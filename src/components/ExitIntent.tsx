@@ -27,6 +27,8 @@ export default function ExitIntent() {
       if (!listo || mostrado || document.body.style.overflow === 'hidden') return;
       // Nunca en mitad de un pago ni en la propia página de la foto.
       if (location.pathname.startsWith('/pago') || location.pathname.startsWith('/carta-de-autor')) return;
+      // Ni en las páginas de la licencia (dos mundos, 09/12): esta ventana es de la web de restaurantes.
+      if (document.querySelector('[data-mundo="licencia"]')) return;
       mostrado = true;
       try { sessionStorage.setItem('dk-salida', '1'); localStorage.setItem('dk-salida-visto', String(Date.now())); } catch {}
       setAbierto(true);

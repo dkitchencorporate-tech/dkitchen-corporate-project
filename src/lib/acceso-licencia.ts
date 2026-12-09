@@ -1,0 +1,58 @@
+import 'server-only';
+import { comoAprovisionamiento } from '@/lib/db';
+import { crearCuentaCliente, enviarEnlaceDeContrasena } from '@/lib/neon-auth';
+import { enviarCorreoCliente, escaparHtml } from '@/lib/email';
+import { LICENCIA } from '@/lib/pricing-config';
+
+/**
+ * Agencia DKitchen · alta automática del licenciado al pagar (09/12/2026, decisión de Alex; 0135).
+ * 1) Cuenta en Neon Auth (si no existe). 2) dk.licencia_alta: socio activo con su código y su licencia
+ * anotada. Idempotente: el webhook puede repetirse sin duplicar nada. Devuelve null si algo falla
+ * (el webhook responde 500 y Stripe lo reintenta).
+ */
+export type AltaLicencia = { id: string; codigo: string; nueva: boolean; cuentaNueva: boolean };
+
+export async function darAccesoLicencia(d: {
+  email: string; nombre: string; plan: 'vitalicia' | 'pro'; cliente: string; suscripcion: string | null;
+  factura: string; primeros: boolean; importe: number;
+}): Promise<AltaLicencia | null> {
+  let cuentaNueva = true;
+  try { await crearCuentaCliente({ email: d.email, nombre: d.nombre || d.email.split('@')[0] }); }
+  catch (e) {
+    const t = String((e as Error).message) + String((e as { codigo?: string }).codigo ?? '');
+    if (!/exist|already|USER_ALREADY/i.test(t)) { console.error('Licencia: cuenta no creada', e); return null; }
+    cuentaNueva = false;
+  }
+  try {
+    const r = await comoAprovisionamiento((c) => c.query<{ j: { id: string; codigo: string; nueva: boolean } }>(
+      'SELECT dk.licencia_alta($1, $2, $3, $4, $5, $6, $7, $8) AS j',
+      [d.email, d.nombre, d.plan, d.cliente, d.suscripcion ?? '', d.factura, d.primeros, d.importe]));
+    const j = r.rows[0]?.j;
+    if (!j?.codigo) return null;
+    if (cuentaNueva) await enviarEnlaceDeContrasena(d.email).catch((e) => console.error('Licencia: enlace de contraseña no enviado', e));
+    return { ...j, cuentaNueva };
+  } catch (e) {
+    console.error('Licencia: alta en la base fallida', e);
+    return null;
+  }
+}
+
+/** Correo de bienvenida con los pasos de acceso (uno por cobro: lo controla el webhook). */
+export async function enviarBienvenidaLicencia(email: string, nombre: string, alta: AltaLicencia, plan: 'vitalicia' | 'pro'): Promise<void> {
+  const enlace = `https://dkitchencorporate.es/?v=${alta.codigo}`;
+  const reparto = plan === 'pro' ? LICENCIA.reparto.pro : LICENCIA.reparto.vitalicia;
+  await enviarCorreoCliente(email, 'Bienvenido a Agencia DKitchen · tus accesos',
+    `<p>Hola ${escaparHtml(nombre || '')}:</p>
+     <p>Tu licencia ${plan === 'pro' ? 'mensual Pro' : 'vitalicia'} de <strong>Agencia DKitchen</strong> ya está activa. Estos son tus pasos:</p>
+     ${alta.cuentaNueva
+       ? '<p><strong>1.</strong> Abre el correo «fija tu contraseña» que te acabamos de enviar y elige tu contraseña.</p>'
+       : '<p><strong>1.</strong> Entra con tu cuenta de DKitchen de siempre (este mismo correo).</p>'}
+     <p><strong>2.</strong> Entra en tu zona: <a href="https://dkitchencorporate.es/socio">dkitchencorporate.es/socio</a>. La primera vez te pedimos activar el segundo factor con una app de autenticación (Google Authenticator o similar): protege tu cartera y tus cobros.</p>
+     <p><strong>3.</strong> Empieza por la Academia: <a href="https://dkitchencorporate.es/academia">dkitchencorporate.es/academia</a>.</p>
+     <p><strong>Tu código:</strong> ${escaparHtml(alta.codigo)} · <strong>tu enlace personal:</strong> <a href="${enlace}">${enlace}</a><br>
+     Todo lo que entre por tu enlace (formularios, altas y pagos) queda a tu nombre.</p>
+     <p><strong>Tu reparto:</strong> te quedas el ${reparto.signatureQr} % en Signature y Carta QR, el ${reparto.marcas} % en marcas y el ${reparto.experienceAuditoria} % en Experience y Auditoría.</p>
+     <p>Tienes <strong>${LICENCIA.garantiaDias} días de garantía sin preguntas</strong>: si decides que no es para ti, responde a este correo y te devolvemos el 100 %.</p>
+     <p>En un correo aparte te llegan tu factura y tu contrato de licencia con tus datos.</p>
+     <p>Un saludo,<br>El equipo de DKitchen</p>`);
+}

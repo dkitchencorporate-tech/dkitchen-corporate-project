@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import MundoLicencia, { PieLicencia } from '@/components/licencia/MundoLicencia';
 import Link from 'next/link';
 import { Titulo, Faq, Cierre } from '@/components/dk/Bloques';
 import { FondoVivo, TextoRevelado, BotonMagnetico, Marquesina, TarjetaTilt } from '@/components/dk/Movimiento';
@@ -87,6 +88,7 @@ export default function PaginaAgencia() {
 
   return (
     <div className="bg-white text-tinta">
+      <MundoLicencia />
       {/* 1 · Portada */}
       <section className="relative overflow-hidden bg-noche pb-24 pt-36 text-white md:pb-32 md:pt-44">
         <FondoVivo />
@@ -340,6 +342,7 @@ export default function PaginaAgencia() {
       <div className="bg-noche pb-10 text-center text-xs text-white/45">
         <p className="mx-auto max-w-3xl px-6">Precios de la licencia con IVA incluido; precios de los productos para restaurantes, sin IVA. Titular: ver <Link href="/aviso-legal" className="underline">aviso legal</Link> · <Link href="/privacy" className="underline">Privacidad</Link> · <Link href="/documentos/contrato?modelo=licencia" className="underline">Contrato de licencia</Link> · <a href="#solicitud-emprende" className="underline">¿Dudas? Escríbenos</a></p>
       </div>
+      <PieLicencia />
     </div>
   );
 }

@@ -22,8 +22,8 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <>
       <LenisProvider />
-      <ExitIntent />
-      <NavBar />
+      {/* Dos mundos (09/12): en las páginas de la licencia, todo lo de restaurantes se oculta (globals.css, data-mundo). */}
+      <div className="mundo-hosteleria contents"><ExitIntent /><NavBar /></div>
       {/*
         Sin relleno superior aquí a propósito: la barra es `fixed` y no ocupa
         espacio en el flujo, pero el primer bloque visible de cada página ya
@@ -34,9 +34,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <main className="web-dk">
         <PageTransition>{children}</PageTransition>
       </main>
-      <Footer />
-      <FloatingWhatsApp />
-      <ChatWeb />
+      <div className="mundo-hosteleria contents"><Footer /><FloatingWhatsApp /><ChatWeb /></div>
     </>
   );
 }
