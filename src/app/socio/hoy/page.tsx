@@ -38,7 +38,7 @@ export default async function Hoy({ searchParams }: { searchParams: Promise<{ e?
     <div className="space-y-6">
       <header>
         <p className={titulo}>Hoy · {fecha}</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">{bloqueo ? 'Hoy toca terminar tu puesta en marcha' : pendientes ? `Tienes ${pendientes} ${pendientes === 1 ? 'cosa' : 'cosas'} para hoy` : 'Sin pendientes para hoy'}</h1>
+        <h1 className="font-display mt-1 text-3xl font-semibold">{bloqueo ? 'Hoy: un paso más hacia tu primera alta' : pendientes ? `Tienes ${pendientes} ${pendientes === 1 ? 'cosa' : 'cosas'} para hoy` : 'Sin pendientes para hoy'}</h1>
         <p className="mt-1 max-w-2xl text-sm text-pizarra">Por orden: lo que más vende primero. Al terminar cada cosa, márcala; lo que no hagas, pásalo a mañana para que no se pierda.</p>
       </header>
       <Avisos e={sp.e} ok={sp.ok} textoOk="Tarea guardada." />

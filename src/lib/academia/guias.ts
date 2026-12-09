@@ -14,11 +14,11 @@ const r = LICENCIA.reparto;
 
 export const GUIAS: Guia[] = [
   {
-    id: 'G1', titulo: 'Conectar tu cobro', cuando: 'El primer día, antes de nada', minutos: 10, video: null,
+    id: 'G1', titulo: 'Conectar tu cobro', cuando: 'El primer día, antes de nada', minutos: 20, video: null,
     donde: { texto: 'Mi Agencia → Cobro', href: '/socio/cobro' },
     pasos: [
       'Entra en Mi Agencia → Cobro. Verás dos caminos: abrir tu cuenta de Stripe desde cero o conectar la que ya tengas.',
-      'Si no tienes Stripe, pulsa «Crear mi cuenta de Stripe». Stripe te pide tus datos, tu DNI y tu cuenta bancaria. Es su proceso, no el nuestro: tarda unos 10 minutos.',
+      'Si no tienes Stripe, pulsa «Crear mi cuenta de Stripe». Stripe te pide tus datos, tu DNI y tu cuenta bancaria. Es su proceso y tarda unos 20 minutos.',
       'Si ya tienes cuenta de Stripe, pulsa «Ya tengo cuenta de Stripe: conectarla», entra con tu usuario y autoriza. Nunca pegas claves en ningún sitio.',
       'Al volver, Mi Agencia comprueba con Stripe que la cuenta está «Activa». Si Stripe aún revisa algo, te lo dice ahí mismo y te deja seguir más tarde.',
       'Haz la prueba de cobro de 1 €: pagas con tu tarjeta en la misma página que verán tus clientes. Entra en tu Stripe con tu factura y Mi Agencia lo marca. No cuenta para la tarifa de uso.',
@@ -26,6 +26,7 @@ export const GUIAS: Guia[] = [
     ],
     ojo: [
       'El dinero de tus clientes entra en TU cuenta de Stripe. DKitchen no lo toca nunca.',
+      'Tú cobras tu servicio al restaurante; lo que el restaurante vende a sus clientes lo cobra él, en su propia pasarela. Nunca cobres en nombre de un restaurante.',
       'Si Stripe te pide más documentos, el alta queda a medias hasta que los envíes. Mira el correo de Stripe, no el nuestro.',
       'Otra pasarela (SumUp, Revolut, KungfuPay…) se pide desde la misma pantalla y la aprueba DKitchen. Stripe es la única que se conecta sola.',
     ],

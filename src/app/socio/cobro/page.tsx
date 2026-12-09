@@ -17,7 +17,7 @@ const ERRORES: Record<string, string> = {
   cliente: 'No encontramos el pago de tu licencia. Escríbenos y lo resolvemos.',
   pasarela: 'No se pudo enviar la solicitud. Revisa los datos y vuelve a intentarlo.',
   muchas: 'Ya tienes solicitudes pendientes: te respondemos antes de abrir otra.',
-  sincobro: 'Primero termina tu alta en Stripe: la prueba se cobra en tu cuenta.',
+  sincobro: 'La prueba se cobra en tu Stripe, así que primero termina tu alta allí.',
   prueba: 'No se pudo preparar la prueba de cobro. Vuelve a intentarlo en unos minutos.',
   cancelado: 'Has cancelado la conexión en Stripe. Puedes volver a intentarlo cuando quieras.',
   otra: 'Ya tenías empezada otra cuenta de Stripe en Mi Agencia. Escríbenos y la cambiamos.',
@@ -58,7 +58,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Tu cobro</p>
         <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Cobras tú, con tu pasarela y a tu nombre</h1>
-        <p className="mt-2 max-w-2xl text-sm text-pizarra">Tus clientes te pagan a ti: el dinero entra en tu cuenta y la factura sale con tus datos. DKitchen nunca toca ese dinero; cada mes te factura solo la tarifa de uso de la Plataforma sobre lo que hayas cobrado.</p>
+        <p className="mt-2 max-w-2xl text-sm text-pizarra">Tus clientes te pagan a ti: el dinero entra en tu cuenta y la factura sale con tus datos. DKitchen nunca toca ese dinero; cada mes te factura solo la tarifa de uso de la Plataforma sobre lo que hayas cobrado. Y lo que cada restaurante vende a sus clientes lo cobra él, en su propia pasarela: tú nunca cobras por un restaurante.</p>
       </div>
 
       {sp.e && ERRORES[sp.e] && <p role="alert" className="rounded-2xl bg-vino/10 px-4 py-3 text-sm font-medium text-vino">{ERRORES[sp.e]}{sp.m ? ` ${sp.m.slice(0, 160)}.` : ''}</p>}
@@ -71,7 +71,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">1 · Tu pasarela de cobro (Stripe)</p>
-            <h2 className="mt-1 text-lg font-bold">{paso === 2 ? 'Cobro activo: tus altas se cobran en tu Stripe' : paso === 1 ? 'Te falta terminar tu alta en Stripe' : 'Conecta tu Stripe antes de tu primera alta'}</h2>
+            <h2 className="mt-1 text-lg font-bold">{paso === 2 ? 'Cobro activo: tus altas se cobran en tu Stripe' : paso === 1 ? 'Ya casi: termina tu alta en Stripe' : 'Activa tu Stripe para empezar a cobrar'}</h2>
           </div>
           <span className={`rounded-full px-3 py-1 text-xs font-semibold ${paso === 2 ? 'bg-emerald-400/20 text-emerald-200' : 'bg-oro/20 text-oro'}`}>{paso === 2 ? 'Activo' : paso === 1 ? 'A medias' : 'Sin conectar'}</span>
         </div>
@@ -92,7 +92,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
                 </form>
               )}
             </div>
-            <p className="mt-3 text-xs text-white/50">Mientras no esté activo, las altas con tu código no se pueden cobrar a tu nombre. Termínalo antes de enseñar el alta a un local.</p>
+            <p className="mt-3 text-xs text-white/50">Cuando esté activo, las altas con tu código se cobran a tu nombre. Lo ideal es dejarlo listo antes de tu primera visita.</p>
           </>
         ) : (
           <div className="mt-4 space-y-2 text-sm text-white/75">
@@ -116,7 +116,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
         <h2 className="mt-1 text-lg font-bold">{fiscal?.en ? 'Datos fiscales guardados' : 'Rellena tus datos fiscales'}</h2>
         <p className="mt-2 max-w-2xl text-sm text-pizarra">
           Cada vez que un cliente paga un alta tuya, la Plataforma genera su contrato al momento. En ese contrato el proveedor eres tú:
-          salen estos datos, tal cual. Sin ellos no puedes dar de alta a nadie. Si cambian (por ejemplo, pasas de autónomo a sociedad), actualízalos aquí;
+          salen estos datos, tal cual. Son necesarios para tu primera alta. Si cambian (por ejemplo, pasas de autónomo a sociedad), actualízalos aquí;
           los contratos nuevos saldrán con los datos nuevos.
         </p>
         <form action={guardarFiscalAction} className="mt-4 grid gap-3 sm:grid-cols-2">

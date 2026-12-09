@@ -43,14 +43,16 @@ export async function enviarBienvenidaLicencia(email: string, nombre: string, al
   const reparto = plan === 'pro' ? LICENCIA.reparto.pro : LICENCIA.reparto.vitalicia;
   await enviarCorreoCliente(email, 'Bienvenido a Agencia DKitchen · tus accesos',
     `<p>Hola ${escaparHtml(nombre || '')}:</p>
-     <p>Tu licencia ${plan === 'pro' ? 'mensual Pro' : 'vitalicia'} de <strong>Agencia DKitchen</strong> ya está activa. Estos son tus pasos:</p>
+     <p>¡Bienvenido! Tu licencia ${plan === 'pro' ? 'mensual Pro' : 'vitalicia'} de <strong>Agencia DKitchen</strong> ya está activa y tu agencia te espera. En pocos pasos tendrás todo listo para tu primera alta; vamos uno a uno:</p>
      ${alta.cuentaNueva
-       ? '<p><strong>1.</strong> Abre el correo «fija tu contraseña» que te acabamos de enviar y elige tu contraseña.</p>'
-       : '<p><strong>1.</strong> Entra con tu cuenta de DKitchen de siempre (este mismo correo).</p>'}
-     <p><strong>2.</strong> Entra en Mi Agencia, tu zona privada: <a href="https://agencia.dkitchencorporate.es/entrar">agencia.dkitchencorporate.es/entrar</a>. La primera vez te pedimos activar el segundo factor con una app de autenticación (Google Authenticator o similar): protege tu cartera y tus cobros. Desde tu Central das de alta a los locales con el botón «Dar de alta a un local».</p>
-     <p><strong>3.</strong> Empieza por la Academia: <a href="https://dkitchencorporate.es/academia">dkitchencorporate.es/academia</a>.</p>
-     <p><strong>Tu código:</strong> ${escaparHtml(alta.codigo)} · <strong>tu enlace personal:</strong> <a href="${enlace}">${enlace}</a><br>
-     Todo lo que entre por tu enlace (formularios, altas y pagos) queda a tu nombre.</p>
+       ? '<p><strong>1. Tu contraseña.</strong> Abre el correo «fija tu contraseña» que te acabamos de enviar y elígela.</p>'
+       : '<p><strong>1. Tu acceso.</strong> Entra con tu cuenta de DKitchen de siempre (este mismo correo).</p>'}
+     <p><strong>2. Entra en Mi Agencia</strong>, tu zona privada: <a href="https://agencia.dkitchencorporate.es/entrar">agencia.dkitchencorporate.es/entrar</a>. La primera vez activarás la verificación en dos pasos con una app como Google Authenticator: es un minuto y deja protegidos tu cartera y tus cobros.</p>
+     <p><strong>3. Activa tu cobro con Stripe</strong> (unos 20 minutos). Es la pasarela con la que cobrarás a tus clientes, a tu nombre y directamente en tu cuenta. Lo tienes en Mi Agencia → Cobro, junto con tus datos fiscales, que salen como proveedor en los contratos de tus clientes.</p>
+     <p><strong>4. Haz la Academia a tu ritmo</strong>: <a href="https://agencia.dkitchencorporate.es/academia">agencia.dkitchencorporate.es/academia</a>. Te prepara para tus primeras visitas: el producto, cómo presentarlo y qué responder. Al terminarla se abren solas las altas, tu enlace y tu QR.</p>
+     <p><strong>Tu código:</strong> ${escaparHtml(alta.codigo)} · <strong>tu enlace personal:</strong> ${enlace}<br>
+     Se activa al terminar tu puesta en marcha. Desde entonces, todo lo que entre por él (formularios, altas y pagos) queda a tu nombre.</p>
+     <p>Si te atascas en cualquier paso, responde a este correo o pregunta en Mi Agencia → Soporte: te ayudamos.</p>
      <p><strong>Tu reparto:</strong> te quedas el ${reparto.signatureQr} % en Signature y Carta QR, el ${reparto.marcas} % en marcas y el ${reparto.experienceAuditoria} % en Experience y Auditoría.</p>
      <p>Tienes <strong>${LICENCIA.garantiaDias} días de garantía sin preguntas</strong>: si decides que no es para ti, responde a este correo y te devolvemos el 100 %.</p>
      <p>En un correo aparte te llegan tu factura y tu contrato de licencia con tus datos.</p>

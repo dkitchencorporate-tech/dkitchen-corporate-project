@@ -67,7 +67,7 @@ export default async function KitVenta() {
         <p className="mt-3 text-xs text-niebla">
           Sin permanencia. {fundador?.abierto
             ? `Fundador (abierto, quedan ${fundador.quedan} de ${fundador.plazas}): plan Sala con un ${Math.round(FUNDADOR.descuento * 100)} % de descuento de por vida, ${eur(FUNDADOR.trimestre)} + IVA cada trimestre (${eur(FUNDADOR.mensual)}/mes), mientras siga activo en Sala y sin impagos.`
-            : 'La oferta Fundador está cerrada ahora: no la ofrezcas hasta que DKitchen la abra.'}
+            : 'La oferta Fundador no está disponible ahora. Te avisaremos cuando vuelva a abrirse; mientras, ofrece los planes normales.'}
         </p>
       </section>
 

@@ -11,7 +11,7 @@ import { corregirPaso, leccionSuperada } from '@/lib/academia/lecciones';
 const esAlex = (jwt: string) => comoCliente(jwt, async (c) => (await c.query<{ a: boolean }>('SELECT dk.es_alex() AS a')).rows[0]?.a === true).catch(() => false);
 const registrar = (jwt: string, bloque: string, version: string, nota: number, aprobado: boolean, notas: unknown, detalle: unknown) =>
   comoCliente(jwt, (c) => c.query('SELECT dk.academia_registrar($1, $2, $3, $4, $5::jsonb, $6::jsonb)', [bloque, version, nota, aprobado, JSON.stringify(notas), JSON.stringify(detalle)]));
-const motivo = (e: unknown) => (String((e as Error)?.message ?? '').includes('24 h') ? 'Has suspendido dos veces seguidas este bloque: vuelve a intentarlo dentro de 24 h.' : 'No se pudo guardar el intento. Inténtalo de nuevo.');
+const motivo = (e: unknown) => (String((e as Error)?.message ?? '').includes('24 h') ? 'Este bloque descansa hasta mañana: tras dos intentos seguidos, 24 h de pausa ayudan a fijar lo aprendido. Mientras, repasa la lección o practica objeciones.' : 'No se pudo guardar el intento. Inténtalo de nuevo.');
 
 export async function empezarTestAction(nivel: Nivel | 'ALEX', practica = false) {
   const jwt = await exigirAcademia();

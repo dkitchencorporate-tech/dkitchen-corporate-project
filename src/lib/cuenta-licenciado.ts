@@ -4,7 +4,7 @@ import { enCuenta } from '@/lib/payments/stripe';
 
 /** Alta con el código de un licenciado que aún no puede vender (0137): sin cobro listo, sin prueba de 1 € o sin certificado. */
 export class VendedorSinHabilitar extends Error {
-  constructor() { super('Este código de licenciado todavía no está habilitado para vender. Pide al licenciado que termine su puesta en marcha en Mi Agencia.'); this.name = 'VendedorSinHabilitar'; }
+  constructor() { super('Este enlace de alta todavía no está activo. Avisa a la persona que te lo envió: en cuanto termine su activación te mandará uno listo para usar.'); this.name = 'VendedorSinHabilitar'; }
 }
 
 /** Si el error es de un licenciado sin habilitar, la respuesta para el navegador (409); si no, null. */

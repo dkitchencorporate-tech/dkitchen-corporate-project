@@ -63,6 +63,8 @@ function licencia(): string {
     `Garantía: devolución del 100 % dentro de ${LICENCIA.garantiaDias} días desde la compra. Protección de ${LICENCIA.proteccionDias} días de las propuestas y demos que envía desde Mi Agencia.`,
     'Antes de dar altas necesita: cobro listo (Stripe activo y prueba de 1 €), datos fiscales (salen como proveedor en cada contrato automático) y el certificado de la Academia.',
     'Los contratos de sus clientes se generan solos al pagar el alta, con sus datos fiscales como proveedor. Los clientes pagan en su pasarela y la factura sale a su nombre.',
+    'Quién cobra a quién: el licenciado cobra su servicio a cada restaurante en su propia pasarela (su Stripe). Lo que el restaurante vende a sus comensales lo cobra el restaurante en su propia pasarela; el licenciado nunca cobra en nombre de un restaurante. DKitchen no cobra a los clientes del licenciado: solo factura al licenciado la tarifa de uso y, si la licencia se resuelve por impago o incumplimiento, pasa a dar el servicio a esos clientes para que ninguno se quede sin él (cláusula 12.3).',
+    'Tono con el licenciado: cercano y en positivo. Si le falta un paso, dile cuál es el siguiente y para qué sirve, nunca «no puedes».',
     'Entra por agencia.dkitchencorporate.es/entrar con doble factor. Central es solo de DKitchen; el Admin es de los restaurantes.',
   ].join('\n');
 }
