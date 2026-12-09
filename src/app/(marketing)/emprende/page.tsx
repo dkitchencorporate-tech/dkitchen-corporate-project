@@ -92,8 +92,8 @@ export default function PaginaAgencia() {
         <FondoVivo />
         <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 md:grid-cols-[1.15fr_1fr] md:px-8">
           <div>
-            <Aparecer><p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-white/80 backdrop-blur"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-vino" /> <strong className="font-semibold text-white">Agencia DKitchen</strong> · Licencia para vender apps a restaurantes</p></Aparecer>
-            <TextoRevelado como="h1" texto="Monta tu agencia de apps para restaurantes, sin programar." className="font-display mt-6 text-[44px] font-semibold leading-[0.98] sm:text-7xl lg:text-[76px]" />
+            <Aparecer><p className="inline-block rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-white/80 backdrop-blur"><span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-vino align-middle" /><strong className="font-semibold text-white">Agencia DKitchen</strong> · Licencia para vender apps a restaurantes</p></Aparecer>
+            <TextoRevelado como="h1" texto="Monta tu agencia de apps para restaurantes, sin programar." className="font-display mt-6 text-[40px] font-semibold leading-[0.98] sm:text-7xl lg:text-[76px]" />
             <Aparecer retraso={0.25}><p className="acento-serif mt-5 text-2xl text-oro md:text-3xl">El producto, la técnica y la formación ya están hechos.</p></Aparecer>
             <Aparecer retraso={0.3}><p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">Vende apps de pedidos, cartas digitales y marcas de comida a domicilio a los restaurantes de tu zona. Tú vendes y das la cara; DKitchen pone el producto, la parte técnica y la formación.</p></Aparecer>
             <Aparecer retraso={0.35}>

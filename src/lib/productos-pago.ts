@@ -54,7 +54,7 @@ export const PRODUCTOS_PAGO: Record<string, ProductoPago> = {
         ? `Pago único · IVA incluido · precio de lanzamiento hasta el ${LICENCIA.vitalicia.finLanzamiento} (desde el 1/2/2027, ${eur2(LICENCIA.vitalicia.normal)})`
         : 'Pago único · IVA incluido';
     },
-    ivaIncluido: true, contrato: 'licencia', interes: 'emprende', etiquetaNegocio: 'Tu nombre comercial o tu empresa (si no tienes, tu nombre)',
+    ivaIncluido: true, contrato: 'licencia', interes: 'emprende', etiquetaNegocio: 'Nombre comercial o tu nombre',
     incluye: ['Acceso de por vida a Central, la fábrica de apps y todos los productos', 'Tu código, tu enlace y tu QR personales',
       'Academia (8 niveles), Plan Primer Cliente y contenido para vender ya hecho', 'Motor de vídeo, IA de soporte 24/7 y actualizaciones sin coste',
       `Reuniones cada 15 días y soporte con una persona durante ${LICENCIA.acompanamientoMeses} meses (después, mientras tengas 1 cliente activo)`,
@@ -70,7 +70,7 @@ export const PRODUCTOS_PAGO: Record<string, ProductoPago> = {
     resumen: 'Para quien vende a buen ritmo y prefiere una cuota fija a cambio de llevarse más de cada venta. Sin permanencia: la cancelas cuando quieras.',
     precio: LICENCIA.pro.mensual,
     nota: `Cada mes · IVA incluido · sin permanencia · los ${LICENCIA.pro.primeros} primeros pagan sus 2 primeras cuotas al 50 %`,
-    ivaIncluido: true, mensual: true, contrato: 'licencia', interes: 'emprende', etiquetaNegocio: 'Tu nombre comercial o tu empresa (si no tienes, tu nombre)',
+    ivaIncluido: true, mensual: true, contrato: 'licencia', interes: 'emprende', etiquetaNegocio: 'Nombre comercial o tu nombre',
     incluye: ['Todo lo de la licencia vitalicia mientras la tengas activa',
       `Reparto: te quedas el ${LICENCIA.reparto.pro.signatureQr} % en apps y cartas QR, el ${LICENCIA.reparto.pro.marcas} % en marcas y el ${LICENCIA.reparto.pro.experienceAuditoria} % en Experience y Auditoría`,
       `Solo los ${LICENCIA.pro.primeros} primeros: asesoría personal 1 a 1 hasta que cierres tu primer cliente`,
