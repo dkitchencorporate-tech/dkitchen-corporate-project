@@ -120,8 +120,8 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">3 · Tu tarifa de uso</p>
         <h2 className="mt-1 text-lg font-bold">Lo que te quedas y lo que se factura</h2>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full min-w-[420px] text-left text-sm">
-            <thead className="text-xs uppercase tracking-wide text-pizarra"><tr><th className="py-2 pr-3">Producto</th><th className="py-2 pr-3">Te quedas</th><th className="py-2 pr-3">Tarifa de uso</th>{enCurso && <th className="py-2">Este mes (sin IVA)</th>}</tr></thead>
+          <table className={`w-full text-left text-sm ${enCurso ? "min-w-[420px]" : ""}`}>
+            <thead className="text-xs uppercase tracking-wide text-pizarra"><tr><th className="py-2 pr-3">Producto</th><th className="py-2 pr-3 whitespace-nowrap">Te quedas</th><th className="py-2 pr-3">Tarifa</th>{enCurso && <th className="py-2">Este mes (sin IVA)</th>}</tr></thead>
             <tbody>
               {(Object.keys(NOMBRE_CATEGORIA) as Categoria[]).map((c) => (
                 <tr key={c} className="border-t border-linea">
@@ -184,7 +184,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
         )}
       </section>
 
-      <p className="text-xs text-pizarra">¿Dudas? Lo tienes paso a paso en la <Link href="/academia" className="font-semibold text-vino underline">Academia</Link>, lección «Tu cobro y tu tarifa de uso».</p>
+      <p className="text-xs text-pizarra">¿Dudas? Lo tienes paso a paso en la <Link href="/academia" className="font-semibold text-vino underline">Academia</Link>, lección 1 «Tu licencia, tu Central y tu cobro».</p>
     </div>
   );
 }

@@ -69,12 +69,17 @@ export async function calcularMes(cuenta: string, plan: 'vitalicia' | 'pro', mes
         if (pagada < desde || pagada >= hasta || Number(f.amount_paid ?? 0) <= 0) continue;
         const meta = { ...(f.parent?.subscription_details?.metadata ?? {}), ...(f.metadata ?? {}) } as Record<string, string>;
         const categoria = categoriaDe(meta.producto);
-        if (!categoria) continue;
+        if (!categoria || meta.producto === 'prueba-cobro') continue;
         // Sin IVA: total sin impuestos y, si el pago fue parcial, en proporción a lo pagado.
         const sinIva = Number(f.total_excluding_tax ?? f.subtotal_excluding_tax ?? f.subtotal ?? 0);
         const total = Number(f.total ?? 0);
         const base = total > 0 ? Math.round(sinIva * Math.min(1, Number(f.amount_paid) / total)) : 0;
-        if (base > 0) lineas.push({ factura: String(f.id), numero: f.number ?? null, cliente: String(f.customer_name ?? f.customer_email ?? f.customer ?? ''), producto: meta.producto, categoria, baseCentimos: base, pagadaEn: pagada });
+        if (base <= 0) continue;
+        // Solo lo que creó la Plataforma (0136, control antifraude): una factura hecha a mano en su Stripe,
+        // o de otro negocio que comparta esa cuenta, nunca entra en la liquidación.
+        const ids = [String(f.id), f.parent?.subscription_details?.subscription].filter((x): x is string => typeof x === 'string');
+        const nuestra = await comoAprovisionamiento(async (c) => (await c.query<{ v: boolean }>('SELECT dk.licencia_emitido_valido($1, $2) AS v', [cuenta, ids])).rows[0]?.v === true);
+        if (nuestra) lineas.push({ factura: String(f.id), numero: f.number ?? null, cliente: String(f.customer_name ?? f.customer_email ?? f.customer ?? ''), producto: meta.producto, categoria, baseCentimos: base, pagadaEn: pagada });
       }
       if (!l.has_more || !l.data.length) break;
       tras = String(l.data[l.data.length - 1].id);
