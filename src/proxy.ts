@@ -25,4 +25,6 @@ export function proxy(req: NextRequest) {
   return NextResponse.next();
 }
 
-export const config = { matcher: ['/((?!_next/|favicon|.*\.[a-z0-9]+$).*)'] };
+export const config = {
+  matcher: ['/((?!_next/static|_next/image|favicon[.]ico|.*[.](?:svg|png|jpe?g|gif|webp|avif|ico|txt|xml|webmanifest|json|js|css|map|woff2?|mp4|webm|mp3|pdf)$).*)'],
+};

@@ -28,13 +28,22 @@ export default function FormularioEntrar({ puerta, marca, subtitulo, destino }: 
     setError(null);
     setCargando(true);
     try {
-      const { error: errorAuth } = await authClient.signIn.email({ email, password, rememberMe: recordarme }, { headers: { 'x-dk-puerta': puerta } });
-      if (errorAuth) {
-        setError(errorAuth.message ?? 'No se pudo iniciar sesión. Comprueba tu correo y contraseña.');
+      // Directo a /api/auth: así se lee el motivo real (puerta equivocada, freno, contraseña) que el cliente de Neon tapa.
+      const r = await fetch('/api/auth/sign-in/email', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'x-dk-puerta': puerta },
+        body: JSON.stringify({ email: email.trim(), password, rememberMe: recordarme }),
+      });
+      if (!r.ok) {
+        const j = (await r.json().catch(() => null)) as { code?: string; message?: string } | null;
+        setError(r.status === 403 && j?.message ? j.message
+          : r.status === 429 ? 'Demasiados intentos. Espera unos minutos y vuelve a probar.'
+          : r.status === 401 || r.status === 400 ? 'Correo o contraseña incorrectos.'
+          : j?.message ?? 'No se pudo iniciar sesión. Inténtalo de nuevo.');
         setCargando(false);
         return;
       }
-      router.replace(destino);
+      window.location.assign(destino);
     } catch {
       setError('No se pudo conectar. Inténtalo de nuevo en unos segundos.');
       setCargando(false);
