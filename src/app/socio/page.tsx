@@ -5,7 +5,8 @@ import { estadoFundador } from '@/lib/fundador';
 import { nombrePlan } from '@/lib/pricing-config';
 import { entrarPuestaAction, responderTicketSocioAction } from './actions';
 import AltaLocal from '@/components/socio/AltaLocal';
-import { miLicencia } from '@/lib/licencia-cobro';
+import { miLicencia, miRuta } from '@/lib/licencia-cobro';
+import PuestaEnMarcha from '@/components/socio/PuestaEnMarcha';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,7 +19,9 @@ const ESTADO: Record<string, string> = { activo: 'Activo', gracia: 'Pago pendien
 export default async function SocioInicio({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string }> }) {
   const jwt = await exigirSocio();
   const { e, ok } = await searchParams;
-  const [ficha, clientes, tickets, fundador, licencia] = await Promise.all([fichaSocio(jwt), misClientes(jwt), ticketsDeMisClientes(jwt), estadoFundador(), miLicencia(jwt)]);
+  const [ficha, clientes, tickets, fundador, licencia, ruta] = await Promise.all([fichaSocio(jwt), misClientes(jwt), ticketsDeMisClientes(jwt), estadoFundador(), miLicencia(jwt), miRuta(jwt)]);
+  // 0137: el licenciado sin cobro listo o sin certificado no ve ni altas, ni enlace, ni QR.
+  const cerrado = !!ruta && !ruta.habilitada;
   if (!ficha) return <p className="text-sm text-niebla">No encontramos tu ficha de socio. Escribe a DKitchen.</p>;
   const enlaceQr = `${SITIO}/qr?v=${ficha.codigo}`;
   const enlaceFundador = `${SITIO}/fundador?v=${ficha.codigo}`;
@@ -30,11 +33,11 @@ export default async function SocioInicio({ searchParams }: { searchParams: Prom
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Hola, {ficha.nombre.split(' ')[0]}</p>
         <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">Tus clientes</h1>
       </div>
-      <AltaLocal sitio={SITIO} codigo={ficha.codigo} cobro={licencia ? licencia.cobro_listo : null} />
+      {cerrado && ruta ? <PuestaEnMarcha ruta={ruta} /> : <AltaLocal sitio={SITIO} codigo={ficha.codigo} cobro={licencia ? licencia.cobro_listo : null} />}
 
       {e === 'permiso' && <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Ese local no es tuyo o su dueño te ha retirado el permiso de edición.</p>}
 
-      <div className="grid gap-4 md:grid-cols-[1fr_auto]">
+      {!cerrado && <div className="grid gap-4 md:grid-cols-[1fr_auto]">
         <section className={tarjeta}>
           <p className="text-xs text-niebla">Tu código de vendedor</p>
           <p className="mt-1 font-mono text-3xl font-semibold tracking-[0.12em]">{ficha.codigo}</p>
@@ -53,7 +56,7 @@ export default async function SocioInicio({ searchParams }: { searchParams: Prom
           <img src={qr} alt={`QR con tu código ${ficha.codigo}`} width={180} height={180} />
           <a href={qr} download={`dkitchen-qr-${ficha.codigo}.png`} className="mt-3 rounded-full bg-tinta px-4 py-2 text-xs font-semibold text-white">Descargar mi QR</a>
         </section>
-      </div>
+      </div>}
 
       <section className={tarjeta}>
         <p className="text-sm font-semibold">Clientes ({clientes.length})</p>

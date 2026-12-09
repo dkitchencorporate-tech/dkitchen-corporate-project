@@ -83,6 +83,9 @@ export async function completarLeccionAction(leccion: string, respuestas: Record
   const id = String(leccion).slice(0, 4);
   if (!/^L[1-8]$/.test(id)) return { error: 'Lección no válida.' };
   if (!leccionSuperada(id, respuestas ?? {})) return { error: 'Te falta acertar alguna pregunta de la lección.' };
+  // 0137: en orden, y el licenciado no pasa de la L1 sin su cobro listo.
+  const bloqueo = await comoCliente(jwt, async (c) => (await c.query<{ m: string | null }>('SELECT dk.leccion_permitida($1) AS m', [id])).rows[0]?.m ?? null).catch(() => 'No se pudo comprobar tu avance. Inténtalo de nuevo.');
+  if (bloqueo) return { error: bloqueo };
   try {
     await registrar(jwt, id, 'leccion', 100, true, {}, { completada: new Date().toISOString() });
   } catch (e) {

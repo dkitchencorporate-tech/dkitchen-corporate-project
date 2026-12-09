@@ -1,4 +1,4 @@
-import { enCuentaDeVendedor } from '@/lib/cuenta-licenciado';
+import { enCuentaDeVendedor, respuestaVendedor } from '@/lib/cuenta-licenciado';
 import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { NextResponse } from 'next/server';
 import { crearCheckoutAuditoria } from '@/lib/payments/cobros';
@@ -62,6 +62,7 @@ export async function POST(request: Request) {
     }));
     return NextResponse.json({ url });
   } catch (error) {
+    const bloqueo = respuestaVendedor(error); if (bloqueo) return bloqueo;
     console.error('Error creando el checkout de Auditoría (order-bump):', error);
     return NextResponse.json({ error: 'No se pudo iniciar el pago.' }, { status: 500 });
   }

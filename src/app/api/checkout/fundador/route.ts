@@ -1,4 +1,4 @@
-import { enCuentaDeVendedor } from '@/lib/cuenta-licenciado';
+import { enCuentaDeVendedor, respuestaVendedor } from '@/lib/cuenta-licenciado';
 import { NextResponse } from 'next/server';
 import { crearCheckoutFundador } from '@/lib/payments/cobros';
 import { leerAlta } from '@/lib/payments/alta';
@@ -24,6 +24,7 @@ export async function POST(request: Request) {
     const { url } = await enCuentaDeVendedor(alta.datos.vendedor?.codigo, () => crearCheckoutFundador(alta.datos));
     return NextResponse.json({ url });
   } catch (error) {
+    const bloqueo = respuestaVendedor(error); if (bloqueo) return bloqueo;
     console.error('Error creando el checkout de Fundador:', error);
     return NextResponse.json({ error: 'No se pudo iniciar el pago.' }, { status: 500 });
   }

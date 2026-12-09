@@ -49,3 +49,21 @@ export async function comprobarVuelta(jwt: string, sesionTarjeta?: string): Prom
     await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_marcar_tarjeta($1, $2)', [lic.id, Boolean(actual)]));
   }
 }
+
+/** Ruta del licenciado (0137): cobro listo + prueba de 1 € + certificado de la Academia. Sin las tres, no vende. */
+export interface RutaLicencia {
+  cobro: boolean; prueba: boolean; lecciones: number; tests: number; escenarios: number;
+  repaso: { completos: number; racha: number; hoy: number };
+  certificada_en: string | null; certificada_por: string | null; activa: boolean; habilitada: boolean;
+}
+
+/** La ruta del licenciado con sesión (y sella el certificado si ya lo cumple todo). null = no es licenciado. */
+export async function miRuta(jwt: string): Promise<RutaLicencia | null> {
+  return comoCliente(jwt, async (c) => (await c.query<{ r: RutaLicencia | null }>('SELECT dk.licencia_mi_ruta() AS r')).rows[0]?.r ?? null);
+}
+
+/** Para las zonas cerradas: la ruta si es un licenciado que aún no puede vender; null si puede pasar. */
+export async function rutaSiBloqueada(jwt: string): Promise<RutaLicencia | null> {
+  const r = await miRuta(jwt);
+  return r && !r.habilitada ? r : null;
+}

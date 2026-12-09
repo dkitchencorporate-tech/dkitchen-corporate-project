@@ -1,6 +1,7 @@
 import { exigirAdmin } from '@/lib/guard-admin';
 import { comoCliente } from '@/lib/db';
-import { responderPasarelaAction } from './actions';
+import { responderPasarelaAction, certificarPruebaAction } from './actions';
+import type { RutaLicencia } from '@/lib/licencia-cobro';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Licenciados · Central', robots: { index: false, follow: false } };
@@ -27,6 +28,7 @@ export default async function Licenciados({ searchParams }: { searchParams: Prom
   const sp = await searchParams;
   const jwt = await exigirAdmin();
   let lista: Lic[] | null = null;
+  const rutas = await comoCliente(jwt, async (c) => (await c.query<{ v: Record<string, RutaLicencia> }>('SELECT dk.admin_licencias_ruta() AS v')).rows[0]?.v ?? {}).catch(() => ({} as Record<string, RutaLicencia>));
   try { lista = await comoCliente(jwt, async (c) => (await c.query<{ v: Lic[] }>('SELECT dk.admin_licencias() AS v')).rows[0]?.v ?? []); }
   catch (e) { console.error('Licenciados: no se pudieron leer', e); }
 
@@ -53,8 +55,21 @@ export default async function Licenciados({ searchParams }: { searchParams: Prom
               <span className={`rounded-full px-3 py-1 ${l.prueba_cobro_en ? 'bg-emerald-50 text-emerald-800' : 'bg-papel text-carbon'}`}>Prueba 1 €: {l.prueba_cobro_en ? dia(l.prueba_cobro_en) : 'pendiente'}</span>
               <span className={`rounded-full px-3 py-1 ${l.tarjeta_lista ? 'bg-emerald-50 text-emerald-800' : 'bg-vino/10 text-vino'}`}>Tarjeta tarifa: {l.tarjeta_lista ? 'sí' : 'no'}</span>
               <span className="rounded-full bg-papel px-3 py-1">{l.locales} local(es)</span>
+              <span className={`rounded-full px-3 py-1 ${rutas[l.id]?.habilitada ? 'bg-emerald-50 text-emerald-800' : 'bg-vino/10 text-vino'}`}>{rutas[l.id]?.habilitada ? 'Puede vender' : 'Sin habilitar'}</span>
             </div>
           </div>
+          {rutas[l.id] && (
+            <div className="mt-3 rounded-2xl bg-papel p-3 text-xs text-pizarra">
+              <p><strong className="text-carbon">Academia:</strong> {rutas[l.id].lecciones}/8 lecciones · {rutas[l.id].tests}/3 tests · {rutas[l.id].escenarios}/8 escenarios · {Math.min(rutas[l.id].repaso.completos, 3)}/3 días de Entrenador (racha {rutas[l.id].repaso.racha}) · certificado: {rutas[l.id].certificada_en ? `${dia(rutas[l.id].certificada_en!)}${rutas[l.id].certificada_por === 'direccion' ? ' (a mano, prueba)' : ''}` : 'no'}</p>
+              {!rutas[l.id].certificada_en && (
+                <form action={certificarPruebaAction} className="mt-2 flex flex-wrap items-center gap-2">
+                  <input type="hidden" name="id" value={l.id} />
+                  <input name="motivo" required minLength={5} placeholder="Solo licencias de prueba: motivo" className="min-w-[220px] flex-1 rounded-xl border border-linea bg-white px-3 py-2" />
+                  <button className="rounded-full bg-tinta px-4 py-2 font-semibold text-white">Certificar a mano</button>
+                </form>
+              )}
+            </div>
+          )}
           {l.stripe_cuenta && <p className="mt-2 text-xs text-pizarra">Cuenta Stripe: <span className="font-mono">{l.stripe_cuenta}</span> · cobrado este mes (sin IVA): <strong>{eur(l.mes_base)}</strong></p>}
 
           <div className="mt-4 grid gap-4 lg:grid-cols-2">

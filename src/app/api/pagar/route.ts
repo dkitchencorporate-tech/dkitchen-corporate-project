@@ -1,4 +1,4 @@
-import { enCuentaDeVendedor } from '@/lib/cuenta-licenciado';
+import { enCuentaDeVendedor, respuestaVendedor } from '@/lib/cuenta-licenciado';
 import { vendedorDeLaPeticion, prefijoVendedor } from '@/lib/vendedor-peticion';
 import { randomUUID } from 'node:crypto';
 import { BASE_OPERATIVA } from '@/lib/pricing-config';
@@ -93,6 +93,7 @@ export async function POST(request: Request) {
     }));
     return NextResponse.json({ url });
   } catch (e) {
+    const bloqueo = respuestaVendedor(e); if (bloqueo) return bloqueo;
     console.error(`Error creando el checkout directo (${p.id}):`, e);
     return NextResponse.json({ error: 'No se pudo abrir el pago. Inténtalo de nuevo en un momento.' }, { status: 500 });
   }

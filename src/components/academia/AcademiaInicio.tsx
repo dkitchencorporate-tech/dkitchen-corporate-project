@@ -3,16 +3,19 @@
 import { useState } from 'react';
 import Entrenador, { type Lanzar } from '@/components/academia/Entrenador';
 import Leccion, { type LeccionVista, type DatosCalc } from '@/components/academia/Leccion';
+import EntrenadorDiario, { type Dias, type DatosDinero } from '@/components/academia/EntrenadorDiario';
+import type { RutaLicencia } from '@/lib/licencia-cobro';
 
 /**
  * Academia (01/11; rehecha 02/11, 0116): una RUTA, no tarjetas sueltas. Contrato firmado → 8 lecciones
  * interactivas (teoría con ejemplos, preguntas corregidas en el servidor, ordenar, calculadoras) → tests N1–N3
  * con banco ampliado (se abren al terminar las lecciones) → escenarios a pie y digitales (E5–E6 ramificados de
- * práctica) → habilitación por dirección. El repaso rápido (tarjetas) queda al final.
+ * práctica) → habilitación por dirección. 0137 (09/12): el licenciado sigue una ruta con candados (cobro listo →
+ * lecciones en orden → tests → escenarios → 3 días de Entrenador diario → certificado), y el Entrenador diario
+ * sustituye a las tarjetas de «Repaso rápido».
  */
 type Bloque = { mejor: number; aprobado: boolean; intentos: number };
 export type EstadoAcademia = { bloques: Record<string, Bloque>; cumple: boolean; rol: string; alex: boolean; licenciado?: boolean };
-export type Tarjeta = { titulo: string; frente: string; dorso: string[] };
 export type Contrato = { firmado: boolean; simulacion: boolean; fecha: string | null } | null;
 
 const ESC = [['E1', 'Hamburguesería del Puerto', 'Signature'], ['E2', 'Mesón Los Arcos', 'Carta QR'], ['E3', 'Bodega La Parra', 'Experience'], ['E4', 'Casa Paco', 'Piloto o abandonar']] as const;
@@ -29,24 +32,6 @@ function Mini({ n, ok }: { n: number | null; ok: boolean }) {
   );
 }
 
-function Giratoria({ t }: { t: Tarjeta }) {
-  const [dada, setDada] = useState(false);
-  return (
-    <button type="button" onClick={() => setDada(!dada)} className="group h-56 w-full [perspective:900px]" aria-pressed={dada}>
-      <span className={`relative block h-full w-full transition-transform duration-500 [transform-style:preserve-3d] ${dada ? '[transform:rotateY(180deg)]' : ''}`}>
-        <span className="absolute inset-0 flex flex-col justify-between rounded-[22px] bg-noche p-5 text-left text-white [backface-visibility:hidden]">
-          <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-oro">{t.titulo}</span>
-          <span className="font-display text-xl font-bold leading-snug">{t.frente}</span>
-          <span className="text-xs text-white/50">Toca para ver la clave →</span>
-        </span>
-        <span className="absolute inset-0 space-y-1.5 overflow-hidden rounded-[22px] border border-linea bg-white p-5 text-left text-sm [backface-visibility:hidden] [transform:rotateY(180deg)]">
-          {t.dorso.map((x) => <span key={x} className="block">✓ {x}</span>)}
-        </span>
-      </span>
-    </button>
-  );
-}
-
 function Hito({ n, titulo, valor, ok, activo }: { n: number; titulo: string; valor: string; ok: boolean; activo: boolean }) {
   return (
     <li className={`min-w-0 rounded-2xl p-3 ring-1 ${ok ? 'bg-exito/20 ring-exito/50' : activo ? 'bg-oro/15 ring-oro/60' : 'bg-white/[0.05] ring-white/10'}`}>
@@ -57,8 +42,9 @@ function Hito({ n, titulo, valor, ok, activo }: { n: number; titulo: string; val
   );
 }
 
-export default function AcademiaInicio({ estado, modulos, perfiles, lecciones, datos, contrato }: {
-  estado: EstadoAcademia; modulos: Tarjeta[]; perfiles: Tarjeta[]; lecciones: LeccionVista[]; datos: DatosCalc; contrato: Contrato;
+export default function AcademiaInicio({ estado, lecciones, datos, contrato, ruta, diario, dinero }: {
+  estado: EstadoAcademia; lecciones: LeccionVista[]; datos: DatosCalc; contrato: Contrato;
+  ruta: RutaLicencia | null; diario: Dias; dinero: DatosDinero;
 }) {
   const [lanzar, setLanzar] = useState<Lanzar | null>(null);
   const [leccion, setLeccion] = useState<LeccionVista | null>(null);
@@ -68,16 +54,28 @@ export default function AcademiaInicio({ estado, modulos, perfiles, lecciones, d
   const tests = (['N1', 'N2', 'N3'] as const).map((n) => ({ n, x: b(`${n}:test`) }));
   const testsOk = tests.filter((t) => (t.x?.mejor ?? 0) >= 90).length;
   const escOk = ESC.reduce((s, [e]) => s + (b(`${e}:pie`)?.aprobado ? 1 : 0) + (b(`${e}:digital`)?.aprobado ? 1 : 0), 0);
-  // 0135: el licenciado de Agencia DKitchen ya aceptó su contrato de licencia al pagar y vende desde el primer día.
+  // 0135: el licenciado aceptó su contrato de licencia al pagar. 0137: no vende hasta tener el cobro listo y el certificado.
   const lic = !!estado.licenciado;
   const firmado = dir || lic || !!contrato?.firmado;
-  const total = 1 + lecciones.length + 3 + 8;
-  const pct = Math.round(((firmado ? 1 : 0) + lecHechas + testsOk + escOk) / total * 100);
+  const cobroOk = !lic || (!!ruta?.cobro && !!ruta?.prueba);
+  const diasOk = Math.min(diario.completos, 3);
+  const certOk = !!ruta?.certificada_en;
+  const total = lic ? 2 + lecciones.length + 3 + 8 + 3 : 1 + lecciones.length + 3 + 8;
+  const hechos = lic ? (ruta?.cobro ? 1 : 0) + (ruta?.prueba ? 1 : 0) + lecHechas + testsOk + escOk + diasOk : (firmado ? 1 : 0) + lecHechas + testsOk + escOk;
+  const pct = Math.round(hechos / total * 100);
   const testsAbiertos = dir || lecHechas === lecciones.length;
+  // Lecciones en orden; al licenciado, de la L2 en adelante solo con su cobro listo (lo comprueba también la base).
+  const candadoDe = (idx: number): string | null => {
+    if (dir || idx === 0) return null;
+    if (!b(`${lecciones[idx - 1].id}:leccion`)?.aprobado) return `Se abre al completar la ${lecciones[idx - 1].id}`;
+    if (!cobroOk) return 'Se abre con tu cobro listo (Stripe «Activo» y la prueba de 1 €)';
+    return null;
+  };
 
   if (leccion) return <Leccion l={leccion} datos={datos} hecha={!!b(`${leccion.id}:leccion`)?.aprobado} cerrar={() => setLeccion(null)} />;
   if (lanzar) return <Entrenador lanzar={lanzar} cerrar={() => setLanzar(null)} />;
-  const siguiente = lecciones.find((l) => !b(`${l.id}:leccion`)?.aprobado);
+  const siguienteIdx = lecciones.findIndex((l) => !b(`${l.id}:leccion`)?.aprobado);
+  const siguiente = siguienteIdx >= 0 && !candadoDe(siguienteIdx) ? lecciones[siguienteIdx] : undefined;
 
   return (
     <div className="space-y-8">
@@ -85,16 +83,27 @@ export default function AcademiaInicio({ estado, modulos, perfiles, lecciones, d
         <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-oro">Tu ruta para vender con DKitchen</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <p className="font-display text-4xl font-bold sm:text-5xl"><span className="cv-cifra">{pct}</span> %</p>
-          <p className="max-w-md text-sm text-white/70">{estado.rol === 'en_formacion' ? (estado.cumple ? 'Lo tienes todo: dirección revisa tu ficha y te habilita para vender.' : 'Contrato, 8 lecciones, los 3 tests al 90 % y los 4 escenarios a pie y en digital. Después, el OK de dirección.') : dir ? 'Vista de dirección: todo abierto para revisar.' : 'Ya estás habilitado. Sigue entrenando: cada intento cuenta.'}</p>
+          <p className="max-w-md text-sm text-white/70">{estado.rol === 'en_formacion' ? (estado.cumple ? 'Lo tienes todo: dirección revisa tu ficha y te habilita para vender.' : 'Contrato, 8 lecciones, los 3 tests al 90 % y los 4 escenarios a pie y en digital. Después, el OK de dirección.') : dir ? 'Vista de dirección: todo abierto para revisar.' : lic ? (certOk ? (cobroOk ? 'Certificado. Ya puedes dar de alta a locales desde tu Central. Sigue entrenando cada día.' : 'Certificado. Te falta dejar tu cobro listo para poder vender.') : !cobroOk ? 'Empieza por la L1 y deja tu cobro listo en Central → Cobro: sin eso no se abre la L2.' : 'Lecciones en orden, tests al 90 %, escenarios y 3 días de Entrenador diario. Al terminar, el certificado abre tus altas solo.') : 'Ya estás habilitado. Sigue entrenando: cada intento cuenta.'}</p>
         </div>
         <div className="dk-barra-prog mt-4 h-2.5 overflow-hidden rounded-full bg-white/10"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
-        <ol className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
-          <Hito n={0} titulo="Contrato" valor={dir ? 'No aplica a dirección' : lic ? 'Licencia aceptada al pagar' : contrato?.firmado ? `Firmado${contrato.simulacion ? ' (simulación)' : ''}` : 'Sin firmar'} ok={firmado} activo={!firmado} />
-          <Hito n={1} titulo="Lecciones" valor={`${lecHechas} de ${lecciones.length}`} ok={lecHechas === lecciones.length} activo={firmado && lecHechas < lecciones.length} />
-          <Hito n={2} titulo="Tests N1–N3" valor={`${testsOk} de 3 al 90 %`} ok={testsOk === 3} activo={testsAbiertos && testsOk < 3} />
-          <Hito n={3} titulo="Escenarios" valor={`${escOk} de 8 aprobados`} ok={escOk === 8} activo={testsAbiertos && testsOk === 3 && escOk < 8} />
-          <Hito n={4} titulo="Habilitación" valor={lic ? 'Ya puedes vender' : estado.cumple ? 'Lista para dirección' : 'Al terminar todo'} ok={lic || estado.rol === 'comercial'} activo={estado.cumple && estado.rol === 'en_formacion'} />
-        </ol>
+        {lic ? (
+          <ol className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+            <Hito n={1} titulo="Cobro listo" valor={cobroOk ? 'Stripe y prueba de 1 €' : `${ruta?.cobro ? '✓' : '·'} Stripe · ${ruta?.prueba ? '✓' : '·'} 1 €`} ok={cobroOk} activo={!cobroOk} />
+            <Hito n={2} titulo="Lecciones" valor={`${lecHechas} de ${lecciones.length}`} ok={lecHechas === lecciones.length} activo={lecHechas < lecciones.length} />
+            <Hito n={3} titulo="Tests N1–N3" valor={`${testsOk} de 3 al 90 %`} ok={testsOk === 3} activo={testsAbiertos && testsOk < 3} />
+            <Hito n={4} titulo="Escenarios" valor={`${escOk} de 8 aprobados`} ok={escOk === 8} activo={testsAbiertos && testsOk === 3 && escOk < 8} />
+            <Hito n={5} titulo="Entrenador" valor={`${diasOk} de 3 días`} ok={diasOk === 3} activo={diasOk < 3} />
+            <Hito n={6} titulo="Certificado" valor={certOk ? 'Altas abiertas' : 'Al terminar todo'} ok={certOk} activo={false} />
+          </ol>
+        ) : (
+          <ol className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+            <Hito n={0} titulo="Contrato" valor={dir ? 'No aplica a dirección' : lic ? 'Licencia aceptada al pagar' : contrato?.firmado ? `Firmado${contrato.simulacion ? ' (simulación)' : ''}` : 'Sin firmar'} ok={firmado} activo={!firmado} />
+            <Hito n={1} titulo="Lecciones" valor={`${lecHechas} de ${lecciones.length}`} ok={lecHechas === lecciones.length} activo={firmado && lecHechas < lecciones.length} />
+            <Hito n={2} titulo="Tests N1–N3" valor={`${testsOk} de 3 al 90 %`} ok={testsOk === 3} activo={testsAbiertos && testsOk < 3} />
+            <Hito n={3} titulo="Escenarios" valor={`${escOk} de 8 aprobados`} ok={escOk === 8} activo={testsAbiertos && testsOk === 3 && escOk < 8} />
+            <Hito n={4} titulo="Habilitación" valor={lic ? 'Ya puedes vender' : estado.cumple ? 'Lista para dirección' : 'Al terminar todo'} ok={lic || estado.rol === 'comercial'} activo={estado.cumple && estado.rol === 'en_formacion'} />
+          </ol>
+        )}
         {contrato?.firmado && <a href="/academia/contrato-pdf" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/15">Descargar mi contrato firmado (PDF)</a>}
       </section>
 
@@ -105,13 +114,14 @@ export default function AcademiaInicio({ estado, modulos, perfiles, lecciones, d
         </div>
         <p className="text-sm text-niebla">Cada lección es interactiva: teoría con ejemplos reales, preguntas que se corrigen al momento, ejercicios y calculadoras con números de verdad. Para completarla hay que acertarlo todo.</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {lecciones.map((l) => {
+          {lecciones.map((l, idx) => {
             const ok = !!b(`${l.id}:leccion`)?.aprobado;
+            const candado = ok ? null : candadoDe(idx);
             return (
-              <button key={l.id} type="button" onClick={() => setLeccion(l)} className={`dk-carta flex min-h-[150px] flex-col justify-between rounded-[22px] border p-4 text-left transition hover:border-vino ${ok ? 'border-exito/50 bg-exito/5' : 'border-linea bg-white'}`} data-testid={`abrir-${l.id}`}>
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-vino">{l.id} · {l.minutos} min · {l.pasos.length} pasos</span>
+              <button key={l.id} type="button" disabled={!!candado} onClick={() => setLeccion(l)} className={`dk-carta flex min-h-[150px] flex-col justify-between rounded-[22px] border p-4 text-left transition enabled:hover:border-vino disabled:cursor-not-allowed ${ok ? 'border-exito/50 bg-exito/5' : candado ? 'border-linea bg-papel opacity-70' : 'border-linea bg-white'}`} data-testid={`abrir-${l.id}`}>
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-vino">{candado ? '🔒 ' : ''}{l.id} · {l.minutos} min · {l.pasos.length} pasos</span>
                 <span className="font-display text-lg font-bold leading-snug">{l.titulo}</span>
-                <span className="text-xs text-niebla">{ok ? '✓ Completada · repasar' : l.objetivo}</span>
+                <span className="text-xs text-niebla">{ok ? '✓ Completada · repasar' : candado ?? l.objetivo}</span>
               </button>
             );
           })}
@@ -159,12 +169,7 @@ export default function AcademiaInicio({ estado, modulos, perfiles, lecciones, d
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="font-display text-2xl font-bold">Repaso rápido</h2>
-        <p className="text-sm text-niebla">Antes de una visita: lo que vendes y a quién, en tarjetas. Toca para girar.</p>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{modulos.map((t) => <Giratoria key={t.titulo} t={t} />)}</div>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{perfiles.map((t) => <Giratoria key={t.titulo} t={t} />)}</div>
-      </section>
+      <EntrenadorDiario inicial={diario} licenciado={lic} dinero={dinero} />
     </div>
   );
 }

@@ -30,3 +30,18 @@ export async function responderPasarelaAction(f: FormData) {
   revalidatePath(RUTA);
   redirect(`${RUTA}?ok=1`);
 }
+
+/** 0137: certificar a mano SOLO una licencia de prueba (queda en auditoría con el motivo). Un licenciado real se certifica en la Academia. */
+export async function certificarPruebaAction(f: FormData) {
+  const jwt = await exigirAdmin();
+  const id = String(f.get('id') ?? ''), motivo = String(f.get('motivo') ?? '').trim().slice(0, 300);
+  if (!UUID.test(id) || motivo.length < 5) redirect(`${RUTA}?e=motivo`);
+  try {
+    await comoCliente(jwt, (c) => c.query('SELECT dk.admin_licencia_certificar($1, $2)', [id, motivo]));
+  } catch (e) {
+    console.error('Licenciados: no se pudo certificar', e);
+    redirect(`${RUTA}?e=1`);
+  }
+  revalidatePath(RUTA);
+  redirect(`${RUTA}?ok=certificada`);
+}

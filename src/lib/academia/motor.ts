@@ -130,3 +130,47 @@ export function responderEscenario(token: string, opcionVista: number) {
 
 export const nivelDe = (n: number) => (n >= 90 ? 'Cerrador DKitchen' : n >= 75 ? 'Sólido' : n >= 50 ? 'En desarrollo' : 'Aprendiz');
 export const REGLA_ABANDONO = 'Caso perdido y avanza cuando se cumplen 2 de 3: sin decisor tras 2 contactos · sin dolor identificado tras la demo · 3 toques sin respuesta en 10 días.';
+
+// ── Entrenador diario (0137, 09/12/2026): repaso espaciado y objeciones contra reloj ──
+// Mismo principio que los tests: el navegador recibe preguntas sin la respuesta y la corrige el servidor.
+const BANCO_DIARIO = PREGUNTAS.filter((q) => q.nivel !== 'N4');
+const OBJECIONES = BANCO_DIARIO.filter((q) => /^Objeción|«/.test(q.texto));
+export const RELOJ_MS = 10_000;
+export const RONDAS_REPASO = 10;
+export const RONDAS_RELOJ = 8;
+type EstadoDiario = { k: 'diario'; tipo: 'repaso' | 'reloj'; p: { id: string; orden: number[] }[]; t0: number; exp: number };
+export type TarjetaRepaso = { t: string; caja: number; proxima: string };
+
+/** Elige las tarjetas: primero las que tocan hoy (las falladas antes), luego nuevas al azar. */
+export function empezarDiario(tipo: 'repaso' | 'reloj', mias: TarjetaRepaso[], hoy: string): { token: string; preguntas: PreguntaVista[] } {
+  let ids: string[];
+  if (tipo === 'reloj') ids = barajar(OBJECIONES).slice(0, RONDAS_RELOJ).map((q) => q.id);
+  else {
+    const vistas = new Map(mias.map((m) => [m.t, m]));
+    const tocan = mias.filter((m) => m.proxima <= hoy && BANCO_DIARIO.some((q) => q.id === m.t)).sort((a, b) => a.caja - b.caja || a.proxima.localeCompare(b.proxima)).map((m) => m.t);
+    const nuevas = barajar(BANCO_DIARIO.filter((q) => !vistas.has(q.id))).map((q) => q.id);
+    const resto = barajar(mias.filter((m) => m.proxima > hoy).sort((a, b) => a.caja - b.caja).map((m) => m.t));
+    ids = [...tocan, ...nuevas, ...resto].slice(0, RONDAS_REPASO);
+  }
+  const p = ids.map((id) => ({ id, orden: barajar(BANCO_DIARIO.find((q) => q.id === id)!.opciones.map((_, i) => i)) }));
+  const estado: EstadoDiario = { k: 'diario', tipo, p, t0: Date.now(), exp: Date.now() + 60 * 60_000 };
+  return {
+    token: firmar(estado),
+    preguntas: p.map(({ id, orden }) => { const q = BANCO_DIARIO.find((x) => x.id === id)!; return { id, texto: q.texto, opciones: orden.map((i) => q.opciones[i]) }; }),
+  };
+}
+
+/** Corrige una tarjeta. opcionVista −1 = se acabó el tiempo (cuenta como fallo). */
+export function corregirDiario(token: string, id: string, opcionVista: number, ms: number) {
+  const e = verificar<EstadoDiario>(token);
+  if (!e || e.k !== 'diario') return null;
+  const item = e.p.find((x) => x.id === id);
+  const q = BANCO_DIARIO.find((x) => x.id === id);
+  if (!item || !q) return null;
+  const elegida = opcionVista >= 0 && opcionVista < item.orden.length ? item.orden[opcionVista] : -1;
+  const enTiempo = e.tipo !== 'reloj' || (ms >= 0 && ms <= RELOJ_MS + 1500);
+  return {
+    tipo: e.tipo, acierto: elegida === q.correcta && enTiempo, tarde: !enTiempo || opcionVista < 0,
+    correcta: q.opciones[q.correcta], porque: q.porque, mejora: q.mejora,
+  };
+}

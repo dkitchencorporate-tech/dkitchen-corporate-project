@@ -1,5 +1,7 @@
 import QRCode from 'qrcode';
 import { exigirSocio } from '@/lib/guard-admin';
+import { rutaSiBloqueada } from '@/lib/licencia-cobro';
+import PuestaEnMarcha from '@/components/socio/PuestaEnMarcha';
 import { fichaSocio } from '@/lib/socio';
 import { estadoFundador } from '@/lib/fundador';
 import { QR_MENU, FUNDADOR } from '@/lib/pricing-config';
@@ -22,6 +24,8 @@ const OBJECIONES: [string, string][] = [
 /** Kit de venta del socio (0052, punto 5d): guion, objeciones, demo y precios oficiales. */
 export default async function KitVenta() {
   const jwt = await exigirSocio();
+  const bloqueo = await rutaSiBloqueada(jwt);
+  if (bloqueo) return <PuestaEnMarcha ruta={bloqueo} zona="Kit de venta" />;
   const [ficha, fundador] = await Promise.all([fichaSocio(jwt), estadoFundador()]);
   const codigo = ficha?.codigo ?? '';
   const enlace = `${SITIO}/qr?v=${codigo}`;

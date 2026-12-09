@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { exigirSocio } from '@/lib/guard-admin';
 import MenuSocio from '@/components/socio/MenuSocio';
 import { identidadActual } from '@/lib/sesion';
+import { rutaSiBloqueada } from '@/lib/licencia-cobro';
 
 export const metadata = { title: 'Agencia DKitchen · Central', robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -12,8 +13,9 @@ export const dynamic = 'force-dynamic';
  * panel de mando de Central (regla de acceso de karc0 del 07/10).
  */
 export default async function SocioLayout({ children }: { children: React.ReactNode }) {
-  await exigirSocio();
-  const yo = await identidadActual().catch(() => null);
+  const jwt = await exigirSocio();
+  const [yo, bloqueo] = await Promise.all([identidadActual().catch(() => null), rutaSiBloqueada(jwt).catch(() => null)]);
+  const candado = bloqueo ? <span aria-label="cerrado" className="ml-1 text-[11px]">🔒</span> : null;
   return (
     <div className="min-h-screen bg-crema text-carbon">
       <header className="sticky top-0 z-30 border-b border-linea bg-crema/90 backdrop-blur-xl">
@@ -26,8 +28,8 @@ export default async function SocioLayout({ children }: { children: React.ReactN
           <nav className="-mx-1 flex min-w-0 items-center gap-0.5 overflow-x-auto whitespace-nowrap text-[13px] [scrollbar-width:none] sm:mx-0 sm:gap-1 sm:text-sm">
             <Link href="/socio" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Mis clientes</Link>
             <Link href="/socio/cobro" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Cobro</Link>
-            <Link href="/socio/prospeccion" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Prospección</Link>
-            <Link href="/socio/kit" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Kit de venta</Link>
+            <Link href="/socio/prospeccion" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Prospección{candado}</Link>
+            <Link href="/socio/kit" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Kit de venta{candado}</Link>
             <Link href="/academia" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Academia</Link>
             <div className="hidden sm:block"><MenuSocio cuenta={{ nombre: yo?.nombre || 'Socio', email: yo?.email ?? '' }} /></div>
           </nav>
