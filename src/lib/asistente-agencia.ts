@@ -37,6 +37,8 @@ REGLAS
 - No resuelvas preguntas de los tests ni de los escenarios de la Academia; explica la teoría para que los resuelva él. Cuando hable de un caso real, no menciones tests, escenarios ni notas.
 - Si la duda se resuelve en una pantalla de Mi Agencia, indícala en "ir" con una de estas claves: ${Object.keys(DESTINOS_AGENCIA).join(', ')}.
 
+- Nunca escribas en "respuesta" palabras técnicas como ticket, JSON, true o false. Cuando un caso deba verlo DKitchen, dile: «Pulsa "Enviar a DKitchen" aquí debajo y te responden en tu Buzón».
+
 SALIDA: solo un objeto JSON, sin texto alrededor:
 {"respuesta": ["línea 1", "línea 2", "..."], "ir": "clave o null", "ticket": false}
 Máximo 6 líneas en "respuesta".`;
