@@ -42,14 +42,14 @@ export default function PuestaEnMarcha({ ruta, zona }: { ruta: RutaLicencia; zon
         <Paso n={1} titulo="Tu acceso seguro" ok activo={false}>
           <span className="block">Tu cuenta ya está protegida con contraseña y verificación en dos pasos.</span>
         </Paso>
-        <Paso n={2} titulo="Activa tu cobro con Stripe" tiempo="unos 20 min" ok={cobroOk} activo={siguiente === 2}>
+        <Paso n={2} titulo={cobroOk ? "Tu cobro con Stripe" : "Activa tu cobro con Stripe"} tiempo="unos 20 min" ok={cobroOk} activo={siguiente === 2}>
           <span className="block">Stripe es la pasarela con la que cobrarás a tus clientes, a tu nombre y directamente en tu cuenta. Es lo que te permite cerrar tu primer cliente y empezar tu cartera.</span>
           <span className="block">Después harás una prueba de 1 € para comprobar que todo llega bien.</span>
           <span className="block pt-1">{ruta.cobro ? '✓' : '○'} Cuenta de Stripe activa</span>
           <span className="block">{ruta.prueba ? '✓' : '○'} Prueba de 1 €</span>
           {!cobroOk && <Link href="/socio/cobro" className={enlace}>Activar mi cobro →</Link>}
         </Paso>
-        <Paso n={3} titulo="Añade tus datos fiscales" tiempo="2 min" ok={fiscalOk} activo={siguiente === 3}>
+        <Paso n={3} titulo={fiscalOk ? "Tus datos fiscales" : "Añade tus datos fiscales"} tiempo="2 min" ok={fiscalOk} activo={siguiente === 3}>
           <span className="block">Cuando un cliente se dé de alta contigo, su contrato se genera solo, con tus datos como proveedor. Los escribes una vez y sirven para todos.</span>
           {!fiscalOk && <Link href="/socio/cobro#fiscal" className={enlace}>Añadir mis datos →</Link>}
         </Paso>
