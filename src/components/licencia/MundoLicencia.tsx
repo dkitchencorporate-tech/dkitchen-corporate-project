@@ -42,7 +42,7 @@ export function PieLicencia() {
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link href="/emprende#planes" className="text-white/70 hover:text-white">Planes y precios</Link></li>
             <li><a href="/documentos/contrato?modelo=licencia" target="_blank" rel="noopener" className="text-white/70 hover:text-white">Contrato de licencia</a></li>
-            <li><Link href="/panel/iniciar-sesion" className="text-white/70 hover:text-white">Entrar en mi zona</Link></li>
+            <li><Link href="/panel/iniciar-sesion" className="text-white/70 hover:text-white">Entrar en mi Central</Link></li>
           </ul>
         </div>
         <div>

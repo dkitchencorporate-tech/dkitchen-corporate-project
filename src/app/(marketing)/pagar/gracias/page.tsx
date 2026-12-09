@@ -41,10 +41,10 @@ export default async function Gracias({ searchParams }: { searchParams: Promise<
         {/* 0135: la licencia se activa sola al pagar (cuenta, código, zona y Academia) */}
         {esLicencia && (
           <div className="mx-auto mt-12 max-w-lg rounded-[24px] border border-oro/40 bg-white/5 p-6 text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">Tu zona de Agencia DKitchen</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">Tu Central de Agencia DKitchen</p>
             <p className="mt-2 text-white/80">Tu acceso ya está creado con el correo con el que pagaste. En unos minutos te llegan tres correos: «fija tu contraseña», tu bienvenida con tu código y tu enlace personal, y tu factura con el contrato.</p>
             <p className="mt-3 text-white/80">La primera vez que entres te pediremos activar el segundo factor con una app de autenticación (Google Authenticator o similar).</p>
-            <Link href="/panel/iniciar-sesion" className="mt-5 block rounded-full bg-vino py-3.5 text-center text-[15px] font-semibold">Entrar en mi zona →</Link>
+            <Link href="/panel/iniciar-sesion" className="mt-5 block rounded-full bg-vino py-3.5 text-center text-[15px] font-semibold">Entrar en mi Central →</Link>
             <p className="mt-3 text-center text-xs text-white/50">¿Ya tenías cuenta en DKitchen con ese correo? Entra con la de siempre.</p>
           </div>
         )}

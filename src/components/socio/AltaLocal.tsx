@@ -1,0 +1,38 @@
+/**
+ * «Dar de alta a un local» (09/12/2026, auditoría UX del licenciado): el licenciado abre el alta del
+ * producto con su código ya puesto (?v=CODIGO) y el dueño paga en su propio móvil o en el del
+ * licenciado; o se lo manda por WhatsApp. El alta, la atribución y el cobro son los de siempre.
+ */
+const PRODUCTOS = [
+  { id: 'qr', titulo: 'Carta QR', texto: 'La carta en el móvil. El dueño elige plan y paga; queda activo al momento.', ruta: '/qr#planes', mensaje: 'Aquí tienes tu carta digital con QR, para darte de alta en un par de minutos:' },
+  { id: 'signature', titulo: 'App Signature', texto: 'La app propia del restaurante. Pide la demo con su carta o paga la entrada.', ruta: '/signature', mensaje: 'Aquí tienes la app propia para tu restaurante (Signature):' },
+  { id: 'experience', titulo: 'Experience', texto: 'Un evento con entradas. El dueño elige formato, fecha y aforo y paga.', ruta: '/experience', mensaje: 'Aquí tienes los eventos Experience para llenar tus días flojos:' },
+] as const;
+
+export default function AltaLocal({ sitio, codigo }: { sitio: string; codigo: string }) {
+  const enlace = (ruta: string) => {
+    const [camino, ancla] = ruta.split('#');
+    return `${sitio}${camino}?v=${codigo}${ancla ? `#${ancla}` : ''}`;
+  };
+  return (
+    <section className="rounded-[22px] border border-tinta bg-noche p-5 text-white sm:p-6">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">Dar de alta a un local</p>
+      <p className="mt-2 max-w-2xl text-sm text-white/70">Ábrelo delante del dueño (paga en su móvil o en el tuyo) o mándaselo por WhatsApp. Lleva tu código: el alta y el cobro quedan a tu nombre y lo ves en «Clientes».</p>
+      <div className="mt-5 grid gap-3 md:grid-cols-3">
+        {PRODUCTOS.map((p) => {
+          const url = enlace(p.ruta);
+          return (
+            <div key={p.id} className="flex flex-col rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+              <p className="font-semibold">{p.titulo}</p>
+              <p className="mt-1 flex-1 text-sm text-white/60">{p.texto}</p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <a href={url} target="_blank" rel="noopener" className="rounded-full bg-vino px-4 py-2.5 text-sm font-semibold text-white">Abrir el alta</a>
+                <a href={`https://wa.me/?text=${encodeURIComponent(`${p.mensaje} ${url}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-full px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 hover:ring-white/50">Enviar por WhatsApp</a>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

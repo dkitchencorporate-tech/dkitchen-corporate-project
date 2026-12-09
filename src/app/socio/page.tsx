@@ -4,6 +4,7 @@ import { fichaSocio, misClientes, ticketsDeMisClientes } from '@/lib/socio';
 import { estadoFundador } from '@/lib/fundador';
 import { nombrePlan } from '@/lib/pricing-config';
 import { entrarPuestaAction } from './actions';
+import AltaLocal from '@/components/socio/AltaLocal';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,6 +29,8 @@ export default async function SocioInicio({ searchParams }: { searchParams: Prom
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Hola, {ficha.nombre.split(' ')[0]}</p>
         <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">Tus clientes</h1>
       </div>
+      <AltaLocal sitio={SITIO} codigo={ficha.codigo} />
+
       {e === 'permiso' && <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Ese local no es tuyo o su dueño te ha retirado el permiso de edición.</p>}
 
       <div className="grid gap-4 md:grid-cols-[1fr_auto]">
