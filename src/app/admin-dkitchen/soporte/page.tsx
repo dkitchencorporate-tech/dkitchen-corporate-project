@@ -3,7 +3,8 @@ import { exigirAdmin } from '@/lib/guard-admin';
 import { esComercialActual } from '@/lib/rol-central';
 import { bandejaSoporte, solicitudesQrAdmin } from '@/lib/admin-clientes';
 import { responderTicketAction } from '../qr/actions';
-import { guardarModoIaAction, n2IaAction } from './actions';
+import { guardarIaAgenciaAction, guardarModoIaAction, n2IaAction } from './actions';
+import { comoCliente as consultarIa } from '@/lib/db';
 import PanelN2 from '@/components/admin/PanelN2';
 import CajaRespuesta from '@/components/admin/CajaRespuesta';
 import { diagnosticar, sugerir, borrador, datosTickets, metricasSoporte, modoSoporte, CATEGORIAS, type Categoria, type IaN2, type ModoSoporte } from '@/lib/soporte-n2';
@@ -33,6 +34,7 @@ export default async function SoporteQr({ searchParams }: { searchParams: Promis
   const jwt = await exigirAdmin();
   const q = await searchParams;
   const [tickets, solicitudes, metricas, modo, esComercial] = await Promise.all([bandejaSoporte(jwt), solicitudesQrAdmin(jwt), metricasSoporte(jwt), modoSoporte(jwt), esComercialActual(jwt)]);
+  const iaAgencia = await consultarIa(jwt, async (c) => (await c.query<{ agencia: string }>('SELECT agencia FROM dk.ia_agencia_modo()')).rows[0]?.agencia ?? null).catch(() => null);
   const abiertos = tickets.filter((t) => t.estado === 'abierto').length;
   // N2 (0055): diagnóstico por reglas de los tickets sin cerrar (máx. 15 por carga)
   const vivos = tickets.filter((t) => t.estado !== 'cerrado').slice(0, 15);
@@ -136,7 +138,7 @@ export default async function SoporteQr({ searchParams }: { searchParams: Promis
           <summary className="cursor-pointer font-semibold">IA de soporte y métricas</summary>
           <div className="mt-4 space-y-4">
             {metricas && <p className="text-xs text-niebla">N2 manual: {metricas.resueltos}/50 resueltos · acierto {metricas.acierto ?? '—'} % · resolución media {metricas.horas_medias_resolucion ?? '—'} h.</p>}
-            {modo && <InterruptorIa modo={modo} />}
+            {modo && <InterruptorIa modo={modo} agencia={iaAgencia} />}
           </div>
         </details>
       )}
@@ -149,7 +151,7 @@ const MODOS_N1: Record<ModoSoporte['n1'], string> = { apagado: 'Apagada (solo la
 const MODOS_N2: Record<ModoSoporte['n2'], string> = { reglas: 'Solo reglas', agente: 'Agente DK de guardia (pruebas)', gateway: 'AI Gateway (botón en cada ticket)' };
 
 /** Interruptor de la IA de soporte (0080): aquí se le pasa el mando a AI Gateway cuando hay saldo. */
-function InterruptorIa({ modo }: { modo: ModoSoporte }) {
+function InterruptorIa({ modo, agencia }: { modo: ModoSoporte; agencia: string | null }) {
   const hasta = modo.agente_hasta ? new Date(modo.agente_hasta) : null;
   return (
     <section id="ia" className="scroll-mt-6 rounded-[24px] border border-oro/40 bg-papel p-5 sm:p-6">
@@ -176,6 +178,17 @@ function InterruptorIa({ modo }: { modo: ModoSoporte }) {
         </label>
         <button className="rounded-full bg-vino px-5 py-2.5 text-sm font-semibold text-white">Guardar</button>
       </form>
+      {agencia && (
+        <form action={guardarIaAgenciaAction} className="mt-3 grid gap-3 sm:grid-cols-[2fr_auto] sm:items-end">
+          <label className="text-sm">Mi Agencia · asistente de los licenciados (aparte de los restaurantes)
+            <select name="agencia" defaultValue={agencia} className="mt-1 w-full rounded-xl border border-acero bg-white px-3 py-2.5 text-sm">
+              <option value="gateway">AI Gateway (responde solo; 30 preguntas al día por licenciado)</option>
+              <option value="apagado">Apagado (solo «Enviar a DKitchen»)</option>
+            </select>
+          </label>
+          <button className="rounded-full bg-vino px-5 py-2.5 text-sm font-semibold text-white">Guardar</button>
+        </form>
+      )}
       <p className="mt-3 text-xs text-niebla">En modo agente, el chat solo responde con IA mientras Agente DK está de guardia (lo abre Agente DK cuando le pides pruebas); el resto del tiempo enseña la guía y «hablar con una persona». Con saldo en AI Gateway, pon los dos en «AI Gateway».</p>
     </section>
   );

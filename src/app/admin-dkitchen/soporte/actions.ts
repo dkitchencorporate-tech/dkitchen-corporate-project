@@ -119,3 +119,13 @@ export async function n2IaAction(formulario: FormData) {
   revalidatePath('/admin-dkitchen/soporte');
   volver(ticket, ia ? 'ok=ia' : 'e=ia_fallo');
 }
+
+/** Interruptor del asistente de Mi Agencia (0141), aparte del N1 de los restaurantes. */
+export async function guardarIaAgenciaAction(formulario: FormData) {
+  const jwt = await exigirAdmin();
+  const v = String(formulario.get('agencia') ?? '');
+  if (!['apagado', 'gateway'].includes(v)) redirect('/admin-dkitchen/soporte?e=datos');
+  await comoCliente(jwt, (c) => c.query('SELECT dk.admin_ia_agencia_guardar($1)', [v]));
+  revalidatePath('/admin-dkitchen/soporte');
+  redirect('/admin-dkitchen/soporte?ok=modo#ia');
+}

@@ -25,10 +25,10 @@ export async function preguntarAsistenteAction(historial: MensajeAyuda[]): Promi
   const jwt = await exigirSocio();
   const lista = limpiar(historial);
   if (lista.at(-1)?.rol !== 'yo') return { ok: false, motivo: 'error', error: 'Escribe tu duda.' };
-  // Mismo interruptor que la ayuda de los restaurantes: si Central apaga la IA, queda el envío a DKitchen.
-  const modo = await comoCliente(jwt, async (c) => (await c.query<{ n1: string; modelo: string | null }>('SELECT n1, modelo FROM dk.ia_soporte_modo()')).rows[0])
-    .catch(() => ({ n1: 'gateway', modelo: null }));
-  if (modo?.n1 !== 'gateway') return { ok: false, motivo: 'apagado', error: 'El asistente está en pausa. Envía tu duda a DKitchen y te respondemos por el Buzón.' };
+  // Interruptor propio de Mi Agencia (0141, en Central → Soporte): si se apaga, queda el envío a DKitchen.
+  const modo = await comoCliente(jwt, async (c) => (await c.query<{ agencia: string; modelo: string | null }>('SELECT agencia, modelo FROM dk.ia_agencia_modo()')).rows[0])
+    .catch(() => ({ agencia: 'gateway', modelo: null }));
+  if (modo?.agencia !== 'gateway') return { ok: false, motivo: 'apagado', error: 'El asistente está en pausa. Envía tu duda a DKitchen y te respondemos por el Buzón.' };
   const yo = await identidadActual().catch(() => null);
   if (!yo?.id) return { ok: false, motivo: 'error', error: 'Tu sesión ha caducado. Vuelve a entrar.' };
   try {
