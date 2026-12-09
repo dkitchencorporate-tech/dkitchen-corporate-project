@@ -67,24 +67,23 @@ export async function POST(request: Request) {
   }
 
   // Emprendedores (07/12): la solicitud queda también en Central → Campañas y QR (contactos_web), por si el correo se pierde.
-  if (interes === 'emprende') {
+  if (interes === 'emprende' || interes === 'marca-blanca') {
     const mensaje = txt(b.mensaje, 400);
     try {
       await registrarContacto({
-        origen: 'emprende', nombre, negocio: txt(b.negocio, 100), tipo: 'emprendedor', localidad: '', interes: 'no_se', franja: 'cuando_sea',
-        consulta: `EMPRENDEDOR · ${email} · ${telefono}${mensaje ? ` · ${mensaje}` : ''}`.slice(0, 600),
+        origen: interes, nombre, negocio: txt(b.negocio, 100), tipo: 'emprendedor', localidad: '', interes: 'no_se', franja: 'cuando_sea',
+        consulta: `${interes === 'marca-blanca' ? 'MARCA BLANCA' : 'LICENCIA'} · ${email} · ${telefono}${mensaje ? ` · ${mensaje}` : ''}`.slice(0, 600),
       });
     } catch (e) { console.error('Solicitud: no se pudo anotar el emprendedor en Central', e); }
 
-    await enviarCorreoCliente(email, 'Hemos recibido tu solicitud · Dossier DKitchen',
+    await enviarCorreoCliente(email, `Hemos recibido tu ${interes === 'marca-blanca' ? 'solicitud · Marca Blanca' : 'consulta · Agencia DKitchen'}`,
       `<p>Hola ${esc(nombre)},</p>
-       <p>Gracias por tu interés en DKitchen. Somos un estudio que desarrolla sistemas digitales completos y los entrega listos para operar.</p>
-       <p>En menos de 24 horas laborables te enviamos el acceso al <strong>dossier privado</strong>, con todo lo que incluye el sistema y las formas de trabajar con él, y te proponemos día y hora para una reunión en la que lo ves funcionando.</p>
+       <p>Gracias por escribirnos. ${interes === 'marca-blanca' ? 'En menos de 24 horas laborables te enviamos el dossier y las condiciones de la Marca Blanca.' : 'Te respondemos personalmente, normalmente en menos de 24 horas laborables.'}</p>
        <p>Mientras tanto, puedes ver piezas reales:</p>
        <ul>
          <li><a href="https://dkitchencorporate.es/signature">DKitchen Signature</a>: la app de pedidos propia de cada negocio, sin comisión por pedido.</li>
          <li><a href="https://dkitchencorporate.es/demos/signature">Apps en línea</a>: pide como un cliente en las apps de nuestras marcas.</li>
-         <li><a href="https://dkitchencorporate.es/emprende">Qué incluye el sistema</a>.</li>
+         <li><a href="https://dkitchencorporate.es/emprende">Agencia DKitchen</a>: qué incluye la licencia, el reparto y las preguntas frecuentes.</li>
        </ul>
        <p>Un saludo,<br>El equipo de DKitchen</p>`).catch((e) => console.error('Solicitud: no se pudo enviar la confirmación', e));
     return NextResponse.json({ ok: true });

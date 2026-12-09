@@ -147,6 +147,20 @@ export async function tipoIva(): Promise<string> {
   return ivaEnCache!;
 }
 
+let ivaIncluidoEnCache: string | null = null;
+
+/** Tipo de IVA del 21 % INCLUIDO en el precio (inclusive), marcado con metadata dk=iva21inc (licencia, 09/12). */
+export async function tipoIvaIncluido(): Promise<string> {
+  if (ivaIncluidoEnCache) return ivaIncluidoEnCache;
+  const lista = await stripe('GET', '/tax_rates', { active: true, inclusive: true, limit: 100 });
+  const hallado = (lista.data as ObjetoStripe[]).find((t) => t.metadata?.dk === 'iva21inc' && Number(t.percentage) === IVA_PORCENTAJE);
+  ivaIncluidoEnCache = hallado?.id ?? (await stripe('POST', '/tax_rates', {
+    display_name: 'IVA', description: 'IVA España 21 % incluido', jurisdiction: 'ES', country: 'ES',
+    percentage: IVA_PORCENTAJE, inclusive: true, tax_type: 'vat', metadata: { dk: 'iva21inc' },
+  }, 'dk-iva21inc-v1')).id;
+  return ivaIncluidoEnCache!;
+}
+
 export const conIva = (centimos: number) => Math.round(centimos * (1 + IVA_PORCENTAJE / 100));
 
 // ─────────────────────────────────────────────────────────────
@@ -242,6 +256,8 @@ export interface Linea {
   producto: string;
   nombre: string;
   centimos: number;
+  /** Importe con el IVA ya incluido (licencia, 09/12): se cobra con el tipo de IVA incluido. */
+  ivaIncluido?: boolean;
 }
 
 /**
@@ -279,6 +295,7 @@ export async function crearFacturaUnica(cliente: string, lineas: Linea[], metada
     }),
   ]);
   const iva = await tipoIva();
+  const ivaIncluido = lineas.some((l) => l.ivaIncluido) ? await tipoIvaIncluido() : iva;
   // Las líneas, una tras otra: así salen en la factura en el mismo orden.
   for (const l of lineas) {
     await stripe('POST', '/invoiceitems', {
@@ -287,7 +304,7 @@ export async function crearFacturaUnica(cliente: string, lineas: Linea[], metada
       currency: 'eur',
       amount: Math.round(l.centimos),
       description: l.nombre.slice(0, 500),
-      tax_rates: [iva],
+      tax_rates: [l.ivaIncluido ? ivaIncluido : iva],
       metadata: { producto: l.producto },
     });
   }
@@ -401,6 +418,29 @@ export async function asegurarCupon(id: string, d: { nombre: string; centimos: n
   return id;
 }
 
+/** Cupón porcentual con id estable, creado una sola vez (licencia Pro: 50 % durante 2 meses, 09/12). */
+export async function asegurarCuponPorcentaje(id: string, d: { nombre: string; porcentaje: number; meses: number }): Promise<string> {
+  if (pagosPausados()) return id;
+  try {
+    await stripe('GET', `/coupons/${id}`);
+  } catch (e) {
+    if (!(e instanceof ErrorStripe) || e.estado !== 404) throw e;
+    try {
+      await stripe('POST', '/coupons', { id, name: d.nombre.slice(0, 40), percent_off: d.porcentaje, duration: 'repeating', duration_in_months: d.meses });
+    } catch (e2) {
+      if (!(e2 instanceof ErrorStripe) || e2.codigo !== 'resource_already_exists') throw e2;
+    }
+  }
+  return id;
+}
+
+/** Suscripciones activas con esta metadata (búsqueda de Stripe; puede tardar ~1 min en reflejar las nuevas). */
+export async function contarSuscripcionesActivas(clave: string, valor: string, extra?: { clave: string; valor: string }): Promise<number> {
+  const q = [`status:'active'`, `metadata['${clave}']:'${valor}'`, ...(extra ? [`metadata['${extra.clave}']:'${extra.valor}'`] : [])].join(' AND ');
+  const r = await stripe('GET', '/subscriptions/search', { query: q, limit: 100 });
+  return ((r.data ?? []) as ObjetoStripe[]).length;
+}
+
 /**
  * Suscripción incompleta hasta que el cliente paga en /pago. Con prueba,
  * Stripe ancla el ciclo al final de la prueba: si la prueba acaba un día 12,
@@ -410,6 +450,7 @@ export async function crearSuscripcion(d: DatosSuscripcion): Promise<string> {
   if (pagosPausados()) return avisarReserva(d.cliente, d.cuota.nombre, d.metadata);
   await prepararCatalogo([d.cuota, ...(d.hoy ?? [])]);
   const iva = await tipoIva();
+  const ivaCuota = d.cuota.ivaIncluido ? await tipoIvaIncluido() : iva;
   const sub = await stripe('POST', '/subscriptions', {
     customer: d.cliente,
     // El cupón va en la línea de la cuota: así nunca descuenta los cargos de hoy (la entrada).
@@ -418,7 +459,7 @@ export async function crearSuscripcion(d: DatosSuscripcion): Promise<string> {
       price_data: { currency: 'eur', product: l.producto, unit_amount: Math.round(l.centimos) },
       tax_rates: [iva],
     })),
-    default_tax_rates: [iva],
+    default_tax_rates: [ivaCuota],
     trial_end: d.finPrueba,
     trial_settings: d.finPrueba ? { end_behavior: { missing_payment_method: 'cancel' } } : undefined,
     payment_behavior: 'default_incomplete',
@@ -466,7 +507,7 @@ export interface ResumenPago {
   baseCentimos: number;
   ivaCentimos: number;
   totalCentimos: number;
-  recurrente: { cuotaCentimos: number; desde: number | null; nombre: string; meses?: number } | null;
+  recurrente: { cuotaCentimos: number; desde: number | null; nombre: string; meses?: number; ivaIncluido?: boolean; mesesDescuento?: number } | null;
   metadata: Record<string, string>;
   email: string | null;
   /** Cliente de Stripe (cus_…). */
@@ -557,6 +598,8 @@ export async function resumenPago(id: string): Promise<ResumenPago | null> {
         meses: Number(item.price?.recurring?.interval_count ?? 1),
         desde: s.status === 'trialing' || s.status === 'incomplete' ? (s.trial_end ?? null) : (s.items?.data?.[0]?.current_period_end ?? null),
         nombre: String(s.metadata?.concepto ?? ''),
+        ivaIncluido: s.metadata?.iva_incluido === '1',
+        mesesDescuento: s.metadata?.primeros_pro === '1' ? 2 : undefined,
       },
       metadata: s.metadata ?? {},
       email: s.customer?.email ?? null, cliente: s.customer?.id ?? (typeof s.customer === 'string' ? s.customer : null),

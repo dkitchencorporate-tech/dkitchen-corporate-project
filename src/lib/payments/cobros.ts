@@ -1,9 +1,11 @@
 ﻿import 'server-only';
-import { QR_MENU, AUDITORIA_CANALES, BASE_OPERATIVA, FUNDADOR, type PlanQr } from '@/lib/pricing-config';
+import { QR_MENU, AUDITORIA_CANALES, BASE_OPERATIVA, FUNDADOR, LICENCIA, type PlanQr } from '@/lib/pricing-config';
 import type { DatosCheckoutQr, DatosCheckoutAuditoria, DatosCheckoutNucleoOperativo } from './tipos';
 import {
   asegurarCliente,
   crearFacturaUnica,
+  asegurarCuponPorcentaje,
+  contarSuscripcionesActivas,
   buscarFacturaAbierta,
   crearSuscripcion,
   asegurarCupon,
@@ -195,6 +197,10 @@ export async function crearCheckoutProductoDirecto(datos: {
   origen: string;
   fraccionado?: { cuotas: number; importeCuota: number; dias: number; ref: string };
   extra?: Record<string, string>;
+  /** Precio con IVA incluido (licencia). */
+  ivaIncluido?: boolean;
+  /** Cobro mensual recurrente (licencia mensual Pro). */
+  mensual?: boolean;
 }): Promise<{ url: string }> {
   const extra = { embudo: datos.id, detalle: datos.detalle, ...(datos.extra ?? {}) };
   const destino = `/pagar/gracias?p=${encodeURIComponent(datos.id)}`;
@@ -215,10 +221,24 @@ export async function crearCheckoutProductoDirecto(datos: {
     telefono: datos.telefono,
     destino,
     ...extra,
+    ...(datos.ivaIncluido ? { iva_incluido: '1' } : {}),
   };
+  const linea = { producto: `dk_${datos.id.replace(/[^a-z0-9]/gi, '_')}`, nombre: datos.titulo, centimos: centimosBase, ...(datos.ivaIncluido ? { ivaIncluido: true } : {}) };
+  if (datos.mensual) {
+    // Licencia mensual Pro (09/12): los 20 primeros pagan sus 2 primeras cuotas al 50 %.
+    let cupon: string | undefined;
+    if (datos.id === 'licencia-pro') {
+      const ocupadas = await contarSuscripcionesActivas('producto', 'licencia-pro', { clave: 'primeros_pro', valor: '1' }).catch(() => LICENCIA.pro.primeros);
+      if (ocupadas < LICENCIA.pro.primeros) {
+        cupon = await asegurarCuponPorcentaje('dk_licencia_pro_50_2m', { nombre: 'Licencia Pro · 20 primeros', porcentaje: LICENCIA.pro.descuentoPct, meses: LICENCIA.pro.mesesDescuento });
+      }
+    }
+    const id = await crearSuscripcion({ cliente, cuota: linea, cupon, metadata: { ...metaCobro, concepto: datos.titulo, ...(cupon ? { primeros_pro: '1' } : {}) } });
+    return { url: urlPago(datos.origen, id) };
+  }
   const abierta = await buscarFacturaAbierta(cliente, { clave: 'embudo', valor: datos.id }, centimosBase, metaCobro);
   if (abierta) return { url: urlPago(datos.origen, abierta) };
-  const id = await crearFacturaUnica(cliente, [{ producto: `dk_${datos.id.replace(/[^a-z0-9]/gi, '_')}`, nombre: datos.titulo, centimos: centimosBase }], metaCobro, datos.titulo);
+  const id = await crearFacturaUnica(cliente, [linea], metaCobro, datos.titulo);
   return { url: urlPago(datos.origen, id) };
 }
 

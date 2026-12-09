@@ -38,6 +38,9 @@ export default function PagoDirecto({
   detalle = '',
   fraccionable,
   experience,
+  ivaIncluido = false,
+  mensual = false,
+  etiquetaNegocio,
 }: {
   producto: string;
   precio: number;
@@ -45,6 +48,11 @@ export default function PagoDirecto({
   detalle?: string;
   fraccionable?: { cuotas: number; importeCuota: number };
   experience?: DatosExperiencePago;
+  /** Precio con IVA incluido (licencia). */
+  ivaIncluido?: boolean;
+  /** Cobro mensual (licencia Pro). */
+  mensual?: boolean;
+  etiquetaNegocio?: string;
 }) {
   const [enCuotas, setEnCuotas] = useState(false);
   const [estado, setEstado] = useState<'form' | 'enviando'>('form');
@@ -102,7 +110,7 @@ export default function PagoDirecto({
   return (
     <form onSubmit={pagar} onFocus={tocar} className="grid gap-3">
       <input id="pago-nombre" name="nombre" required maxLength={80} placeholder="Tu nombre" autoComplete="name" className={campo} />
-      <input id="pago-negocio" name="negocio" required maxLength={100} placeholder="Nombre de tu negocio" autoComplete="organization" className={campo} />
+      <input id="pago-negocio" name="negocio" required maxLength={100} placeholder={etiquetaNegocio ?? 'Nombre de tu negocio'} autoComplete="organization" className={campo} />
       <input id="pago-email" name="email" type="email" required maxLength={254} placeholder="Correo (aquí te llega todo)" autoComplete="email" className={campo} />
       <input id="pago-telefono" name="telefono" type="tel" required maxLength={20} inputMode="tel" placeholder="Teléfono" autoComplete="tel" className={campo} />
       {fraccionable && (
@@ -118,7 +126,9 @@ export default function PagoDirecto({
       {fraccionable && enCuotas && <p className="text-xs text-niebla">Hoy pagas {fraccionable.importeCuota} € + IVA y la segunda cuota se cobra sola al mes siguiente ({fraccionable.cuotas * fraccionable.importeCuota} € en total).</p>}
       {error && <p role="alert" className="rounded-xl bg-vino/10 px-4 py-3 text-sm text-vino">{error}</p>}
       <button type="submit" disabled={estado === 'enviando'} aria-busy={estado === 'enviando'} className="mt-1 rounded-full bg-vino px-7 py-4 text-[16px] font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60">
-        {estado === 'enviando' ? 'Abriendo el pago seguro…' : `${boton} · ${fraccionable && enCuotas ? fraccionable.importeCuota : precio} € + IVA${fraccionable && enCuotas ? ' hoy' : ''}`}
+        {estado === 'enviando' ? 'Abriendo el pago seguro…' : ivaIncluido
+          ? `${boton} · ${precio.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €${mensual ? '/mes' : ''} (IVA incl.)`
+          : `${boton} · ${fraccionable && enCuotas ? fraccionable.importeCuota : precio} € + IVA${fraccionable && enCuotas ? ' hoy' : ''}`}
       </button>
       <p className="text-center text-xs text-ceniza">Pagas en la página segura de Stripe. Al confirmarse te llegan el contrato y la factura.</p>
     </form>

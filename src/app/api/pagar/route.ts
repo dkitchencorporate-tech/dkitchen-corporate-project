@@ -87,6 +87,7 @@ export async function POST(request: Request) {
         ? { cuotas: BASE_OPERATIVA.fraccionado.cuotas, importeCuota: BASE_OPERATIVA.fraccionado.importeCuota, dias: BASE_OPERATIVA.fraccionado.diasEntreCuotas, ref: randomUUID() }
         : undefined,
       extra: vendedor ? { ...(extraExperience ?? {}), vendedor, vendedor_origen: 'enlace' } : extraExperience,
+      ivaIncluido: p.ivaIncluido, mensual: p.mensual,
     });
     return NextResponse.json({ url });
   } catch (e) {

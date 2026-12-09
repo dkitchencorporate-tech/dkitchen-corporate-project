@@ -23,6 +23,7 @@ export type Contrato = {
   firmas: [string, string];
 };
 
+const eur2 = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 const eur = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' €';
 const M = BASE_OPERATIVA.mantenimiento;
 const [T1, T2, T3] = M.tramos;
@@ -377,106 +378,212 @@ export const CONTRATOS: Contrato[] = [
   {
     id: 'licencia',
     tipo: 'Contrato de licencia',
-    titulo: 'Contrato de licencia DKitchen · Business Box',
-    version: 'v2.0',
-    fecha: '07/12/2026',
-    estado: 'borrador',
-    resumen: `Licencia de uso para vender y operar los productos de DKitchen con Central, la web con enlace propio y la Academia, sin recibir el código del motor. ${eur(LICENCIA.lanzamiento)} + IVA durante ${LICENCIA.diasLanzamiento} días desde el dossier o la reunión (después ${eur(LICENCIA.normal)} + IVA). Cada parte cobra en su propia pasarela; comisión del ${LICENCIA.comision.signatureYMarcas} % / ${LICENCIA.comision.resto} % con factura mensual y cargo automático, ${LICENCIA.mesesSinComision} primeros meses sin comisión. Alineado con el dossier v14.`,
+    titulo: 'Contrato mercantil de licencia de uso de software (SaaS) · Agencia DKitchen',
+    version: 'v3.0',
+    fecha: '09/12/2026',
+    estado: 'vigente',
+    resumen: `Licencia de uso del software de DKitchen entre partes independientes (sin relación laboral, de agencia ni de franquicia) para comercializar y dar servicio con sus productos. Vitalicia ${eur2(LICENCIA.vitalicia.lanzamiento)} IVA incluido hasta el 31/01/2027 (después ${eur2(LICENCIA.vitalicia.normal)}) o mensual Pro ${eur2(LICENCIA.pro.mensual)}/mes IVA incluido. El Licenciado cobra y factura a sus clientes; DKitchen le factura la licencia y la tarifa de uso de la Plataforma. Garantía de ${LICENCIA.garantiaDias} días sin preguntas.`,
     partes: [
       TITULAR,
-      'D./Dña. o la sociedad [[nombre o razón social del licenciado]], con NIF/CIF [[NIF]] y domicilio en [[dirección]] (en adelante, «el Licenciado»)',
+      'D./Dña. o la sociedad [[razón social o nombre del titular]], con NIF/CIF [[NIF]] y domicilio en [[dirección]] (en adelante, «el Licenciado»)',
     ],
     clausulas: [
       { n: '1', titulo: 'Objeto', texto: [
-        'DKitchen concede al Licenciado una licencia de uso, no exclusiva y personal, para comercializar y dar servicio con los productos de DKitchen (Carta digital QR, DKitchen Signature, Experience, Auditoría de canales, marcas virtuales y servicios extra) usando las herramientas del sistema: su acceso a Central, su código de vendedor, su enlace y QR personales hacia la web de DKitchen en modo escaparate limpio, la Academia, los guiones, los manuales y los contratos tipo.',
-        'La licencia no incluye el código fuente del Motor, de Central ni de la web, ni ningún derecho sobre ellos más allá del uso aquí descrito.',
+        '1.1. DKitchen concede al Licenciado una licencia de uso, no exclusiva, personal e intransferible (salvo lo previsto en la cláusula 14) de su plataforma de software en la nube («la Plataforma»), con la que el Licenciado comercializa por su cuenta y da servicio a negocios de hostelería con los productos de DKitchen: Carta digital QR, DKitchen Signature, marcas de comida a domicilio, Experience, Auditoría de canales y servicios extra.',
+        '1.2. La Plataforma incluye:',
+        '• el acceso del Licenciado a Central (CRM, demos, propuestas, enlaces de pago, contratos y cartera);',
+        '• la fábrica de apps;',
+        '• su código y su enlace personales;',
+        '• la Academia, el Plan Primer Cliente y el contenido para vender;',
+        '• el motor de vídeo;',
+        '• la IA de soporte;',
+        '• el resto de servicios descritos en el Anexo B.',
+        '1.3. La licencia no incluye el código fuente del motor, de Central ni de la web, ni ningún derecho sobre ellos más allá del uso descrito en este contrato.',
       ] },
-      { n: '2', titulo: 'Precio y forma de pago', texto: [
-        `Pago único de ${eur(LICENCIA.lanzamiento)} + IVA si se paga dentro de los ${LICENCIA.diasLanzamiento} días naturales siguientes a la entrega del dossier o a la reunión con DKitchen (fecha anotada en el Anexo A); pasado ese plazo, ${eur(LICENCIA.normal)} + IVA.`,
-        'DKitchen envía este contrato al Licenciado antes del pago para que lo revise. El pago se hace con el enlace de pago de DKitchen y supone la aceptación del contrato, que queda registrada con la fecha, la IP y la versión del texto.',
-        'La licencia no tiene cuota mensual fija: DKitchen solo cobra la comisión de la cláusula 5.',
+      { n: '2', titulo: 'Naturaleza de la relación: partes independientes', texto: [
+        '2.1. Este es un contrato mercantil entre partes independientes. No crea una relación laboral, de agencia comercial (Ley 12/1992), de franquicia, de sociedad ni de representación.',
+        '2.2. El Licenciado:',
+        '• organiza su actividad con plena autonomía, con sus propios medios, horarios y métodos;',
+        '• actúa por su cuenta y a su riesgo;',
+        '• no está sujeto a objetivos de venta ni a exclusividad.',
+        '2.3. El Licenciado no puede contratar ni obligarse en nombre de DKitchen. Ante sus clientes actúa en su propio nombre, como proveedor de esos clientes, usando la Plataforma de DKitchen como herramienta.',
+        '2.4. DKitchen no paga al Licenciado comisiones, sueldos ni retribuciones de ningún tipo. Los ingresos del Licenciado son lo que él cobra a sus propios clientes. DKitchen solo le factura lo previsto en las cláusulas 3 y 5.',
       ] },
-      { n: '3', titulo: 'Qué recibe el Licenciado', texto: [
-        'Al confirmarse el pago, accesos inmediatos a su zona de Central, su código de vendedor y su enlace y QR personales.',
-        'Una sesión de puesta en marcha en la que se deja configurada con él su propia pasarela de cobro (Stripe), con guía visual. El Licenciado introduce siempre sus propios datos y credenciales; DKitchen nunca los conoce ni los guarda.',
-        `La formación paso a paso de la Academia, ${LICENCIA.acompanamientoMeses} meses de acompañamiento, clases grupales de avance y apoyo cada 15 días y asistentes de IA especializados disponibles 24 horas para dudas operativas, comerciales y de configuración.`,
-        'Soporte directo con una persona, gratuito y continuo mientras la licencia esté vigente, y todas las actualizaciones del sistema sin coste adicional.',
+      { n: '3', titulo: 'Planes y precio de la licencia', texto: [
+        '3.1. Licencia vitalicia. Pago único de 239,99 €, IVA incluido (198,34 € + 21 % de IVA), como precio de lanzamiento para las compras hechas hasta el 31/01/2027. Desde el 1/2/2027, 359,99 €, IVA incluido (297,51 € + IVA). No tiene cuota mensual fija.',
+        '3.2. Licencia mensual Pro. 74,99 €/mes, IVA incluido (61,98 € + IVA), cobrados por adelantado cada mes, sin permanencia.',
+        '• Los 20 primeros licenciados Pro pagan sus 2 primeras cuotas al 50 %.',
+        '• También reciben la asesoría de la cláusula 4.4.',
+        '3.3. El pago se hace con tarjeta mediante Stripe. DKitchen envía o publica este contrato antes del pago. El pago supone su aceptación, que queda registrada con la fecha, la IP y la versión del texto.',
+        '3.4. DKitchen emite factura por cada pago de la licencia.',
       ] },
-      { n: '4', titulo: 'Cobros: cada parte cobra en su propia pasarela', texto: [
-        'El Licenciado vende a sus clientes en su propio nombre, cobra en su propia pasarela de pago y les factura. Las obligaciones fiscales con sus clientes son suyas.',
-        'Los comensales de los negocios pagan sus pedidos en la pasarela del propio negocio. DKitchen nunca recibe, retiene ni gestiona el dinero de los clientes del Licenciado ni el de sus comensales.',
-        'El Licenciado aplica los precios oficiales que figuran en Central. Puede hacer descuentos de hasta un 5 %, o de hasta un 10 % con autorización previa de DKitchen.',
+      { n: '4', titulo: 'Qué recibe el Licenciado', texto: [
+        '4.1. Al confirmarse el pago:',
+        '• el acceso inmediato a su zona de Central;',
+        '• su código, su enlace y su QR personales;',
+        '• la Academia.',
+        '4.2. Puesta en marcha. Una sesión en la que se configura con él su propia pasarela de cobro (Stripe), con una guía visual. El Licenciado introduce siempre sus propios datos y credenciales; DKitchen nunca los conoce ni los guarda.',
+        '4.3. De por vida, mientras DKitchen preste el servicio (ver la cláusula 13):',
+        '• el acceso a la Plataforma;',
+        '• las actualizaciones de la Plataforma y de la formación (técnicas de venta y crecimiento, novedades, motor de vídeo, imágenes con IA y herramientas recomendadas);',
+        '• la IA de soporte 24/7;',
+        '• la Academia, el Plan Primer Cliente y el contenido para vender.',
+        'En la licencia mensual Pro, todo esto se tiene mientras la licencia esté vigente.',
+        '4.4. Acompañamiento humano.',
+        '• Licencia vitalicia: las reuniones de equipo cada 15 días y el soporte directo con una persona durante 12 meses desde el pago. Después, mientras el Licenciado tenga al menos 1 cliente activo.',
+        '• Licencia mensual Pro: el mismo acompañamiento mientras esté vigente.',
+        '• Los 20 primeros licenciados Pro: además, asesoría personal 1 a 1 hasta que cierren su primer cliente.',
+        '   ◦ La asesoría tiene un límite razonable de 1 sesión por semana.',
+        '   ◦ Se mantiene mientras la licencia Pro siga vigente.',
+        '• La Academia se desbloquea por niveles a medida que el Licenciado avanza.',
       ] },
-      { n: '5', titulo: 'Comisión de DKitchen', texto: [
-        `DKitchen cobra al Licenciado una comisión sobre los importes que este cobre a sus clientes por los productos y servicios de DKitchen, sin IVA: el ${LICENCIA.comision.signatureYMarcas} % en Signature y marcas virtuales, y el ${LICENCIA.comision.resto} % en Carta digital QR, Experience, extras y Auditoría.`,
-        `Los ${LICENCIA.mesesSinComision} primeros meses desde la fecha de pago de la licencia no se cobra comisión.`,
-        'Central calcula cada mes lo cobrado por el Licenciado a cada cliente. DKitchen emite una factura mensual con la comisión dentro de los 5 primeros días del mes siguiente y la carga automáticamente en el medio de pago que el Licenciado deja domiciliado. El Licenciado ve en todo momento el detalle en su zona de Central.',
-        'La comisión corre solo mientras los clientes del Licenciado paguen. Si el Licenciado deja de vender, no paga nada.',
+      { n: '5', titulo: 'Tarifa de uso de la Plataforma', texto: [
+        '5.1. Por cada producto o servicio de DKitchen que el Licenciado cobre a sus clientes, DKitchen le factura una tarifa de uso de la Plataforma. Se calcula como un porcentaje de lo cobrado, sin IVA y antes de las comisiones de la pasarela del Licenciado:',
+        '• Signature y Carta QR (altas y cuotas): 40 % con la licencia vitalicia y 30 % con la licencia mensual Pro.',
+        '• Marcas de comida a domicilio (pack y cuota): 50 % con la licencia vitalicia y 40 % con la licencia mensual Pro.',
+        '• Experience y Auditoría: 30 % con la licencia vitalicia y 20 % con la licencia mensual Pro.',
+        'Dicho de otro modo, el Licenciado conserva el 60/50/70 % con la licencia vitalicia y el 70/60/80 % con la Pro.',
+        '5.2. Meses incluidos de Signature. Los 2 primeros meses de mantenimiento de cada app Signature van incluidos para el cliente final. Durante esos meses el cliente no paga cuota y no se devenga tarifa de uso por ese cliente.',
+        '5.3. Liquidación.',
+        '• Central calcula cada mes lo cobrado por el Licenciado a cada cliente.',
+        '• DKitchen emite una factura mensual dentro de los 5 primeros días del mes siguiente y la carga automáticamente en el medio de pago que el Licenciado deja domiciliado.',
+        '• El Licenciado ve el detalle en todo momento en su zona de Central.',
+        '5.4. Solo sobre lo cobrado. La tarifa de uso solo se devenga sobre lo que el Licenciado cobra efectivamente. Si un cliente no le paga, no se devenga tarifa por ese importe.',
+        '5.5. Estabilidad. Los porcentajes y las condiciones de este contrato se mantienen estables. Cualquier cambio se comunica por escrito con 90 días de preaviso. Si el Licenciado no lo acepta, puede resolver el contrato sin coste antes de que entre en vigor.',
       ] },
-      { n: '6', titulo: 'Estabilidad de las condiciones', texto: [
-        `Los porcentajes de comisión y las condiciones de este contrato se mantienen estables. Cualquier cambio se comunica por escrito con ${LICENCIA.preavisoCambiosDias} días de preaviso; si el Licenciado no lo acepta, puede resolver el contrato sin coste antes de que entre en vigor.`,
+      { n: '6', titulo: 'Autonomía fiscal y cobros', texto: [
+        '6.1. El Licenciado vende a sus clientes en su propio nombre:',
+        '• les cobra en su propia pasarela de pago;',
+        '• les factura;',
+        '• es el único responsable de sus obligaciones fiscales, contables, de facturación, de Seguridad Social y de alta de actividad en su país.',
+        '6.2. DKitchen pone a su disposición en la Academia una guía orientativa sobre el alta de actividad. La guía no constituye asesoramiento fiscal ni legal.',
+        '6.3. DKitchen nunca recibe, retiene ni gestiona el dinero de los clientes del Licenciado ni el de sus comensales.',
+        '6.4. Con la licencia estándar, el Licenciado opera utilizando las tarifas oficiales de referencia de la Plataforma y los enlaces de cobro automatizados generados desde Central para España, garantizando así la correcta liquidación de comisiones y la activación automática del servicio.',
+        '• Fuera de España, se aplican las tarifas adaptadas a su país que DKitchen fije por escrito.',
+        '• Las promociones que DKitchen publique en Central se aplican a todos los licenciados por igual.',
       ] },
-      { n: '7', titulo: 'Impago de la comisión', texto: [
-        'Si el cargo de una factura de comisión falla, DKitchen avisa y lo reintenta. Si a los 15 días no está pagada, DKitchen puede suspender el acceso del Licenciado a Central.',
-        'Si a los 30 días sigue sin pagarse, DKitchen puede resolver la licencia y asumir directamente el servicio a los clientes del Licenciado para que ninguno se quede sin él, sin que nazca derecho a indemnización. Las comisiones devengadas siguen siendo exigibles.',
+      { n: '7', titulo: 'Impago de la licencia o de la tarifa de uso', texto: [
+        '7.1. Si falla el cargo de una cuota de la licencia Pro o de una factura de tarifa de uso:',
+        '• DKitchen avisa al Licenciado y reintenta el cargo;',
+        '• si a los 15 días no está pagada, DKitchen puede suspender el acceso del Licenciado a Central;',
+        '• los clientes del Licenciado no pierden el servicio durante ese tiempo.',
+        '7.2. Si a los 30 días sigue sin pagarse, DKitchen puede resolver la licencia y aplicar la cláusula 12.3. Las cantidades devengadas siguen siendo exigibles.',
       ] },
       { n: '8', titulo: 'Impago de los clientes del Licenciado', texto: [
-        'Si un cliente no paga al Licenciado, el sistema aplica el calendario de impago fijado en las condiciones del servicio (aviso, periodo de gracia, solo lectura y baja), tanto en la Carta digital QR como en Signature. El cliente pierde el acceso en ese plazo.',
+        'Si un cliente no paga al Licenciado, el sistema aplica el calendario de impago fijado en las condiciones del servicio de cada producto: aviso, periodo de gracia, solo lectura y baja.',
       ] },
       { n: '9', titulo: 'Atribución de clientes y protección de 90 días', texto: [
-        'Es del Licenciado todo cliente que se dé de alta con su código de vendedor, por su enlace o su QR personales, o desde los formularios y pagos de la web abiertos con ese enlace.',
-        `Además, si un negocio al que el Licenciado ha enviado una propuesta o una demo personalizada desde Central, registrada en el sistema, contrata directamente en la web de DKitchen en los ${LICENCIA.proteccionDias} días siguientes, la venta y su comisión se asignan al Licenciado. El solo registro de un negocio en el CRM no da esta protección.`,
-        'No hay zonas exclusivas. Si dos vendedores reclaman el mismo cliente, prevalece el primer envío registrado de propuesta o demo; los casos dudosos los resuelve DKitchen con los registros del sistema.',
+        '9.1. Clientes del Licenciado. Es del Licenciado todo cliente que se dé de alta:',
+        '• con su código;',
+        '• por su enlace o su QR personales;',
+        '• desde los formularios y pagos de la web abiertos con ese enlace.',
+        '9.2. Protección de 90 días. Si un negocio al que el Licenciado ha enviado una propuesta o una demo personalizada desde Central, registrada en el sistema, contrata directamente con DKitchen en los 90 días siguientes, el cliente se asigna al Licenciado. El simple registro de un negocio en el CRM no da esta protección.',
+        '9.3. Sin zonas exclusivas. No hay zonas exclusivas. Si dos licenciados reclaman el mismo cliente:',
+        '• prevalece el primer envío registrado de propuesta o demo;',
+        '• los casos dudosos los resuelve DKitchen con los registros del sistema.',
       ] },
       { n: '10', titulo: 'Diseño de las apps Signature', texto: [
-        `El diseño de marca de cada app Signature lo ejecuta el estudio de DKitchen mediante un formulario cerrado: ${eur(LICENCIA.disenoEstudio.app)} + IVA por app, o ${eur(LICENCIA.disenoEstudio.conSoporte)} + IVA con soporte y cambios durante ${LICENCIA.disenoEstudio.mesesSoporte} meses, en el plazo de 15 días hábiles.`,
-        'El módulo de autodiseño con asistente de IA, cuando esté disponible, llegará al Licenciado como actualización gratuita incluida en la licencia.',
+        'El diseño de cada app Signature lo hace el Licenciado con la IA de diseño, si ha superado su formación, o lo encarga al estudio de DKitchen:',
+        '• 85 € + IVA por app;',
+        '• o 150 € + IVA con cambios durante 2 meses.',
+        'Se entrega en un plazo de 15 días hábiles. El Licenciado puede repercutir ese importe a su cliente.',
       ] },
-      { n: '11', titulo: 'Propiedad intelectual y uso correcto', texto: [
-        'El Motor, Central, la web, la marca DKitchen, el dominio, los contenidos de la Academia, los guiones y los contratos tipo son de DKitchen.',
-        'El Licenciado no puede copiarlos, revenderlos fuera de esta licencia, sublicenciarlos, aplicarles ingeniería inversa, ni eludir el sistema para dar servicio o cobrar a clientes al margen de él. El uso de la marca DKitchen se limita a presentar los productos.',
+      { n: '11', titulo: 'Propiedad intelectual e industrial', texto: [
+        '11.1. Titularidad de DKitchen. Son propiedad exclusiva de DKitchen o de sus licenciantes:',
+        '• el motor;',
+        '• Central, la fábrica de apps, la web y el motor de vídeo;',
+        '• el código fuente y el código objeto;',
+        '• las bases de datos y sus funciones;',
+        '• la marca DKitchen y los dominios;',
+        '• los contenidos de la Academia, los guiones, las plantillas y los contratos tipo.',
+        'Este contrato no transmite ninguno de esos derechos.',
+        '11.2. Prohibiciones. El Licenciado no puede, ni directamente ni por medio de terceros:',
+        '• copiar, descompilar, aplicar ingeniería inversa, extraer o reproducir el código o la estructura de la Plataforma;',
+        '• revenderla o sublicenciarla fuera de esta licencia, o crear productos derivados o competidores con ella;',
+        '• eludir la Plataforma para dar servicio o cobrar a clientes al margen de ella.',
+        '11.3. Uso de la marca. El Licenciado solo puede usar la marca DKitchen para presentar los productos, con los materiales que DKitchen le facilita.',
+        '11.4. Contenidos de los clientes. Los contenidos que cada cliente sube (su carta, su marca, sus fotos) son de ese cliente.',
+        '11.5. Incumplimiento. Incumplir esta cláusula es un incumplimiento grave. Permite resolver el contrato de inmediato, sin perjuicio de las acciones legales que correspondan.',
       ] },
-      { n: '12', titulo: 'Clientes y protección de datos', texto: [
-        'Ante sus clientes, el proveedor es el Licenciado. DKitchen es el proveedor tecnológico y trata los datos como encargado o subencargado del tratamiento (artículo 28 del RGPD), según el contrato de encargado que se firma con cada cliente.',
-        'El Licenciado trata los datos de sus prospectos y clientes cumpliendo el RGPD y la LSSI, como le enseña la Academia.',
+      { n: '12', titulo: 'Cancelación de la licencia mensual Pro y protección de la cartera', texto: [
+        '12.1. Cancelación. El Licenciado puede cancelar la licencia Pro cuando quiera, desde Central o por escrito. La cancelación tiene efecto al final del mes ya pagado.',
+        '12.2. Opciones del Licenciado. En los 30 días siguientes a la cancelación, el Licenciado puede:',
+        '• (a) reactivarla sin perder nada;',
+        '• (b) pasarse a la licencia vitalicia, pagando su precio vigente, y conservar su cartera con el reparto de la vitalicia;',
+        '• (c) traspasar su cartera a otro licenciado autorizado por DKitchen, según la cláusula 14.',
+        '12.3. Si no elige ninguna opción, o si la licencia se resuelve por impago o incumplimiento:',
+        '• DKitchen pasa a prestar directamente el servicio a esos clientes, para que ninguno se quede sin él, y a facturárselo;',
+        '• el Licenciado no tiene derecho a indemnización;',
+        '• el Licenciado cobra lo que ya le hubieran pagado sus clientes por los periodos anteriores.',
       ] },
-      { n: '13', titulo: 'Continuidad', texto: [
-        'Si DKitchen cesa su actividad, las apps Signature activas se traspasan a las propias cuentas de cada negocio o del Licenciado, y se entrega el código desplegado de sus clientes, para que el servicio continúe sin cortes.',
-        'El cliente final que deja el mantenimiento recibe únicamente el código desplegado de su propia app (la capa cliente y la configuración de su marca) y la copia de sus datos. El Motor central multicliente no se cede en ningún caso.',
+      { n: '13', titulo: 'Continuidad del servicio', texto: [
+        '13.1. Si DKitchen cesa su actividad:',
+        '• avisa con al menos 6 meses de antelación;',
+        '• las apps Signature activas se traspasan a las propias cuentas de cada negocio o del Licenciado;',
+        '• se entrega el código desplegado de sus clientes, para que el servicio continúe sin cortes.',
+        '13.2. El cliente final que deja el mantenimiento recibe únicamente el código desplegado de su propia app (la capa cliente y la configuración de su marca) y la copia de sus datos. El motor central multicliente no se cede en ningún caso.',
+        '13.3. «De por vida» significa mientras DKitchen preste el servicio, con las garantías de esta cláusula.',
       ] },
-      { n: '14', titulo: 'Traspaso de la licencia', texto: [
-        'El Licenciado puede vender o traspasar su licencia y su cartera previa autorización escrita de DKitchen, que verifica al nuevo titular y actualiza sus datos fiscales y de cobro.',
+      { n: '14', titulo: 'Traspaso de la licencia y de la cartera', texto: [
+        'El Licenciado puede vender o traspasar su licencia, su cartera o ambas a otro licenciado o a un tercero, previa autorización escrita de DKitchen. DKitchen verifica al nuevo titular y actualiza sus datos fiscales y de cobro. El nuevo titular se subroga en este contrato.',
       ] },
-      { n: '15', titulo: 'Sin devolución', texto: [
-        'Por la naturaleza digital del servicio y el acceso inmediato a todo el sistema, el precio de la licencia no se devuelve una vez activados los accesos y la formación. El Licenciado dispone antes del pago de 15 días y de este contrato para decidir.',
-        'Si el Licenciado actúa como consumidor, al pagar presta su consentimiento expreso a que el acceso empiece de inmediato y reconoce que, con ello, pierde el derecho de desistimiento, conforme al artículo 103.m) del texto refundido de la Ley General para la Defensa de los Consumidores y Usuarios.',
+      { n: '15', titulo: 'Garantía de 15 días y desistimiento', texto: [
+        '15.1. El Licenciado puede pedir la devolución del 100 % de lo pagado por la licencia dentro de los 15 días naturales siguientes a la compra, sin tener que justificar el motivo, desde Central o por correo.',
+        '• En la licencia Pro, la garantía se aplica al primer pago.',
+        '• Al devolverse, se dan de baja los accesos.',
+        '15.2. Esta garantía incluye y amplía el derecho de desistimiento de 14 días que la ley reconoce a los consumidores.',
+        '15.3. No se devuelve lo ya facturado como tarifa de uso por ventas efectivamente cobradas por el Licenciado.',
       ] },
-      { n: '16', titulo: 'Sin promesa de ingresos', texto: [
-        'DKitchen entrega la herramienta, la formación y el acompañamiento. No promete ni garantiza ingresos, ventas, ahorros ni resultados: dependen del trabajo del Licenciado y del mercado.',
+      { n: '16', titulo: 'Sin promesa de ingresos y sin multinivel', texto: [
+        '16.1. DKitchen entrega la herramienta, la formación y el acompañamiento. No promete ni garantiza ingresos, ventas, ahorros ni resultados: dependen del trabajo del Licenciado y del mercado.',
+        '16.2. No hay ninguna retribución por captar a otros licenciados. El Licenciado solo obtiene ingresos vendiendo productos y servicios a negocios.',
       ] },
-      { n: '17', titulo: 'Duración y fin', texto: [
-        'El contrato es indefinido. El Licenciado puede terminarlo cuando quiera con un aviso por escrito; se liquidan las comisiones devengadas hasta ese momento.',
-        'Cualquiera de las partes puede resolverlo por incumplimiento grave de la otra que no se corrija en 15 días desde el aviso. Al terminar, el Licenciado deja de usar el sistema y la marca, y DKitchen garantiza el servicio a sus clientes según la cláusula 13.',
+      { n: '17', titulo: 'Protección de datos', texto: [
+        '17.1. Ante sus clientes, el proveedor es el Licenciado. DKitchen es el proveedor tecnológico y trata los datos como encargado o subencargado del tratamiento (artículo 28 del RGPD), según el contrato de encargo que se firma con cada cliente.',
+        '17.2. El Licenciado trata los datos de sus prospectos y clientes cumpliendo el RGPD y la LSSI.',
       ] },
-      { n: '18', titulo: 'Responsabilidad', texto: [
-        'DKitchen responde de prestar el servicio con diligencia profesional. Salvo dolo o culpa grave, su responsabilidad total se limita a lo pagado por el Licenciado en los 12 meses anteriores al hecho. Ninguna parte responde del lucro cesante ni de fallos de terceros ajenos a su control.',
+      { n: '18', titulo: 'Duración y fin', texto: [
+        '18.1. Duración.',
+        '• La licencia vitalicia es indefinida.',
+        '• La licencia Pro se renueva cada mes hasta su cancelación.',
+        '18.2. Fin del contrato.',
+        '• El Licenciado puede terminarlo cuando quiera, con un aviso por escrito. Se liquidan las cantidades devengadas hasta ese momento.',
+        '• Cualquiera de las partes puede resolverlo por un incumplimiento grave de la otra que no se corrija en los 15 días siguientes al aviso, salvo lo previsto en la cláusula 11.5.',
+        '18.3. Al terminar, el Licenciado deja de usar la Plataforma y la marca, y se aplican las cláusulas 12.3 y 13.',
       ] },
-      { n: '19', titulo: 'Confidencialidad', texto: [
-        'Las partes guardan secreto sobre la información no pública que conozcan por este contrato (condiciones, datos de clientes, funcionamiento interno del sistema) durante el contrato y 3 años después.',
+      { n: '19', titulo: 'Responsabilidad', texto: [
+        'DKitchen responde de prestar el servicio con diligencia profesional. Salvo dolo o culpa grave:',
+        '• su responsabilidad total se limita a lo pagado por el Licenciado en los 12 meses anteriores al hecho;',
+        '• ninguna parte responde del lucro cesante ni de fallos de terceros ajenos a su control (pasarelas, proveedores de alojamiento o de comunicaciones).',
       ] },
-      { n: '20', titulo: 'Ley, tribunales y firma', texto: [
-        'Se aplica la ley española. Para cualquier controversia, las partes se someten a los juzgados del domicilio de DKitchen, salvo que el Licenciado sea consumidor, en cuyo caso será el de su domicilio. Las partes firman de forma electrónica; DKitchen guarda la aceptación con la fecha, la IP y la versión del texto.',
+      { n: '20', titulo: 'Confidencialidad, ley aplicable y firma', texto: [
+        '20.1. Las partes guardan secreto sobre la información no pública que conozcan por este contrato (condiciones, datos de clientes y funcionamiento interno del sistema) durante el contrato y los 3 años siguientes.',
+        '20.2. Se aplica la ley española. Para cualquier controversia, las partes se someten a los juzgados del domicilio de DKitchen, salvo que el Licenciado sea consumidor, en cuyo caso serán los de su domicilio.',
+        '20.3. Las partes firman de forma electrónica. DKitchen guarda la aceptación con la fecha, la IP y la versión del texto.',
+      ] },
+      { n: 'Anexo B', titulo: 'Servicios de la Plataforma', texto: [
+        '• Central (CRM, demos, propuestas con aviso de apertura, enlaces de pago, contratos y cartera);',
+        '• fábrica de apps;',
+        '• panel de cada cliente;',
+        '• IA de diseño;',
+        '• motor de vídeo;',
+        '• Academia (puesta en marcha, 8 niveles de ventas y Plan Primer Cliente);',
+        '• contenido para vender;',
+        '• IA de soporte 24/7;',
+        '• reuniones quincenales;',
+        '• soporte con una persona.',
       ] },
     ],
     anexo: [
-      { campo: 'Licenciado (nombre o razón social, NIF, domicilio)', valor: '[[desde los datos del pago]]' },
-      { campo: 'Fecha de entrega del dossier o de la reunión', valor: '[[desde la ficha en Central]]' },
-      { campo: 'Precio aplicado', valor: `${eur(LICENCIA.lanzamiento)} + IVA (lanzamiento, ${LICENCIA.diasLanzamiento} días) o ${eur(LICENCIA.normal)} + IVA` },
-      { campo: 'Comisión', valor: `${LICENCIA.comision.signatureYMarcas} % Signature y marcas · ${LICENCIA.comision.resto} % QR, Experience, extras y Auditoría · factura mensual con cargo automático` },
-      { campo: 'Meses sin comisión', valor: `${LICENCIA.mesesSinComision} desde la fecha de pago` },
-      { campo: 'Código de vendedor', valor: '[[asignado al dar de alta la licencia]]' },
+      { campo: 'Licenciado (nombre o razón social, NIF y domicilio)', valor: '[[desde la ficha del cliente]]' },
+      { campo: 'Plan', valor: '[[plan de la licencia]]' },
+      { campo: 'Precio aplicado', valor: '[[importe pagado]]' },
+      { campo: 'Plaza de los 20 primeros Pro (asesoría 1 a 1 y 2 cuotas al 50 %)', valor: '[[plaza de los 20 primeros Pro]]' },
+      { campo: 'Tarifa de uso', valor: 'La de la cláusula 5.1 para el plan contratado' },
+      { campo: 'Código del Licenciado', valor: 'El que se le asigna en el alta (figura en Central)' },
       { campo: 'Fecha de pago y de firma', valor: '[[desde Stripe y el registro de aceptación]]' },
-      { campo: 'Versión del texto', valor: 'v2.0 · 07/12/2026' },
+      { campo: 'Fin de la garantía de 15 días', valor: '[[fin de la garantía]]' },
+      { campo: 'Versión del texto', valor: 'v3.0 · 09/12/2026' },
     ],
     firmas: ['Por DKitchen', 'El Licenciado'],
   },
@@ -503,7 +610,7 @@ export function contratosDeCobro(meta: Record<string, string | undefined>): Cont
   if (['qr-menu', 'qr-upgrade', 'fundador'].includes(p)) ids.add('qr');
   else if (p === 'nucleo-operativo') ids.add('signature');
   else if (p === 'experience') ids.add('experience');
-  else if (p === 'licencia') ids.add('licencia');
+  else if (p === 'licencia' || p === 'licencia-pro') ids.add('licencia');
   else if (p === 'enlace-admin') {
     for (const sv of String(meta.servicios ?? '').split(',')) {
       if (sv === 'qr') ids.add('qr');

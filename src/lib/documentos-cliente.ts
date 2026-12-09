@@ -60,6 +60,9 @@ export async function cobroDocumentado(factura: string): Promise<CobroDocumentad
     'concepto del cobro': concepto,
     'importe pagado': `${euros(Number(f.amount_paid ?? 0))} (IVA incluido) · factura ${f.number ?? factura}`,
     'desde Stripe y el registro de aceptación': `Pagado el ${pagado}; ${acepto}`,
+    'plan de la licencia': meta.producto === 'licencia-pro' ? 'Licencia mensual Pro' : 'Licencia vitalicia',
+    'plaza de los 20 primeros Pro': meta.producto === 'licencia-pro' ? (meta.primeros_pro === '1' ? 'Sí' : 'No') : 'No aplica (licencia vitalicia)',
+    'fin de la garantía': fecha(Number(f.status_transitions?.paid_at ?? f.created) + 15 * 86400),
     'desde el registro de aceptación al pagar': `${acepto}`,
     'Carta QR / Signature / Experience, desde la ficha': contratosDeCobro(meta).filter((c) => c !== 'encargado').map((c) => contratoDe(c).titulo.replace(/^Contrato (DKitchen )?/, '')).join(' · '),
   };

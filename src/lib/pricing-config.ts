@@ -166,24 +166,39 @@ export const FUNDADOR = {
 } as const;
 
 /**
- * Licencia DKitchen · Business Box (orden maestra de Alex, 07/12/2026; dossier v14).
- * Pago único. El precio de lanzamiento vale 15 días naturales desde la entrega del dossier o la
- * reunión (fecha anotada en Central). Comisión sobre lo cobrado por el licenciado a sus clientes
- * (sin IVA), facturada una vez al mes con cargo automático; los 2 primeros meses, sin comisión.
- * Cada uno cobra en su propia pasarela: DKitchen nunca toca el dinero de los clientes.
+ * Agencia DKitchen · licencia (oferta v6 DEFINITIVA y contrato v3.0, 09/12/2026, cerradas por Alex).
+ * Precios de la licencia PÚBLICOS CON IVA INCLUIDO (21 %), redondeados al alza: la base que ingresa
+ * DKitchen nunca baja (198,34 € / 297,51 € / 61,98 €). En Stripe van con un tipo de IVA incluido.
+ * Vitalicia: pago único; lanzamiento hasta el 31/01/2027 y desde el 1/2/2027 el precio normal, sin prórrogas.
+ * Mensual Pro: 10 puntos más de reparto; los 20 primeros, 2 cuotas al 50 % y asesoría 1 a 1.
+ * DKitchen factura cada mes la tarifa de uso de la Plataforma (su parte de lo cobrado, sin IVA).
  */
 export const LICENCIA = {
-  lanzamiento: 499,
-  normal: 900,
-  diasLanzamiento: 15,
-  comision: { signatureYMarcas: 10, resto: 5 },
-  mesesSinComision: 2,
+  nombre: 'Agencia DKitchen',
+  vitalicia: { lanzamiento: 239.99, normal: 359.99, finLanzamiento: '31/01/2027' },
+  pro: { mensual: 74.99, primeros: 20, descuentoPct: 50, mesesDescuento: 2 },
+  /** Lo que se queda el licenciado (%), sin IVA. DKitchen factura el resto como tarifa de uso. */
+  reparto: {
+    vitalicia: { signatureQr: 60, marcas: 50, experienceAuditoria: 70 },
+    pro: { signatureQr: 70, marcas: 60, experienceAuditoria: 80 },
+  },
+  /** Facturación mensual (sin IVA) a partir de la cual los 10 puntos de la Pro pagan su cuota base (61,98 €). */
+  equilibrioPro: 620,
+  garantiaDias: 15,
+  cancelacionProDias: 30,
   preavisoCambiosDias: 90,
   proteccionDias: 90,
   disenoEstudio: { app: 85, conSoporte: 150, mesesSoporte: 2 },
-  marcaBlanca: 2490,
-  acompanamientoMeses: 3,
+  acompanamientoMeses: 12,
 } as const;
+
+/** Fin del precio de lanzamiento de la vitalicia: el 1/2/2027 a las 00:00 en Madrid. */
+const FIN_LANZAMIENTO_LICENCIA = Date.parse('2027-02-01T00:00:00+01:00');
+
+/** Precio vigente de la licencia vitalicia, IVA incluido (lo decide siempre el servidor). */
+export function precioVitalicia(ahora: number = Date.now()): number {
+  return ahora < FIN_LANZAMIENTO_LICENCIA ? LICENCIA.vitalicia.lanzamiento : LICENCIA.vitalicia.normal;
+}
 
 /**
  * QR físicos. Solo Etiquetas muestra precio público.

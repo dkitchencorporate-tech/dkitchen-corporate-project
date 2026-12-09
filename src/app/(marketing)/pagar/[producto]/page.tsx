@@ -192,9 +192,20 @@ export default async function Pagar({
           <div className="md:sticky md:top-28 md:self-start">
             <div className="rounded-[28px] border border-linea bg-white p-6 shadow-[0_30px_80px_-40px_rgba(62,5,21,.45)] md:p-8">
               <p className="text-sm text-niebla">{p.nombre}</p>
-              <p className="font-display mt-1 text-6xl font-semibold tracking-tight">{p.precio} €<span className="ml-2 align-middle font-sans text-base font-medium text-niebla">+ IVA</span></p>
-              <p className="mt-2 text-sm text-niebla">{p.nota}</p>
-              <p className="mt-1 text-sm text-niebla">Total con IVA (21 %): <strong className="text-tinta">{(p.precio * 1.21).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</strong></p>
+              {p.ivaIncluido ? (
+                <>
+                  <p className="font-display mt-1 text-6xl font-semibold tracking-tight">{p.precio.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €{p.mensual && <span className="ml-1 font-sans text-2xl font-medium text-niebla">/mes</span>}</p>
+                  <p className="mt-2 text-sm text-niebla">{p.nota}</p>
+                  <p className="mt-1 text-sm text-niebla">IVA (21 %) incluido. Base: <strong className="text-tinta">{(Math.round((p.precio / 1.21) * 100) / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</strong></p>
+                  {p.contrato && <a href={`/documentos/contrato?modelo=${p.contrato}`} target="_blank" rel="noopener" className="mt-3 inline-block text-sm font-semibold text-vino underline underline-offset-4">Lee el contrato antes de pagar →</a>}
+                </>
+              ) : (
+                <>
+                  <p className="font-display mt-1 text-6xl font-semibold tracking-tight">{p.precio} €<span className="ml-2 align-middle font-sans text-base font-medium text-niebla">+ IVA</span></p>
+                  <p className="mt-2 text-sm text-niebla">{p.nota}</p>
+                  <p className="mt-1 text-sm text-niebla">Total con IVA (21 %): <strong className="text-tinta">{(p.precio * 1.21).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</strong></p>
+                </>
+              )}
               {expData && (
                 <div className="mt-4 rounded-xl border border-vino/20 bg-vino/5 p-3 text-xs text-tinta">
                   <strong>Evento:</strong> {expData.formato.nombre} · {expData.aforo} plazas · {expData.fecha}
@@ -206,11 +217,14 @@ export default async function Pagar({
                 precio={p.precio}
                 boton="Pagar y empezar"
                 detalle={modelo}
+                ivaIncluido={p.ivaIncluido}
+                mensual={p.mensual}
+                etiquetaNegocio={p.etiquetaNegocio}
                 fraccionable={p.id === 'signature' && BASE_OPERATIVA.fraccionable ? { cuotas: BASE_OPERATIVA.fraccionado.cuotas, importeCuota: BASE_OPERATIVA.fraccionado.importeCuota } : undefined}
                 experience={expData ? { formato: expData.formato.slug, fecha: expData.fecha, aforo: expData.aforo, precioEntrada: expData.precioEntrada, cocina: expData.cocina } : undefined}
               />
             </div>
-            <p className="mt-5 text-center text-sm text-ceniza">¿Dudas antes de pagar? <a href={`#solicitud-${p.id === 'signature' ? 'signature' : p.id}`} className="underline hover:text-tinta">Escríbenos</a> y te respondemos.</p>
+            <p className="mt-5 text-center text-sm text-ceniza">¿Dudas antes de pagar? <a href={`#solicitud-${p.interes ?? (p.id === 'signature' ? 'signature' : p.id)}`} className="underline hover:text-tinta">Escríbenos</a> y te respondemos.</p>
           </div>
         )}
       </section>
