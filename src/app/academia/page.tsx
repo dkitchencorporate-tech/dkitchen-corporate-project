@@ -7,6 +7,7 @@ import type { Dias, DatosDinero } from '@/components/academia/EntrenadorDiario';
 import { miRuta, miLicencia } from '@/lib/licencia-cobro';
 import { QR_MENU, BASE_OPERATIVA, EXPERIENCE, LICENCIA } from '@/lib/pricing-config';
 import FirmaContrato from '@/components/academia/FirmaContrato';
+import { GuiasMiAgencia, Novedades } from '@/components/academia/GuiasYNovedades';
 import { firmarContratoAction } from './contrato-actions';
 import { contratoDe } from '@/lib/contratos';
 import { leccionesVista, DATOS_CALCULADORAS } from '@/lib/academia/lecciones';
@@ -55,7 +56,7 @@ export default async function Academia({ searchParams }: { searchParams: Promise
         {sp.firmado && <p className="rounded-2xl bg-exito/10 p-4 text-sm text-exito" role="status">Contrato firmado.{sp.correo === 'no' ? ' No se pudo enviar el PDF por correo: descárgalo con el botón de tu ruta.' : ' Te hemos enviado el PDF a tu correo.'} Empieza por la lección L1.</p>}
         {firmar
           ? <FirmaContrato contrato={{ titulo: c.titulo, version: c.version, fecha: c.fecha, partes: c.partes, clausulas: c.clausulas, anexo: c.anexo }} nombre={contrato?.nombre ?? ''} simulacion={!!contrato?.simulacion} error={sp.e} accion={firmarContratoAction} vistaPrevia={dir} />
-          : <AcademiaInicio estado={estado} lecciones={leccionesVista()} datos={DATOS_CALCULADORAS} ruta={ruta} diario={{ completos: diario.completos ?? 0, racha: diario.racha ?? 0, hoy: diario.hoy ?? 0 }} dinero={dinero}
+          : <AcademiaInicio guias={estado.licenciado ? <GuiasMiAgencia /> : null} novedades={<Novedades />} estado={estado} lecciones={leccionesVista()} datos={DATOS_CALCULADORAS} ruta={ruta} diario={{ completos: diario.completos ?? 0, racha: diario.racha ?? 0, hoy: diario.hoy ?? 0 }} dinero={dinero}
               contrato={contrato ? { firmado: !!contrato.firmado, simulacion: !!contrato.simulacion, fecha: contrato.firmado_en ?? null } : null} />}
       </div>
     </main>

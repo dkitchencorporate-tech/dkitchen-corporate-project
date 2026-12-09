@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Entrenador, { type Lanzar } from '@/components/academia/Entrenador';
 import Leccion, { type LeccionVista, type DatosCalc } from '@/components/academia/Leccion';
 import EntrenadorDiario, { type Dias, type DatosDinero } from '@/components/academia/EntrenadorDiario';
@@ -42,9 +42,13 @@ function Hito({ n, titulo, valor, ok, activo }: { n: number; titulo: string; val
   );
 }
 
-export default function AcademiaInicio({ estado, lecciones, datos, contrato, ruta, diario, dinero }: {
+const BLOQUE: Record<string, string> = { L1: 'Arranque', L2: 'Producto', L3: 'Producto', L4: 'Producto', L5: 'Calle', L6: 'Objeciones', L7: 'Calle', L8: 'Cierre' };
+
+export default function AcademiaInicio({ estado, lecciones, datos, contrato, ruta, diario, dinero, guias = null, novedades = null }: {
   estado: EstadoAcademia; lecciones: LeccionVista[]; datos: DatosCalc; contrato: Contrato;
   ruta: RutaLicencia | null; diario: Dias; dinero: DatosDinero;
+  /** 09/12: manual de Mi Agencia (solo licenciados) y consejos/novedades; vienen del servidor. */
+  guias?: ReactNode; novedades?: ReactNode;
 }) {
   const [lanzar, setLanzar] = useState<Lanzar | null>(null);
   const [leccion, setLeccion] = useState<LeccionVista | null>(null);
@@ -107,9 +111,17 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
         {contrato?.firmado && <a href="/academia/contrato-pdf" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/15">Descargar mi contrato firmado (PDF)</a>}
       </section>
 
-      <section className="space-y-3" id="lecciones">
+      <nav aria-label="Secciones de la Academia" className="sticky top-2 z-20 -mx-1 flex gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-crema/90 p-1 text-[13px] font-semibold backdrop-blur [scrollbar-width:none]">
+        {[...(guias ? [['#guias', 'Manual']] : []), ['#lecciones', 'Lecciones'], ['#tests', 'Tests'], ['#escenarios', 'Escenarios'], ['#entrenador', 'Entrenador'], ...(novedades ? [['#novedades', 'Novedades']] : [])].map(([h, t]) => (
+          <a key={h} href={h} className="shrink-0 rounded-full px-3 py-2 ring-1 ring-linea hover:bg-white">{t}</a>
+        ))}
+      </nav>
+
+      {guias}
+
+      <section className="scroll-mt-20 space-y-3" id="lecciones">
         <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="font-display text-2xl font-bold">1 · Aprende: 8 lecciones</h2>
+          <h2 className="font-display text-2xl font-bold">Aprende: 8 lecciones</h2>
           {siguiente && <button type="button" onClick={() => setLeccion(siguiente)} className="min-h-[44px] rounded-full bg-vino px-5 text-sm font-semibold text-white" data-testid="seguir-leccion">Seguir por {siguiente.id} →</button>}
         </div>
         <p className="text-sm text-niebla">Cada lección es interactiva: teoría con ejemplos reales, preguntas que se corrigen al momento, ejercicios y calculadoras con números de verdad. Para completarla hay que acertarlo todo.</p>
@@ -119,7 +131,7 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
             const candado = ok ? null : candadoDe(idx);
             return (
               <button key={l.id} type="button" disabled={!!candado} onClick={() => setLeccion(l)} className={`dk-carta flex min-h-[150px] flex-col justify-between rounded-[22px] border p-4 text-left transition enabled:hover:border-vino disabled:cursor-not-allowed ${ok ? 'border-exito/50 bg-exito/5' : candado ? 'border-linea bg-papel opacity-70' : 'border-linea bg-white'}`} data-testid={`abrir-${l.id}`}>
-                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-vino">{candado ? '🔒 ' : ''}{l.id} · {l.minutos} min · {l.pasos.length} pasos</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-vino">{candado ? '🔒 ' : ''}{l.id} · {BLOQUE[l.id] ?? ''} · {l.minutos} min</span>
                 <span className="font-display text-lg font-bold leading-snug">{l.titulo}</span>
                 <span className="text-xs text-niebla">{ok ? '✓ Completada · repasar' : candado ?? l.objetivo}</span>
               </button>
@@ -128,8 +140,8 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="font-display text-2xl font-bold">2 · Demuéstralo: tests por niveles</h2>
+      <section className="scroll-mt-20 space-y-3" id="tests">
+        <h2 className="font-display text-2xl font-bold">Demuéstralo: tests por niveles</h2>
         {!testsAbiertos && <p className="rounded-2xl bg-oro/15 p-3 text-sm">Los tests se abren al completar las 8 lecciones. Llevas {lecHechas}.</p>}
         <div className="grid gap-3 sm:grid-cols-3">
           {tests.map(({ n, x }) => (
@@ -146,8 +158,8 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h2 className="font-display text-2xl font-bold">3 · Véndelo: escenarios reales</h2>
+      <section className="scroll-mt-20 space-y-3" id="escenarios">
+        <h2 className="font-display text-2xl font-bold">Véndelo: escenarios reales</h2>
         <p className="text-sm text-niebla">Conversaciones con dueños reales. Cada respuesta tiene consecuencias; romper una regla de «lo que nunca se dice» suspende el escenario aunque el resto esté bien.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           {[...ESC.map((x) => [...x, false] as const), ...ESC_EXTRA.map((x) => [...x, true] as const)].map(([e, t, obj, extra]) => (
@@ -170,6 +182,8 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
       </section>
 
       <EntrenadorDiario inicial={diario} licenciado={lic} dinero={dinero} />
+
+      {novedades}
     </div>
   );
 }

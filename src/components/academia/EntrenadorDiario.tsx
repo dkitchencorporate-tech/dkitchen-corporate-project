@@ -172,7 +172,7 @@ export default function EntrenadorDiario({ inicial, licenciado, dinero }: { inic
 
   const hechoHoy = dias.hoy >= 10;
   return (
-    <section className="space-y-3" id="entrenador">
+    <section className="scroll-mt-20 space-y-3" id="entrenador">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 className="font-display text-2xl font-bold">Entrenador diario</h2>
         <p className="text-sm text-niebla">Racha: <b className="text-tinta">{dias.racha} {dias.racha === 1 ? 'día' : 'días'}</b> · Hoy: <b className="text-tinta">{Math.min(dias.hoy, 10)} de 10</b>{licenciado && <> · Para el certificado: <b className="text-tinta">{Math.min(dias.completos, 3)} de 3 días</b></>}</p>
