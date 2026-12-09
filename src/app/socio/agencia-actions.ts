@@ -71,3 +71,17 @@ export async function guardarPlanAction(f: FormData) {
   revalidatePath('/socio', 'layout');
   redirect(error ? `/socio/plan?e=${encodeURIComponent(error)}` : '/socio/plan?ok=plan');
 }
+
+/** Código de conducta (0142): último paso de la puesta en marcha. Guarda versión, fecha e IP. */
+export async function aceptarConductaAction(f: FormData) {
+  const jwt = await exigirSocio();
+  const { CONDUCTA_VERSION } = await import('@/lib/conducta-licencia');
+  if (f.get('acepto') !== 'si') redirect(`/socio/compromisos?e=${encodeURIComponent('Marca la casilla para aceptar.')}`);
+  const { headers } = await import('next/headers');
+  const h = await headers();
+  const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || h.get('x-real-ip') || '';
+  let error: string | null = null;
+  try { await comoCliente(jwt, (c) => c.query('SELECT dk.licencia_conducta_aceptar($1, $2)', [CONDUCTA_VERSION, ip.slice(0, 64)])); } catch (e) { error = mensaje(e); }
+  revalidatePath('/socio', 'layout');
+  redirect(error ? `/socio/compromisos?e=${encodeURIComponent(error)}` : '/socio/compromisos?ok=1');
+}

@@ -379,8 +379,8 @@ export const CONTRATOS: Contrato[] = [
     id: 'licencia',
     tipo: 'Contrato de licencia',
     titulo: 'Contrato mercantil de licencia de uso de software (SaaS) · Agencia DKitchen',
-    version: 'v3.1',
-    fecha: '09/12/2026',
+    version: 'v3.2',
+    fecha: '10/12/2026',
     estado: 'vigente',
     resumen: `Licencia de uso del software de DKitchen entre partes independientes (sin relación laboral, de agencia ni de franquicia) para comercializar y dar servicio con sus productos. Vitalicia ${eur2(LICENCIA.vitalicia.lanzamiento)} IVA incluido hasta el 31/01/2027 (después ${eur2(LICENCIA.vitalicia.normal)}) o mensual Pro ${eur2(LICENCIA.pro.mensual)}/mes IVA incluido. El Licenciado cobra y factura a sus clientes; DKitchen le factura la licencia y la tarifa de uso de la Plataforma. Garantía de ${LICENCIA.garantiaDias} días sin preguntas.`,
     partes: [
@@ -461,6 +461,9 @@ export const CONTRATOS: Contrato[] = [
         '6.4. Con la licencia estándar, el Licenciado opera utilizando las tarifas oficiales de referencia de la Plataforma y los enlaces de cobro automatizados generados desde Mi Agencia para España, garantizando así la correcta liquidación de la tarifa de uso de la Plataforma y la activación automática del servicio.',
         '• Fuera de España, se aplican las tarifas adaptadas a su país que DKitchen fije por escrito.',
         '• Las promociones que DKitchen publique en la Plataforma se aplican a todos los licenciados por igual.',
+        '6.5. Pasarela conectada. Mientras tenga clientes activos, el Licenciado mantiene su cuenta de Stripe conectada a la Plataforma. Desconectarla, cerrarla o impedir el acceso de la Plataforma sin un preaviso escrito de 30 días y sin completar el traspaso de la cláusula 6.6 es un incumplimiento grave: DKitchen puede suspender la licencia en el momento en que lo detecte y aplicar la cláusula 12.3. Los clientes del Licenciado no pierden el servicio en ningún caso.',
+        '6.6. Traspaso de los datos de cobro. Si la licencia termina, se suspende o se resuelve y DKitchen pasa a prestar el servicio a sus clientes, el Licenciado, en los 10 días siguientes a la petición de DKitchen: (a) solicita a Stripe la copia de los clientes y métodos de pago de esos clientes a la cuenta que DKitchen le indique; y (b) mientras tanto no les cobra ni cancela sus suscripciones. Si no lo hace, responde de los daños y perjuicios causados, incluida la tarifa de uso y los cobros que DKitchen deje de percibir.',
+        '6.7. Seguimiento de los cobros. Para calcular la tarifa de uso y proteger a los clientes, la Plataforma registra los cobros que ella misma crea en la cuenta del Licenciado (pagos, impagos, devoluciones, disputas y cancelaciones) y el estado de esa cuenta. No consulta ni guarda el resto de su actividad.',
       ] },
       { n: '7', titulo: 'Impago de la licencia o de la tarifa de uso', texto: [
         '7.1. Si falla el cargo de una cuota de la licencia Pro o de una factura de tarifa de uso:',
@@ -504,6 +507,7 @@ export const CONTRATOS: Contrato[] = [
         '11.3. Uso de la marca. El Licenciado solo puede usar la marca DKitchen para presentar los productos, con los materiales que DKitchen le facilita.',
         '11.4. Contenidos de los clientes. Los contenidos que cada cliente sube (su carta, su marca, sus fotos) son de ese cliente.',
         '11.5. Incumplimiento. Incumplir esta cláusula es un incumplimiento grave. Permite resolver el contrato de inmediato, sin perjuicio de las acciones legales que correspondan.',
+        '11.6. No captación. Mientras tenga la licencia y durante los 12 meses siguientes a su fin, el Licenciado no ofrece a los clientes que consiguió con la Plataforma productos que compitan con los de DKitchen, ni les induce a dejar la Plataforma. Incumplirla es un incumplimiento grave y se aplica la cláusula 11.5.',
       ] },
       { n: '12', titulo: 'Cancelación de la licencia mensual Pro y protección de la cartera', texto: [
         '12.1. Cancelación. El Licenciado puede cancelar la licencia Pro cuando quiera, desde Mi Agencia o por escrito. La cancelación tiene efecto al final del mes ya pagado.',
@@ -511,7 +515,7 @@ export const CONTRATOS: Contrato[] = [
         '• (a) reactivarla sin perder nada;',
         '• (b) pasarse a la licencia vitalicia, pagando su precio vigente, y conservar su cartera con el reparto de la vitalicia;',
         '• (c) traspasar su cartera a otro licenciado autorizado por DKitchen, según la cláusula 14.',
-        '12.3. Si no elige ninguna opción, o si la licencia se resuelve por impago o incumplimiento:',
+        '12.3. Si no elige ninguna opción, o si la licencia se suspende o se resuelve por impago o incumplimiento:',
         '• DKitchen pasa a prestar directamente el servicio a esos clientes, para que ninguno se quede sin él, y a facturárselo;',
         '• el Licenciado no tiene derecho a indemnización;',
         '• el Licenciado cobra lo que ya le hubieran pagado sus clientes por los periodos anteriores.',
@@ -549,7 +553,8 @@ export const CONTRATOS: Contrato[] = [
         '18.2. Fin del contrato.',
         '• El Licenciado puede terminarlo cuando quiera, con un aviso por escrito. Se liquidan las cantidades devengadas hasta ese momento.',
         '• Cualquiera de las partes puede resolverlo por un incumplimiento grave de la otra que no se corrija en los 15 días siguientes al aviso, salvo lo previsto en la cláusula 11.5.',
-        '18.3. Al terminar, el Licenciado deja de usar la Plataforma y la marca, y se aplican las cláusulas 12.3 y 13.',
+        '18.3. Al terminar, el Licenciado deja de usar la Plataforma y la marca, y se aplican las cláusulas 6.6, 11.6, 12.3 y 13.',
+        '18.4. Código de conducta. Antes de su primera alta, el Licenciado acepta el Código de conducta del Licenciado, anexo a este contrato y disponible en todo momento en Mi Agencia. Su incumplimiento se trata según la gravedad que allí se indica (aviso, suspensión, resolución del contrato y aplicación de la cláusula 12.3), sin perjuicio de la indemnización de daños y perjuicios y de las acciones legales que correspondan.',
       ] },
       { n: '19', titulo: 'Responsabilidad', texto: [
         'DKitchen responde de prestar el servicio con diligencia profesional. Salvo dolo o culpa grave:',

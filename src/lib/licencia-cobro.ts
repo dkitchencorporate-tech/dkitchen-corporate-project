@@ -55,6 +55,8 @@ export interface RutaLicencia {
   cobro: boolean; prueba: boolean; fiscal: boolean; lecciones: number; tests: number; escenarios: number;
   repaso: { completos: number; racha: number; hoy: number };
   certificada_en: string | null; certificada_por: string | null; activa: boolean; habilitada: boolean;
+  /** 0142: Código de conducta aceptado (último paso) y suspensión de la licencia. */
+  conducta?: boolean; conducta_version?: string | null; suspendida?: boolean; suspension_motivo?: string | null;
 }
 
 /** La ruta del licenciado con sesión (y sella el certificado si ya lo cumple todo). null = no es licenciado. */

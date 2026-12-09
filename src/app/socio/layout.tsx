@@ -35,6 +35,7 @@ export default async function SocioLayout({ children }: { children: React.ReactN
             <Link href="/socio/kit" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Kit de venta{candado}</Link>
             <Link href="/academia" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Academia</Link>
             <Link href="/socio/soporte" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Soporte</Link>
+            <Link href="/socio/compromisos" className="shrink-0 rounded-full px-3 py-2 font-medium hover:bg-papel">Compromisos</Link>
             <div className="hidden sm:block"><MenuSocio cuenta={{ nombre: yo?.nombre || 'Licenciado', email: yo?.email ?? '' }} /></div>
           </nav>
         </div>

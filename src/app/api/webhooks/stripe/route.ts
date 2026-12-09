@@ -21,6 +21,7 @@ import { crearProyecto, type AltaProyecto } from '@/lib/proyectos';
 import { darAccesoExperience } from '@/lib/acceso-experience';
 import { darAccesoLicencia, enviarBienvenidaLicencia } from '@/lib/acceso-licencia';
 import { enviarEnlaceDeContrasena } from '@/lib/neon-auth';
+import { registrarDesconexion, registrarEstadoCuenta, registrarEventoCobro } from '@/lib/vigilancia-licencias';
 import { enviarBienvenidaQr } from '@/lib/bienvenida';
 
 export const runtime = 'nodejs';
@@ -87,11 +88,28 @@ export async function POST(request: Request) {
       .catch((e) => { console.error('Licencia: no se pudo comprobar la cuenta del evento', e); return null; });
     if (esLicencia === null) return NextResponse.json({ error: 'Base no disponible' }, { status: 500 });
     if (!esLicencia) return NextResponse.json({ recibido: true, ignorado: 'cuenta que no es de un licenciado' });
-    // Stripe le habilita o le para los cobros: «cobro listo» sigue a charges_enabled.
+    // 0142: desconectó su Stripe de la Plataforma → licencia suspendida, incidencia grave y avisos (sus clientes siguen).
+    if (evento.type === 'account.application.deauthorized') {
+      await registrarDesconexion(cuenta, 'aviso de Stripe').catch((e) => console.error('Vigilancia: no se pudo registrar la desconexión', e));
+      return NextResponse.json({ recibido: true });
+    }
+    // Stripe le habilita o le para los cobros: «cobro listo» sigue a charges_enabled (0142: si se la para, incidencia).
     if (evento.type === 'account.updated') {
-      await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_marcar_cobro($1, $2)', [cuenta, o?.charges_enabled === true && o?.details_submitted === true]))
+      const antes = evento.data?.previous_attributes?.charges_enabled === true ? true : null;
+      await registrarEstadoCuenta(cuenta, o?.charges_enabled === true && o?.details_submitted === true, antes)
         .catch((e) => console.error('Licencia: no se pudo anotar el estado de cobro', e));
       return NextResponse.json({ recibido: true });
+    }
+    // 0142: una disputa en su cuenta se anota siempre (el contrato le obliga a avisar); una devolución, si el cobro es nuestro.
+    if (evento.type === 'charge.dispute.created') {
+      await registrarEventoCobro(cuenta, 'disputa', String(o.id), null, Number(o.amount ?? 0)).catch((e) => console.error('Vigilancia: disputa no anotada', e));
+    }
+    if (evento.type === 'charge.refunded') {
+      const factura = typeof o.invoice === 'string' ? o.invoice : null;
+      const nuestro = !!o.metadata?.producto || (!!factura && await comoAprovisionamiento(async (c) =>
+        (await c.query<{ v: boolean }>('SELECT dk.licencia_emitido_valido($1, $2) AS v', [cuenta, [factura]])).rows[0]?.v === true).catch(() => false));
+      if (nuestro) await registrarEventoCobro(cuenta, 'devuelto', String(o.id), String(o.billing_details?.name ?? o.receipt_email ?? ''), Number(o.amount_refunded ?? 0))
+        .catch((e) => console.error('Vigilancia: devolución no anotada', e));
     }
     const m = { ...(o?.metadata ?? {}), ...(o?.parent?.subscription_details?.metadata ?? {}) } as Record<string, string>;
     if (!m.producto && !o?.metadata?.suscripcion) return NextResponse.json({ recibido: true, ignorado: 'cobro ajeno del licenciado' });
@@ -106,11 +124,22 @@ export async function POST(request: Request) {
       if (valido === null) return NextResponse.json({ error: 'Base no disponible' }, { status: 500 });
       if (!valido) {
         if (evento.type === 'invoice.paid') {
+          await comoAprovisionamiento((c) => c.query('SELECT dk.licencia_cobro_no_emitido($1, $2, $3, $4)',
+            [cuenta, String(o.id), String(o.customer_name ?? o.customer_email ?? ''), Number(o.amount_paid ?? 0)])).catch(() => {});
           await enviarCorreoInterno(`LICENCIADO: cobro NO emitido por la Plataforma (${cuenta})`,
             `<p>En la cuenta ${escaparHtml(cuenta)} se ha pagado la factura ${escaparHtml(String(o.number ?? o.id))} con metadata de producto «${escaparHtml(m.producto ?? '')}», pero no la creó la Plataforma. No se ha dado ningún alta. Revísalo en Central → Licenciados.</p>`).catch(() => {});
         }
         return NextResponse.json({ recibido: true, ignorado: 'cobro no emitido por la Plataforma' });
       }
+    }
+    // 0142: quién paga y quién no (solo cobros de la Plataforma, ya validados arriba).
+    const clienteEv = String(o.customer_name ?? o.customer_email ?? o.customer ?? '');
+    if (evento.type === 'invoice.paid' && Number(o.amount_paid ?? 0) > 0 && m.producto !== 'prueba-cobro') {
+      await registrarEventoCobro(cuenta, 'pagado', String(o.id), clienteEv, Number(o.amount_paid)).catch((e) => console.error('Vigilancia: pago no anotado', e));
+    } else if (evento.type === 'invoice.payment_failed') {
+      await registrarEventoCobro(cuenta, 'fallido', String(o.id), clienteEv, Number(o.amount_due ?? 0)).catch((e) => console.error('Vigilancia: impago no anotado', e));
+    } else if (evento.type === 'customer.subscription.deleted') {
+      await registrarEventoCobro(cuenta, 'cancelada', String(o.id), clienteEv, null).catch((e) => console.error('Vigilancia: cancelación no anotada', e));
     }
     if (evento.type === 'invoice.paid' && Number(o.amount_paid ?? 0) > 0) {
       const total = Number(o.total ?? 0);

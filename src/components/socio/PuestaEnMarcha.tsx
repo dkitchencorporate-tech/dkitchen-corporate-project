@@ -22,9 +22,10 @@ export default function PuestaEnMarcha({ ruta, zona }: { ruta: RutaLicencia; zon
   const cobroOk = ruta.cobro && ruta.prueba;
   const certOk = !!ruta.certificada_en;
   const fiscalOk = !!ruta.fiscal;
-  const quedan = [cobroOk, fiscalOk, certOk].filter((x) => !x).length;
+  const conductaOk = !!ruta.conducta;
+  const quedan = [cobroOk, fiscalOk, certOk, conductaOk].filter((x) => !x).length;
   // El primer paso sin hacer es «el siguiente»; los demás se pueden adelantar en cualquier orden.
-  const siguiente = !cobroOk ? 2 : !fiscalOk ? 3 : !certOk ? 4 : 0;
+  const siguiente = !cobroOk ? 2 : !fiscalOk ? 3 : !certOk ? 4 : !conductaOk ? 5 : 0;
   const titular = quedan === 0 ? 'Todo listo: estamos activando tu agencia'
     : quedan === 1 ? 'Te queda un paso para tu primera alta'
     : `Estás a ${quedan} pasos de tu primera alta`;
@@ -37,8 +38,12 @@ export default function PuestaEnMarcha({ ruta, zona }: { ruta: RutaLicencia; zon
         contratos de tus clientes salgan con tus datos y llegar a cada visita sabiendo qué decir. Al completarlos se abren solas
         las altas, tu enlace y tu QR, Prospección y el Kit de venta.
       </p>
-      {!ruta.activa && <p className="mt-3 rounded-2xl bg-oro/15 px-4 py-3 text-sm text-white ring-1 ring-oro/40">Tu licencia está en pausa en este momento. Escríbenos desde el Buzón y lo revisamos contigo.</p>}
-      <ol className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {!ruta.activa && <p className="mt-3 rounded-2xl bg-oro/15 px-4 py-3 text-sm text-white ring-1 ring-oro/40">
+        {ruta.suspendida
+          ? <>Tu licencia está suspendida{ruta.suspension_motivo ? `: ${ruta.suspension_motivo.charAt(0).toLowerCase()}${ruta.suspension_motivo.slice(1)}` : ''}. Tus clientes siguen con su servicio. Escríbenos desde el Buzón y lo revisamos contigo.</>
+          : 'Tu licencia está en pausa en este momento. Escríbenos desde el Buzón y lo revisamos contigo.'}
+      </p>}
+      <ol className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
         <Paso n={1} titulo="Tu acceso seguro" ok activo={false}>
           <span className="block">Tu cuenta ya está protegida con contraseña y verificación en dos pasos.</span>
         </Paso>
@@ -58,6 +63,10 @@ export default function PuestaEnMarcha({ ruta, zona }: { ruta: RutaLicencia; zon
           <span className="block pt-1">{ruta.lecciones} de 8 lecciones · {ruta.tests} de 3 tests</span>
           <span className="block">{ruta.escenarios} de 8 escenarios · {Math.min(ruta.repaso.completos, 3)} de 3 días de Entrenador</span>
           {!certOk && <Link href="/academia" className={enlace}>{ruta.lecciones ? 'Seguir en la Academia →' : 'Empezar la Academia →'}</Link>}
+        </Paso>
+        <Paso n={5} titulo="Tus compromisos como licenciado" tiempo="5 min" ok={conductaOk} activo={siguiente === 5}>
+          <span className="block">El último paso: los 12 compromisos que protegen a tus clientes, tu trabajo y la Plataforma. Los lees y los aceptas, y se abren tus altas.</span>
+          <Link href="/socio/compromisos" className={enlace}>{conductaOk ? 'Consultarlos →' : siguiente === 5 ? 'Leer y aceptar →' : 'Leerlos ya →'}</Link>
         </Paso>
       </ol>
     </section>
