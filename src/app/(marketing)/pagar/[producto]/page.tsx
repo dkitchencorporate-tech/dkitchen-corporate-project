@@ -206,7 +206,7 @@ export default async function Pagar({
             </div>
           </div>
         ) : (
-          <div className="md:sticky md:top-28 md:self-start">
+          <div className={p.tarifas ? 'md:self-start' : 'md:sticky md:top-28 md:self-start'} data-pago>
             <div className="rounded-[28px] border border-linea bg-white p-6 shadow-[0_30px_80px_-40px_rgba(62,5,21,.45)] md:p-8">
               <p className="text-sm text-niebla">{p.nombre}</p>
               {p.ivaIncluido ? (
@@ -218,7 +218,7 @@ export default async function Pagar({
                 </>
               ) : (
                 <>
-                  <p className="font-display mt-1 text-6xl font-semibold tracking-tight">{precio.toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions)} €<span className="ml-2 align-middle font-sans text-base font-medium text-niebla">{p.mensual ? '/mes ' : ''}+ IVA</span></p>
+                  <p className="font-display mt-1 text-6xl font-semibold tracking-tight">{precio.toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions)} €<span className="ml-2 align-middle font-sans text-base font-medium tracking-normal text-niebla">{p.mensual ? '/mes ' : ''}+ IVA</span></p>
                   <p className="mt-2 text-sm text-niebla">{p.nota}</p>
                   <p className="mt-1 text-sm text-niebla">Total con IVA (21 %): <strong className="text-tinta">{(precio * 1.21).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}{p.mensual ? ' al mes' : ''}</strong></p>
                 </>

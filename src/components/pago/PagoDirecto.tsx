@@ -145,7 +145,7 @@ export default function PagoDirecto({
       <button type="submit" disabled={estado === 'enviando'} aria-busy={estado === 'enviando'} className="mt-1 rounded-full bg-vino px-7 py-4 text-[16px] font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60">
         {estado === 'enviando' ? 'Abriendo el pago seguro…' : ivaIncluido
           ? `${boton} · ${precio.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €${mensual ? '/mes' : ''} (IVA incl.)`
-          : `${boton} · ${(fraccionable && enCuotas ? fraccionable.importeCuota : precio).toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions)} €${mensual ? '/mes' : ''} + IVA${fraccionable && enCuotas ? ' hoy' : ''}`}
+          : `${boton} · ${(fraccionable && enCuotas ? fraccionable.importeCuota : precio).toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions)} €${mensual ? '/mes' : ''} + IVA${fraccionable && enCuotas ? ' hoy' : ''}`}
       </button>
       <p className="text-center text-xs text-ceniza">Pagas en la página segura de Stripe. Al confirmarse te llegan el contrato y la factura.</p>
     </form>
