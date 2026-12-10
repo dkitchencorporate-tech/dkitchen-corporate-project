@@ -50,7 +50,7 @@ function Linea({ p, cat, oferta = false }: { p: Precio; cat: Cat; oferta?: boole
       <div className="flex items-baseline justify-between gap-2 sm:block sm:text-right">
         <p className={`whitespace-nowrap text-[13px] tabular-nums min-[390px]:text-sm ${oferta ? 'text-white/65' : 'text-pizarra'}`}>Cobras {p.desde && 'desde '}{p.antes && <><s className="opacity-70"><span className="sr-only">antes </span>{p.antes}</s>{' '}</>}<strong className={`whitespace-nowrap ${oferta ? 'text-white' : 'text-tinta'}`}>{eur(p.n)}{u}</strong></p>
         <motion.p key={pct} initial={{ opacity: 0.3, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: CURVA }}
-          className={`font-display whitespace-nowrap text-xl font-semibold leading-tight tabular-nums min-[390px]:text-2xl sm:mt-0.5 sm:text-[28px] ${oferta ? 'text-oro' : 'text-vino'}`}><span className="sr-only">Te quedas </span>{eur(de(p.n))}<span className="text-xs font-medium sm:text-sm">{u}</span></motion.p>
+          className={`font-display whitespace-nowrap text-lg font-semibold leading-tight tabular-nums min-[390px]:text-2xl sm:mt-0.5 sm:text-[28px] ${oferta ? 'text-oro' : 'text-vino'}`}><span className="sr-only">Te quedas </span>{eur(de(p.n))}<span className="text-xs font-medium sm:text-sm">{u}</span></motion.p>
       </div>
     </li>
   );
