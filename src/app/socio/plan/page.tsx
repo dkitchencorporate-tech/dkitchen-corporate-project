@@ -27,8 +27,7 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ s
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Mi Agencia · Plan</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">Tu plan de la semana</h1>
+        <h1 className="font-display text-3xl font-semibold">Tu plan de la semana</h1>
         <p className="mt-1 max-w-2xl text-sm text-pizarra">Tú decides tu ritmo. Lo que cuenta es que sea constante: pocas visitas cada día venden más que muchas un solo día.</p>
       </header>
       <Avisos e={sp.e} ok={sp.ok} textoOk="Objetivo guardado." />

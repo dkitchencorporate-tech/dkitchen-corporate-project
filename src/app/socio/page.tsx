@@ -30,10 +30,9 @@ export default async function SocioInicio({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Hola, {ficha.nombre.split(' ')[0]}</p>
-        <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">Tus clientes</h1>
+        <h1 className="font-display text-3xl font-semibold">Tus clientes</h1>
       </div>
-      {cerrado && ruta ? <PuestaEnMarcha ruta={ruta} /> : <AltaLocal sitio={SITIO} codigo={ficha.codigo} cobro={licencia ? licencia.cobro_listo : null} />}
+      {cerrado && ruta ? <PuestaEnMarcha ruta={ruta} zona="Altas de clientes" /> : <AltaLocal sitio={SITIO} codigo={ficha.codigo} cobro={licencia ? licencia.cobro_listo : null} />}
 
       {e === 'permiso' && <p className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">Ese local no es tuyo o su dueño te ha retirado el permiso de edición.</p>}
 

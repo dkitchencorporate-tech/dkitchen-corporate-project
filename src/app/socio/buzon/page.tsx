@@ -13,8 +13,7 @@ export default async function BuzonSocio({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Mi Agencia · Cuenta</p>
-        <h1 className="font-display mt-2 text-3xl font-semibold">Buzón Agente DK</h1>
+        <h1 className="font-display text-3xl font-semibold">Buzón Agente DK</h1>
         <p className="mt-1 text-sm text-niebla">Ideas, fallos que encuentres, preguntas o casos especiales que necesiten aprobación de DKitchen (montaje gratis, piloto de Experience, varios locales), con capturas o vídeos. Lo atiende Agente DK y dirección.</p>
       </header>
       <BuzonVista mensajes={mensajes} esAdmin={false} escribir={escribirBuzonSocioAction} ok={sp.ok === '1'} error={sp.e} />

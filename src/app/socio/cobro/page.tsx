@@ -58,8 +58,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Tu cobro</p>
-        <h1 className="mt-1 text-2xl font-bold sm:text-3xl">Cobras tú, con tu pasarela y a tu nombre</h1>
+        <h1 className="font-display text-3xl font-semibold">Cobras tú, con tu pasarela y a tu nombre</h1>
         <p className="mt-2 max-w-2xl text-sm text-pizarra">Tus clientes te pagan a ti: el dinero entra en tu cuenta y la factura sale con tus datos. DKitchen nunca toca ese dinero; cada mes te factura solo la tarifa de uso de la Plataforma sobre lo que hayas cobrado. Y lo que cada restaurante vende a sus clientes lo cobra él, en su propia pasarela: tú nunca cobras por un restaurante.</p>
       </div>
 

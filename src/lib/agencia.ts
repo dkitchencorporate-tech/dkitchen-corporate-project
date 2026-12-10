@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { comoCliente } from '@/lib/db';
 
 /**
@@ -43,9 +44,9 @@ export const sumarDias = (fecha: string, n: number) => {
   const d = new Date(`${fecha}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
 };
 
-export async function agenciaHoy(jwt: string): Promise<Dia | null> {
-  return comoCliente(jwt, async (c) => (await c.query<{ v: Dia | null }>('SELECT dk.agencia_hoy() AS v')).rows[0]?.v ?? null);
-}
+/** Una sola lectura por página: la usan el menú (avisos) y la pantalla. */
+export const agenciaHoy = cache(async (jwt: string): Promise<Dia | null> =>
+  comoCliente(jwt, async (c) => (await c.query<{ v: Dia | null }>('SELECT dk.agencia_hoy() AS v')).rows[0]?.v ?? null));
 
 export async function misTareas(jwt: string, desde: string | null = null, hasta: string | null = null): Promise<Tarea[]> {
   return comoCliente(jwt, async (c) => (await c.query<{ v: Tarea[] }>('SELECT dk.agencia_tareas_mias($1::date, $2::date) AS v', [desde, hasta])).rows[0]?.v ?? []);

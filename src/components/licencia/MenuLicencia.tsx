@@ -50,7 +50,7 @@ export default function MenuLicencia({ volver = '/emprende' }: { volver?: string
   const a = (id: string) => (enLanding ? `#${id}` : `/emprende#${id}`);
   return (
     <header className={`pointer-events-none fixed inset-x-0 top-0 z-[100] px-3 text-white transition-[padding] duration-500 ${compacto ? 'pt-2.5' : 'pt-4 md:pt-6'}`}>
-      <div className={`pointer-events-auto relative mx-auto flex items-center justify-between gap-3 rounded-full border border-white/15 bg-noche/80 pl-5 pr-2 shadow-[0_18px_50px_-12px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.08)] backdrop-blur-xl transition-all duration-500 ${compacto ? 'max-w-[1060px] py-1.5' : 'max-w-[1140px] py-2'}`}>
+      <div className={`pointer-events-auto relative mx-auto flex items-center justify-between gap-3 rounded-full border border-white/15 bg-noche/90 pl-5 pr-2 shadow-[0_18px_50px_-12px_rgba(0,0,0,.6),inset_0_1px_0_rgba(255,255,255,.08)] backdrop-blur-xl transition-all duration-500 ${compacto ? 'max-w-[1060px] py-1.5' : 'max-w-[1140px] py-2'}`}>
         <Link href={volver} className="shrink-0 whitespace-nowrap font-display text-[17px] font-bold tracking-tight md:text-lg" onClick={() => setAbierto(false)}>
           Agencia D<span className="text-oro">Kitchen</span>
         </Link>

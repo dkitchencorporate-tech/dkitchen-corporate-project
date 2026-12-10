@@ -35,8 +35,7 @@ export default async function KitVenta() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Kit de venta</p>
-        <h1 className="font-display mt-2 text-3xl font-semibold md:text-4xl">Cómo vender DKitchen en calle</h1>
+        <h1 className="font-display text-3xl font-semibold">Cómo vender DKitchen en calle</h1>
         <p className="mt-1 text-sm text-niebla">Precios siempre los de esta página (sin IVA, el 21 % va aparte). No prometas descuentos ni condiciones que no estén aquí.</p>
       </div>
 

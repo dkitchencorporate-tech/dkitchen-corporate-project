@@ -118,3 +118,16 @@ body:has([data-mundo="licencia"]) .mundo-hosteleria { display: none !important; 
 /* Web dual (07/12/2026): con el enlace de un licenciado (?v=CODIGO) no se ve nada de licencias. */
 html[data-vendedor] .solo-dk,
 html[data-vendedor] a[href*="wa.me/34622652659"] { display: none !important; }
+
+/* Mi Agencia (10/12): cajón del menú, cambio de paso y barras del panel */
+.dk-cajon { animation: dk-cajon .32s cubic-bezier(.22, 1, .36, 1) both; }
+.dk-velo { animation: dk-velo .25s ease both; }
+.dk-paso { animation: dk-paso .4s cubic-bezier(.22, 1, .36, 1) both; }
+.dk-barra { transform-origin: bottom; animation: dk-barra .8s cubic-bezier(.22, 1, .36, 1) both; }
+.dk-barra-h { transform-origin: left; animation: dk-barra-h .8s cubic-bezier(.22, 1, .36, 1) both; }
+@keyframes dk-cajon { from { transform: translateX(-100%); } }
+@keyframes dk-velo { from { opacity: 0; } }
+@keyframes dk-paso { from { opacity: 0; transform: translateY(10px); } }
+@keyframes dk-barra { from { transform: scaleY(0); } }
+@keyframes dk-barra-h { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .dk-cajon, .dk-velo, .dk-paso, .dk-barra, .dk-barra-h { animation: none; } }

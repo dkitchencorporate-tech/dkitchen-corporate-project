@@ -112,7 +112,7 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
         {contrato?.firmado && <a href="/academia/contrato-pdf" className="mt-4 inline-flex min-h-[44px] items-center rounded-full bg-white/10 px-4 text-sm font-semibold text-white ring-1 ring-white/20 hover:bg-white/15">Descargar mi contrato firmado (PDF)</a>}
       </section>
 
-      <nav aria-label="Secciones de la Academia" className="sticky top-2 z-20 -mx-1 flex gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-crema/90 p-1 text-[13px] font-semibold backdrop-blur [scrollbar-width:none]">
+      <nav aria-label="Secciones de la Academia" className={`sticky ${ruta ? 'top-16 lg:top-2' : 'top-2'} z-20 -mx-1 flex gap-1 overflow-x-auto whitespace-nowrap rounded-full bg-crema/90 p-1 text-[13px] font-semibold backdrop-blur [scrollbar-width:none]`}>
         {[...(guias ? [['#guias', 'Manual']] : []), ['#lecciones', 'Lecciones'], ['#tests', 'Tests'], ['#escenarios', 'Escenarios'], ['#entrenador', 'Entrenador'], ...(novedades ? [['#novedades', 'Novedades']] : [])].map(([h, t]) => (
           <a key={h} href={h} className="shrink-0 rounded-full px-3 py-2 ring-1 ring-linea hover:bg-white">{t}</a>
         ))}

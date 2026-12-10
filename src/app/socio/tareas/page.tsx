@@ -24,8 +24,7 @@ export default async function Tareas({ searchParams }: { searchParams: Promise<{
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Mi Agencia · Tareas</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">Tus tareas</h1>
+        <h1 className="font-display text-3xl font-semibold">Tus tareas</h1>
         <p className="mt-1 max-w-2xl text-sm text-pizarra">Todo lo que no es una visita de la ruta: llevar una demo, llamar a un proveedor, preparar una reunión. Solo las ves tú.</p>
       </header>
       <Avisos e={sp.e} ok={sp.ok} textoOk="Tarea guardada." />

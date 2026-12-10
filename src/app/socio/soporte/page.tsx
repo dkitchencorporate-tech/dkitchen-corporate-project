@@ -10,8 +10,7 @@ export default async function Soporte() {
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Mi Agencia · Soporte</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">Tu asistente</h1>
+        <h1 className="font-display text-3xl font-semibold">Tu asistente</h1>
         <p className="mt-1 max-w-2xl text-sm text-pizarra">
           Responde con lo que enseña la Academia, las condiciones de tu licencia y el estado de tu cuenta. Precios especiales,
           otra pasarela, devoluciones o un cliente con un problema técnico: eso lo aprueba DKitchen, y el asistente te lo dirá.

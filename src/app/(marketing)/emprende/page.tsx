@@ -100,7 +100,7 @@ export default function PaginaAgencia() {
       {/* 1 · Portada */}
       <section className="relative overflow-hidden bg-noche pb-24 pt-36 text-white md:pb-32 md:pt-44">
         <FondoVivo />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 md:px-8 lg:grid-cols-[1.12fr_1fr]">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 md:px-8 lg:grid-cols-[1.12fr_1fr] lg:items-start">
           <div>
             <Aparecer><p className="inline-block rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-white/80 backdrop-blur"><span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-vino align-middle" /><strong className="font-semibold text-white">Agencia DKitchen</strong> · Licencia para vender apps a restaurantes</p></Aparecer>
             <TextoRevelado como="h1" texto="Monta tu agencia de apps para restaurantes, sin programar." className="font-display mt-6 text-[40px] font-semibold leading-[0.98] sm:text-7xl lg:text-[76px]" />

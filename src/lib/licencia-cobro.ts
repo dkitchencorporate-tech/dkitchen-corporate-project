@@ -1,4 +1,5 @@
 import 'server-only';
+import { cache } from 'react';
 import { comoAprovisionamiento, comoCliente } from '@/lib/db';
 import { stripe } from '@/lib/payments/stripe';
 
@@ -60,9 +61,11 @@ export interface RutaLicencia {
 }
 
 /** La ruta del licenciado con sesión (y sella el certificado si ya lo cumple todo). null = no es licenciado. */
-export async function miRuta(jwt: string): Promise<RutaLicencia | null> {
-  return comoCliente(jwt, async (c) => (await c.query<{ r: RutaLicencia | null }>('SELECT dk.licencia_mi_ruta() AS r')).rows[0]?.r ?? null);
-}
+export const miRuta = cache(async (jwt: string): Promise<RutaLicencia | null> =>
+  comoCliente(jwt, async (c) => (await c.query<{ r: RutaLicencia | null }>('SELECT dk.licencia_mi_ruta() AS r')).rows[0]?.r ?? null));
+
+/** La licencia para pintar (menú, panel y cuenta): una sola lectura por página. Cobro usa miLicencia, que relee al volver de Stripe. */
+export const miLicenciaVista = cache(miLicencia);
 
 /** Para las zonas cerradas: la ruta si es un licenciado que aún no puede vender; null si puede pasar. */
 export async function rutaSiBloqueada(jwt: string): Promise<RutaLicencia | null> {

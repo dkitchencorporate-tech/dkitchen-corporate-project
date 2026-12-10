@@ -29,8 +29,7 @@ export default async function Compromisos({ searchParams }: { searchParams: Prom
   return (
     <div className="space-y-6">
       <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">Mi Agencia · Compromisos</p>
-        <h1 className="font-display mt-1 text-3xl font-semibold">Tus compromisos como licenciado</h1>
+        <h1 className="font-display text-3xl font-semibold">Tus compromisos como licenciado</h1>
         <p className="mt-1 max-w-2xl text-sm text-pizarra">
           Protegen a tus clientes, tu trabajo y la Plataforma con la que trabajas. Son los mismos para todos los licenciados y forman
           parte de tu contrato de licencia (anexo, cláusula 18.4). Versión {CONDUCTA_VERSION} · {CONDUCTA_FECHA}.
