@@ -21,7 +21,7 @@ const B = BASE_OPERATIVA, M = B.mantenimiento, FS = FUNDADOR.signature, Q = QR_M
 const CUOTAS_ANO = 12 - M.mesesGratis;
 
 const Telefono = ({ children, pie }: { children: React.ReactNode; pie: string }) => (
-  <div className="mx-auto w-[220px]"><Marco>{children}</Marco><p className="mt-3 text-center text-xs text-white/55">{pie}</p></div>
+  <div className="mx-auto w-[220px] [zoom:.85] sm:[zoom:1]"><Marco>{children}</Marco><p className="mt-3 text-center text-xs text-white/55">{pie}</p></div>
 );
 
 /** La carta de demostración, en vivo: solo se carga al acercarse. */
@@ -67,7 +67,9 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
             ['Mándale la propuesta y el enlace de pago', 'Los dos salen de Mi Agencia. Puede pagar el alta de una vez o en dos pagos.'],
             ['La app se monta desde la fábrica', `DKitchen pone la técnica. El diseño lo haces tú con la IA, si superas su formación, o lo encargas al estudio por ${eur(LICENCIA.disenoEstudio.app)}.`],
           ]}
-          visual={<Telefono pie="Bokadipan, una app real hecha con Signature"><PantallaDesplazable id="bokadipan" alt="App de pedidos de Bokadipan en el móvil" /></Telefono>}>
+          visual={<Telefono pie="Bokadipan, hecha con Signature"><PantallaDesplazable id="bokadipan" alt="App de pedidos de Bokadipan en el móvil" /></Telefono>}
+          lado={<><Cuenta cat="signatureQr" titulo="Un cliente a precio normal, si sigue todo el primer año" total={B.pagoUnico + CUOTAS_ANO * M.mensual} cuenta={`${eur(B.pagoUnico)} de alta y ${CUOTAS_ANO} cuotas de ${eur(M.mensual)}. Es una suma de tarifas, no una previsión de ingresos.`} />
+          {fundador && <Cuenta cat="signatureQr" titulo="El mismo cliente, a precio Fundador" total={FS.entrada + CUOTAS_ANO * FS.mensual} cuenta={`${eur(FS.entrada)} de alta y ${CUOTAS_ANO} cuotas de ${eur(FS.mensual)}.`} />}</>}>
           <Tabla titulo="Alta, se cobra una vez" cat="signatureQr" filas={[
             { t: 'Alta en un solo pago', d: `Incluye los ${M.mesesGratis} primeros meses de cuota`, n: B.pagoUnico },
             { t: `Alta en ${B.fraccionado.cuotas} pagos`, d: `${B.fraccionado.cuotas} pagos de ${eur(B.fraccionado.importeCuota)}, con un mes entre ellos`, n: B.fraccionado.cuotas * B.fraccionado.importeCuota },
@@ -80,8 +82,6 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
             { t: 'Alta Fundador', d: 'Solo en un pago', n: FS.entrada, antes: eur(B.pagoUnico) },
             { t: 'Cuota del primer año', d: `Del mes ${M.empiezaEnMes} al ${FS.meses}; después, su tarifa normal`, n: FS.mensual, u: '/mes', antes: eur(M.mensual) },
           ]} pie="Tu porcentaje no cambia con la oferta: te quedas la misma parte de un precio más bajo." />}
-          <Cuenta cat="signatureQr" titulo="Un cliente a precio normal, si sigue todo el primer año" total={B.pagoUnico + CUOTAS_ANO * M.mensual} cuenta={`${eur(B.pagoUnico)} de alta y ${CUOTAS_ANO} cuotas de ${eur(M.mensual)}. Es una suma de tarifas, no una previsión de ingresos.`} />
-          {fundador && <Cuenta cat="signatureQr" titulo="El mismo cliente, a precio Fundador" total={FS.entrada + CUOTAS_ANO * FS.mensual} cuenta={`${eur(FS.entrada)} de alta y ${CUOTAS_ANO} cuotas de ${eur(FS.mensual)}.`} />}
         </Ficha>
 
         <Ficha id="vender-carta" n={2} cat="signatureQr" nombre="Carta digital QR" gancho="La puerta de entrada a cualquier local."
@@ -94,7 +94,13 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
             [`Cierra con el plan Local a ${eur(QR_MENU.primerMes)}`, 'Es lo que paga el primer mes, sin permanencia. Le mandas el enlace y paga desde el móvil.'],
             ['Imprime el QR y vuelve a verlo', 'El QR se imprime una sola vez. Cuando confíe en ti, le interesará la app o un evento.'],
           ]}
-          visual={<CartaViva />}>
+          visual={<CartaViva />}
+          lado={<Tabla titulo="Extras, se cobran una vez" cat="signatureQr" filas={[
+            { t: 'Puesta a punto', d: 'Se le deja la carta montada', n: SERVICIOS_QR.puestaAPunto },
+            { t: 'Puesta a punto de bienvenida', d: 'Solo si la pide justo después de su primer pago', n: SERVICIOS_QR.puestaAPuntoBienvenida, antes: eur(SERVICIOS_QR.puestaAPunto) },
+            { t: 'Idioma extra', d: 'La carta traducida, por idioma', n: SERVICIOS_QR.idiomaExtra },
+            { t: `Bono de ${SERVICIOS_QR.imagenesBonoIa} imágenes con IA`, d: `Las ${SERVICIOS_QR.imagenesGratisIa} primeras son gratis`, n: SERVICIOS_QR.bonoIa },
+          ]} />}>
           <Tabla titulo="Cuota mensual, sin permanencia" cat="signatureQr" filas={[
             { t: 'Plan Carta', d: `${topes('basico')}, en español`, n: Q.basico.mensual, u: '/mes' },
             { t: 'Plan Local, el recomendado', d: `${topes('ampliado')}. Suma pedido desde la mesa, inglés, QR con su logo y reseñas de Google`, n: Q.ampliado.mensual, u: '/mes' },
@@ -107,12 +113,6 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
           {fundador && <Oferta titulo="Precio Fundador en el plan Sala" cat="signatureQr" texto={`${eur(FUNDADOR.mensual)} al mes en lugar de ${eur(Q.sala.mensual)}, sin fecha de fin mientras siga en Sala y al corriente de pago. ${limite}`} filas={[
             { t: 'Cuota cada 3 meses', d: `Equivale a ${eur(FUNDADOR.mensual)} al mes`, n: FUNDADOR.trimestre, antes: eur(Q.sala.mensual * 3) },
           ]} />}
-          <Tabla titulo="Extras, se cobran una vez" cat="signatureQr" filas={[
-            { t: 'Puesta a punto', d: 'Se le deja la carta montada', n: SERVICIOS_QR.puestaAPunto },
-            { t: 'Puesta a punto de bienvenida', d: 'Solo si la pide justo después de su primer pago', n: SERVICIOS_QR.puestaAPuntoBienvenida, antes: eur(SERVICIOS_QR.puestaAPunto) },
-            { t: 'Idioma extra', d: 'La carta traducida, por idioma', n: SERVICIOS_QR.idiomaExtra },
-            { t: `Bono de ${SERVICIOS_QR.imagenesBonoIa} imágenes con IA`, d: `Las ${SERVICIOS_QR.imagenesGratisIa} primeras son gratis`, n: SERVICIOS_QR.bonoIa },
-          ]} />
           <Cuenta cat="signatureQr" titulo="Un cliente del plan Local, si sigue todo el primer año" total={QR_MENU.primerMes + 11 * Q.ampliado.mensual} cuenta={`Primer mes a ${eur(QR_MENU.primerMes)} y 11 cuotas de ${eur(Q.ampliado.mensual)}. Es una suma de tarifas, no una previsión de ingresos.`} />
         </Ficha>
 
@@ -146,7 +146,9 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
             ['Cobra la tarifa del evento', 'Es fija y la conoce desde el principio. El presupuesto de anuncios lo pone el local.'],
             ['Propón la siguiente fecha', 'Repetir le cuesta menos, y tú vuelves a cobrar tu parte.'],
           ]}
-          visual={<div className="mx-auto grid max-w-[400px] grid-cols-2 gap-3"><Cartel slug="noche-de-maridaje" alt="Noche de maridaje" /><Cartel slug="mesa-del-chef" alt="Mesa del chef" className="translate-y-6" /><Cartel slug="brunch-de-domingo" alt="Brunch de domingo" /><Cartel slug="afterwork-con-musica" alt="Afterwork con música" className="translate-y-6" /><div className="h-6" /></div>}>
+          visual={<div className="mx-auto grid max-w-[400px] grid-cols-2 gap-3"><Cartel slug="noche-de-maridaje" alt="Noche de maridaje" /><Cartel slug="mesa-del-chef" alt="Mesa del chef" className="translate-y-6" /><Cartel slug="brunch-de-domingo" alt="Brunch de domingo" /><Cartel slug="afterwork-con-musica" alt="Afterwork con música" className="translate-y-6" /><div className="h-6" /></div>}
+          lado={<><Cuenta cat="experienceAuditoria" titulo="Un local que hace un evento y lo repite dos veces" total={X.primeraVez.precio + 2 * X.reuso.precio} cuenta={`${eur(X.primeraVez.precio)} del primero y ${eur(X.reuso.precio)} por cada repetición. Es una suma de tarifas, no una previsión de ingresos.`} />
+          <a href="#experience" className="mt-6 inline-flex min-h-[44px] items-center font-semibold text-vino underline underline-offset-4">Ver los 7 formatos y cómo se montan</a></>}>
           <Tabla titulo="Precio normal, por evento" cat="experienceAuditoria" filas={[
             { t: 'Primer evento', d: 'Cliente nuevo, cualquiera de los 7 formatos', n: X.primeraVez.precio },
             { t: 'Evento nuevo', d: 'Ya hizo uno y quiere otro formato', n: X.nuevoEvento.precio },
@@ -156,8 +158,6 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
             { t: 'Primer evento con Carta QR activa', d: 'Para quien ya te paga la carta', n: X.primeraParaClienteQr.precio, antes: eur(X.primeraVez.precio) },
             { t: 'Repetir, cliente habitual', d: 'Con más de 2 eventos ya hechos', n: X.reusoFidelizado.precio, antes: eur(X.reuso.precio) },
           ]} />
-          <Cuenta cat="experienceAuditoria" titulo="Un local que hace un evento y lo repite dos veces" total={X.primeraVez.precio + 2 * X.reuso.precio} cuenta={`${eur(X.primeraVez.precio)} del primero y ${eur(X.reuso.precio)} por cada repetición. Es una suma de tarifas, no una previsión de ingresos.`} />
-          <a href="#experience" className="mt-6 inline-flex min-h-[44px] items-center font-semibold text-vino underline underline-offset-4">Ver los 7 formatos y cómo se montan</a>
         </Ficha>
 
         <Ficha id="vender-auditoria" n={5} cat="experienceAuditoria" nombre="Auditoría de canales" gancho="El diagnóstico que abre la conversación."

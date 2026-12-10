@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CURVA, FondoVivo } from '@/components/dk/Movimiento';
 import { CUOTA_MARCA_MENSUAL, LICENCIA, miles } from '@/lib/pricing-config';
@@ -42,15 +42,15 @@ function Linea({ p, cat, oferta = false }: { p: Precio; cat: Cat; oferta?: boole
   const { pct, de } = useParte(cat);
   const u = p.u ?? '';
   return (
-    <li className="grid grid-cols-[1fr_auto] items-center gap-x-5 py-4">
+    <li className="grid items-center gap-x-5 gap-y-1.5 py-4 sm:grid-cols-[1fr_auto]">
       <div className="min-w-0">
         <p className="font-semibold leading-snug">{p.t}</p>
         {p.d && <p className={`mt-0.5 text-sm leading-snug ${oferta ? 'text-white/65' : 'text-niebla'}`}>{p.d}</p>}
       </div>
-      <div className="text-right">
-        <p className={`text-sm tabular-nums ${oferta ? 'text-white/65' : 'text-pizarra'}`}>{p.antes && <><s className="opacity-70"><span className="sr-only">antes </span>{p.antes}</s>{' '}</>}Cobras {p.desde && 'desde '}<strong className={`whitespace-nowrap ${oferta ? 'text-white' : 'text-tinta'}`}>{eur(p.n)}{u}</strong></p>
+      <div className="flex items-baseline justify-between gap-4 sm:block sm:text-right">
+        <p className={`text-[15px] tabular-nums sm:text-sm ${oferta ? 'text-white/65' : 'text-pizarra'}`}>Cobras {p.desde && 'desde '}{p.antes && <><s className="opacity-70"><span className="sr-only">antes </span>{p.antes}</s>{' '}</>}<strong className={`whitespace-nowrap ${oferta ? 'text-white' : 'text-tinta'}`}>{eur(p.n)}{u}</strong></p>
         <motion.p key={pct} initial={{ opacity: 0.3, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: CURVA }}
-          className={`font-display mt-0.5 whitespace-nowrap text-2xl font-semibold leading-tight tabular-nums sm:text-[28px] ${oferta ? 'text-oro' : 'text-vino'}`}><span className="sr-only">Te quedas </span>{eur(de(p.n))}<span className="text-sm font-medium">{u}</span></motion.p>
+          className={`font-display whitespace-nowrap text-2xl font-semibold leading-tight tabular-nums sm:mt-0.5 sm:text-[28px] ${oferta ? 'text-oro' : 'text-vino'}`}><span className="sr-only">Te quedas </span>{eur(de(p.n))}<span className="text-sm font-medium">{u}</span></motion.p>
       </div>
     </li>
   );
@@ -108,10 +108,14 @@ export function MatrizMarcas() {
   );
 }
 
-interface FichaProps { id: string; n: number; nombre: string; gancho: string; que: string; cat: Cat; para: string[]; senal: string; no?: string; pasos: [string, string][]; visual: React.ReactNode; children: React.ReactNode }
+interface FichaProps { id: string; n: number; nombre: string; gancho: string; que: string; cat: Cat; para: string[]; senal: string; no?: string; pasos: [string, string][]; visual: React.ReactNode; /** En ordenador va bajo «Cómo se vende»; en el móvil, al final de los precios. */ lado?: React.ReactNode; children: React.ReactNode }
 
-export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos, visual, children }: FichaProps) {
+export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos, visual, lado, children }: FichaProps) {
   const { pct } = useParte(cat);
+  // En el móvil y la tablet, dos pestañas; en ordenador se ve todo a la vez
+  const [vista, setVista] = useState<'venta' | 'precios'>('venta');
+  const barra = useRef<HTMLDivElement>(null);
+  const verPrecios = () => { setVista('precios'); barra.current?.scrollIntoView({ block: 'start' }); };
   return (
     <article id={id} aria-labelledby={`${id}-t`} className="scroll-mt-24 rounded-[30px] border border-linea bg-white shadow-[0_30px_80px_-50px_rgba(10,8,12,.45)] md:rounded-[40px]">
       <div className="relative overflow-hidden rounded-t-[29px] bg-noche text-white md:rounded-t-[39px]">
@@ -126,8 +130,13 @@ export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos,
           <div className="min-w-0">{visual}</div>
         </div>
       </div>
-      <div className="grid gap-12 p-6 sm:p-9 lg:grid-cols-[1fr_1.15fr] lg:gap-14 lg:p-14">
-        <div className="lg:sticky lg:top-28 lg:self-start">
+      <div ref={barra} role="group" aria-label={`Qué ver de ${nombre}`} className="grid scroll-mt-24 grid-cols-2 border-b border-linea lg:hidden">
+        {([['venta', 'A quién y cómo'], ['precios', 'Precios y tu parte']] as const).map(([k, t]) => (
+          <button key={k} type="button" aria-pressed={vista === k} onClick={() => setVista(k)} className={`min-h-[56px] border-b-[3px] px-2 text-[15px] font-semibold transition-colors ${vista === k ? 'border-vino text-vino' : 'border-transparent text-pizarra'}`}>{t}</button>
+        ))}
+      </div>
+      <div className="grid p-6 sm:p-9 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:p-14">
+        <div className={vista === 'venta' ? '' : 'hidden lg:block'}>
           <h4 className="font-display text-2xl font-semibold">A quién se lo vendes</h4>
           <ul className="mt-4 flex flex-wrap gap-2">{para.map((x) => <li key={x} className="rounded-full border border-linea-fuerte px-3.5 py-1.5 text-sm font-medium">{x}</li>)}</ul>
           <p className="mt-5 text-[15px] leading-relaxed text-grafito"><strong className="text-tinta">La señal:</strong> {senal}</p>
@@ -139,10 +148,12 @@ export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos,
             ))}
           </ol>
         </div>
-        <div className="min-w-0">
+        <div className={`min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 ${vista === 'precios' ? '' : 'hidden lg:block'}`}>
           <div className="flex flex-wrap items-center justify-between gap-3"><h4 className="font-display text-2xl font-semibold">Precios y tu parte</h4><Selector /></div>
           {children}
         </div>
+        {lado && <div className={`min-w-0 lg:col-start-1 lg:row-start-2 ${vista === 'precios' ? '' : 'hidden lg:block'}`}>{lado}</div>}
+        {vista === 'venta' && <button type="button" onClick={verPrecios} className="mt-8 min-h-[52px] rounded-full bg-vino px-6 text-[15px] font-semibold text-white lg:hidden">Ver precios y tu parte</button>}
       </div>
     </article>
   );
@@ -160,7 +171,7 @@ export function Indice({ items }: { items: { id: string; n: string; cat: Cat; ga
       <ol className="mt-6 divide-y divide-linea-fuerte border-t border-linea-fuerte">
         {items.map((x, i) => (
           <li key={x.id}>
-            <a href={`#${x.id}`} className="group grid grid-cols-[26px_1fr_auto] items-center gap-x-3 py-4 md:grid-cols-[44px_1.1fr_1.2fr_auto] md:gap-x-5">
+            <a href={`#${x.id}`} className="group grid grid-cols-[26px_1fr_auto] items-center gap-x-3 py-4 md:grid-cols-[44px_1.1fr_1.2fr_150px] md:gap-x-5">
               <span aria-hidden="true" className="acento-serif text-3xl leading-none">{i + 1}</span>
               <span className="min-w-0"><span className="block font-semibold leading-snug underline-offset-4 group-hover:underline md:text-lg">{x.n}</span><span className="block text-sm text-niebla">{x.cobras}</span></span>
               <span className="hidden text-[15px] text-grafito md:block">{x.gancho}</span>
