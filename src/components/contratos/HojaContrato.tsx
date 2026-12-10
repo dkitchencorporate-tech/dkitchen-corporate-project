@@ -46,7 +46,7 @@ export default function HojaContrato({ c, firmado, emitido }: { c: Contrato; fir
         <div className="break-inside-avoid">
           <p className="font-display text-lg font-semibold">Anexo A · Datos de este contrato</p>
           <div className="mt-3 overflow-x-auto">
-            <table className="w-full min-w-[420px] border-collapse text-[13px]">
+            <table className="w-full border-collapse text-[13px]">
               <tbody>
                 {c.anexo.map((a) => (
                   <tr key={a.campo} className="border-t border-linea">
