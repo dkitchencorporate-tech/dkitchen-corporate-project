@@ -9,7 +9,7 @@ import type { Puerta } from '@/lib/puertas';
  * Formulario de entrada de las tres puertas (0138, 09/12/2026): Central, Mi Agencia y Admin. Mismo formulario;
  * cada puerta manda su nombre al servidor, que niega la sesión a una cuenta que no es de esa puerta.
  */
-export default function FormularioEntrar({ puerta, marca, subtitulo, destino }: { puerta: Puerta; marca: React.ReactNode; subtitulo: string; destino: string }) {
+export default function FormularioEntrar({ puerta, marca, subtitulo, destino, pie }: { pie?: React.ReactNode; puerta: Puerta; marca: React.ReactNode; subtitulo: string; destino: string }) {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -143,6 +143,7 @@ export default function FormularioEntrar({ puerta, marca, subtitulo, destino }: 
             ¿Olvidaste tu contraseña?
           </a>
         </form>
+        {pie}
       </div>
     </div>
   );

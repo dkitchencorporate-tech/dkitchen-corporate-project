@@ -4,7 +4,10 @@ import Link from 'next/link';
 import { Titulo, Faq, Cierre } from '@/components/dk/Bloques';
 import { FondoVivo, TextoRevelado, BotonMagnetico, Marquesina, TarjetaTilt } from '@/components/dk/Movimiento';
 import Aparecer from '@/components/qr-landing/Aparecer';
-import DispositivoVivo from '@/components/dk/DispositivoVivo';
+import VistaExplosionada from '@/components/dk/VistaExplosionada';
+import AppsReales from '@/components/licencia/AppsReales';
+import ExperienceLicencia from '@/components/licencia/ExperienceLicencia';
+import ComparativaLicencia, { type FilaComparativa } from '@/components/licencia/ComparativaLicencia';
 import { AUDITORIA_CANALES, BASE_OPERATIVA, FUNDADOR, LICENCIA, QR_MENU, precioVitalicia } from '@/lib/pricing-config';
 
 /**
@@ -62,15 +65,20 @@ const FORMACION: [string, string][] = [
   ['Acompañamiento', 'Reuniones de equipo cada 15 días en directo, con grabación. IA de soporte 24/7 para ti y tus clientes, y soporte con una persona.'],
 ];
 
-const COMPARATIVA: [string, string, string, string][] = [
-  ['Coste de entrar', `${eur2(precioVitalicia())} una vez (vitalicia) o ${eur2(LICENCIA.pro.mensual)}/mes (Pro), IVA incluido`, '97-497 $/mes', 'Alta gratuita en muchos; algunos piden un mínimo de locales para la marca blanca'],
-  ['Lo que te quedas de cada venta', `Entre el ${RV.marcas} y el ${RP.experienceAuditoria} % según producto y plan (${RV.signatureQr}-${RP.signatureQr} % en apps y cartas QR)`, 'El 100 %, pero no hay producto para restaurantes: lo pones tú', 'Normalmente entre el 15 y el 50 %, o un pago único por cliente'],
-  ['Productos propios para revender', 'Sí: app de pedidos, carta QR, marcas, eventos y auditoría', 'No', 'Normalmente uno'],
-  ['Fábrica de apps con la marca del cliente', 'Sí', 'No', 'A veces'],
-  ['Formación de ventas y contenido hecho', 'Sí, y se actualiza siempre', 'Aparte', 'No'],
-  ['Parte técnica incluida', 'Sí, la lleva DKitchen', 'Parcial', 'Sí'],
-  ['Formación y soporte en español', 'Sí', 'No', 'Pocas veces'],
-  ['Garantía al comprar', `${LICENCIA.garantiaDias} días sin preguntas`, 'Prueba gratuita', 'Variable'],
+const COMPARATIVA: FilaComparativa[] = [
+  { n: 'Lo que te quedas de cada venta', dk: `Del ${RV.marcas} al ${RP.experienceAuditoria} %`, detalle: `${RV.signatureQr}-${RP.signatureQr} % en apps y cartas QR`, crm: ['no', 'No trae nada que vender a un restaurante: el producto lo pones tú'], rev: ['medio', 'Normalmente del 15 al 50 %, o un pago único por cliente'] },
+  { n: 'Coste de entrar', dk: `${eur2(precioVitalicia())}, una sola vez`, detalle: `O ${eur2(LICENCIA.pro.mensual)}/mes con la Pro. IVA incluido`, crm: ['no', 'Una cuota todos los meses, vendas o no'], rev: ['medio', 'A menudo gratis, con menos margen por venta'] },
+  { n: 'Productos listos para vender', dk: '5 líneas de producto', detalle: 'App de pedidos, carta QR, marcas, eventos y auditoría', crm: ['no', 'Ninguno'], rev: ['medio', 'Normalmente uno'] },
+  { n: 'Apps con la marca del cliente', dk: 'Sí, desde tu fábrica de apps', detalle: 'Con su base de datos, su alojamiento y su dominio', crm: ['no', 'No'], rev: ['medio', 'A veces'] },
+  { n: 'Parte técnica', dk: 'La lleva DKitchen', detalle: 'Alojamiento, copias, actualizaciones e incidencias', crm: ['medio', 'Parcial'], rev: ['si', 'Incluida'] },
+  { n: 'Formación de ventas y contenido', dk: 'Incluidos y siempre al día', detalle: 'Academia, Plan Primer Cliente, guiones y piezas', crm: ['no', 'Se pagan aparte'], rev: ['no', 'Rara vez'] },
+  { n: 'Formación y soporte en español', dk: 'Siempre', crm: ['medio', 'Depende del proveedor'], rev: ['medio', 'Depende del proveedor'] },
+  { n: 'Garantía al comprar', dk: `${LICENCIA.garantiaDias} días sin preguntas`, detalle: 'Te devolvemos el 100 % de lo pagado', crm: ['medio', 'Prueba gratuita'], rev: ['medio', 'Variable'] },
+];
+const CIFRAS: [string, string, string][] = [
+  [`Hasta el ${RP.experienceAuditoria} %`, 'de cada venta, para ti', `${RV.signatureQr}-${RP.signatureQr} % en apps y cartas QR, según tu licencia.`],
+  ['5 productos', 'listos para vender', 'Para el bar de barrio, la pizzería y la cocina de reparto.'],
+  ['0 €/mes', 'de cuota fija con la vitalicia', 'Solo hay tarifa de uso cuando cobras a un cliente.'],
 ];
 
 function BotonPlan({ href, children, claro = false }: { href: string; children: React.ReactNode; claro?: boolean }) {
@@ -92,7 +100,7 @@ export default function PaginaAgencia() {
       {/* 1 · Portada */}
       <section className="relative overflow-hidden bg-noche pb-24 pt-36 text-white md:pb-32 md:pt-44">
         <FondoVivo />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 md:grid-cols-[1.15fr_1fr] md:px-8">
+        <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-6 md:px-8 lg:grid-cols-[1.12fr_1fr]">
           <div>
             <Aparecer><p className="inline-block rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-white/80 backdrop-blur"><span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-vino align-middle" /><strong className="font-semibold text-white">Agencia DKitchen</strong> · Licencia para vender apps a restaurantes</p></Aparecer>
             <TextoRevelado como="h1" texto="Monta tu agencia de apps para restaurantes, sin programar." className="font-display mt-6 text-[40px] font-semibold leading-[0.98] sm:text-7xl lg:text-[76px]" />
@@ -110,14 +118,14 @@ export default function PaginaAgencia() {
               {COMUNIDAD && <a href={COMUNIDAD} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-oro underline underline-offset-4">¿Quieres verlo por dentro antes? Mira gratis las primeras sesiones en la comunidad DKitchen →</a>}
             </Aparecer>
           </div>
-          <div className="flex justify-center"><DispositivoVivo ancho={270} /></div>
+          <AppsReales />
         </div>
       </section>
 
       <Marquesina oscura items={['Sin programar', 'Apps con la marca del cliente', 'Carta QR con IA', 'Marcas listas para operar', 'Formación paso a paso', `Garantía de ${LICENCIA.garantiaDias} días`]} />
 
       {/* 2 · La oportunidad */}
-      <section className="py-24 md:py-32">
+      <section id="productos" className="scroll-mt-16 py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6 md:px-8">
           <Titulo etiqueta="La oportunidad" texto="Ese alguien eres tú."
             sub="Un restaurante que vende por plataformas de reparto les deja entre el 15 y el 35 % de cada pedido. Muchos otros aún no tienen ni carta digital ni pedidos propios. Necesitan su propia app, su carta digital y a alguien cercano que se lo monte y le dé servicio. Con DKitchen no desarrollas nada: eliges el producto que necesita cada negocio, lo das de alta desde tu Admin y lo acompañas como su proveedor." />
@@ -135,8 +143,26 @@ export default function PaginaAgencia() {
         </div>
       </section>
 
+      {/* 2b · La carta QR, desmontada en 3D (10/12, Alex) */}
+      <VistaExplosionada etiqueta="Carta digital QR" titulos={['La carta que pones en cada mesa.', 'Esto es lo que vendes.', 'Y el local la cambia solo.']}
+        textos={['Así la ve el comensal al escanear el QR de la mesa, sin instalar nada.', 'Fotos, precios al momento, alérgenos, reservas, idiomas y un QR que se imprime una sola vez.', 'El negocio cambia un precio desde su móvil y ya está en todas las mesas. No te llama por cada cambio.']} />
+      <section className="border-b border-linea bg-crema pb-20 md:pb-28">
+        <div className="mx-auto grid max-w-6xl gap-px overflow-hidden px-5 md:grid-cols-3 md:px-8">
+          {([
+            ['Montarla es cuestión de minutos', 'El negocio sube la foto de su carta y la IA la monta. Se revisa, se elige el estilo y se imprime el QR.'],
+            [`${eur0(QR.basico.mensual)}, ${eur0(QR.ampliado.mensual)} o ${eur0(QR.sala.mensual)} al mes`, 'Tres planes sin IVA, sin permanencia para el local. Es la forma más fácil de abrir la puerta de un restaurante.'],
+            [`El ${RV.signatureQr} % de cada cuota es tuyo`, `Cada mes que el local sigue, tú cobras. Con la licencia Pro, el ${RP.signatureQr} %.`],
+          ] as const).map(([t, d], i) => (
+            <Aparecer key={t} retraso={i * 0.06} className="border-t-2 border-vino py-6 md:pr-8"><p className="font-display text-2xl font-semibold leading-tight">{t}</p><p className="mt-2 text-niebla">{d}</p></Aparecer>
+          ))}
+        </div>
+      </section>
+
+      {/* 2c · Experience (10/12, Alex) */}
+      <ExperienceLicencia />
+
       {/* 3 · El reparto */}
-      <section className="bg-crema py-24 md:py-32">
+      <section id="reparto" className="scroll-mt-16 bg-crema py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6 md:px-8">
           <Titulo etiqueta="Cómo funciona el reparto" texto="El cliente es tuyo. Lo técnico, nuestro."
             sub="Tú lo consigues, le cobras en tu propia pasarela, le facturas, lo acompañas y le das el soporte del día a día. DKitchen despliega cada app, la aloja, la protege, hace las copias, la actualiza y resuelve las incidencias técnicas." />
@@ -213,7 +239,7 @@ export default function PaginaAgencia() {
       </section>
 
       {/* 5 · La formación */}
-      <section className="relative overflow-hidden bg-noche py-24 text-white md:py-32">
+      <section id="formacion" className="relative scroll-mt-16 overflow-hidden bg-noche py-24 text-white md:py-32">
         <FondoVivo />
         <div className="relative mx-auto max-w-6xl px-6 md:px-8">
           <Titulo oscuro etiqueta="La formación" texto="De cero a tu primer cliente." />
@@ -301,26 +327,10 @@ export default function PaginaAgencia() {
       </section>
 
       {/* 9 · Comparativa */}
-      <section className="bg-crema py-24 md:py-32">
-        <div className="mx-auto max-w-6xl px-6 md:px-8">
-          <Titulo etiqueta="Cómo se compara" texto="Lo que pagas y lo que te llevas." />
-          <div className="mt-12 overflow-x-auto rounded-[28px] border border-linea bg-white">
-            <table className="w-full min-w-[760px] text-left text-[15px]">
-              <thead className="bg-papel text-xs uppercase tracking-wider text-niebla">
-                <tr><th className="px-6 py-4 font-semibold" /><th className="px-6 py-4 font-semibold text-vino">DKitchen</th><th className="px-6 py-4 font-semibold">CRM de agencia (EE. UU.)</th><th className="px-6 py-4 font-semibold">Revendedor de apps para restaurantes</th></tr>
-              </thead>
-              <tbody className="divide-y divide-linea">
-                {COMPARATIVA.map(([n, a, b, c]) => (
-                  <tr key={n}><th scope="row" className="px-6 py-4 font-semibold">{n}</th><td className="px-6 py-4 font-semibold text-tinta">{a}</td><td className="px-6 py-4 text-niebla">{b}</td><td className="px-6 py-4 text-niebla">{c}</td></tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+      <ComparativaLicencia filas={COMPARATIVA} cifras={CIFRAS} />
 
       {/* 10 · Preguntas y garantías */}
-      <Faq preguntas={[
+      <Faq id="preguntas" ancho pie={<a href="#solicitud-emprende" className="inline-flex min-h-[44px] shrink-0 items-center font-semibold text-vino underline underline-offset-4">¿Te queda otra duda? Escríbenos →</a>} preguntas={[
         ['¿Necesito saber programar?', 'No. Todo se hace desde Mi Agencia y desde formularios guiados.'],
         ['¿Necesito experiencia en hostelería?', 'No. La formación te dice paso a paso a quién vender y qué decir.'],
         ...(COMUNIDAD ? [['¿Puedo verlo por dentro antes de comprar?', 'Sí. Las primeras sesiones de uso y formación son gratis en la comunidad DKitchen.'] as [string, string]] : []),

@@ -74,11 +74,31 @@ export function Dolores({ items, cta }: { items: [string, string][]; cta?: Cta }
   );
 }
 
-export function Faq({ preguntas, fondo = 'bg-white' }: { preguntas: [string, string][]; fondo?: string }) {
+export function Faq({ preguntas, fondo = 'bg-white', id, ancho = false, pie }: { preguntas: [string, string][]; fondo?: string; id?: string; /** 10/12: título arriba y preguntas a todo el ancho (dos columnas en ordenador): sin hueco a la izquierda cuando hay muchas. */ ancho?: boolean; pie?: React.ReactNode }) {
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: preguntas.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
   return (
-    <section className={`${fondo} py-16 md:py-28`}>
+    <section id={id} className={`${fondo} scroll-mt-16 py-16 md:py-28`}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      {ancho ? (
+        <div className="mx-auto max-w-6xl px-5 md:px-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <TextoRevelado texto="Antes de que lo preguntes." className="font-display max-w-2xl text-4xl font-semibold leading-[1.04] text-tinta md:text-6xl" />
+            {pie}
+          </div>
+          <div className="mt-8 grid items-start md:mt-12 lg:grid-cols-2 lg:gap-x-12">
+            {[preguntas.slice(0, Math.ceil(preguntas.length / 2)), preguntas.slice(Math.ceil(preguntas.length / 2))].map((columna, k) => (
+              <div key={k} className={`divide-y divide-linea border-b border-linea lg:border-t ${k ? '' : 'border-t'}`}>
+                {columna.map(([p, r]) => (
+                  <details key={p} className="group">
+                    <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-5 py-4 text-[17px] font-semibold leading-snug text-tinta [&::-webkit-details-marker]:hidden">{p}<span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-papel text-xl font-light text-vino transition group-open:rotate-45 group-open:bg-vino group-open:text-white">+</span></summary>
+                    <p className="pb-6 pr-4 leading-relaxed text-niebla md:pr-12">{r}</p>
+                  </details>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
       <div className="mx-auto grid max-w-5xl gap-12 px-6 md:grid-cols-[1fr_1.4fr] md:px-8">
         <TextoRevelado texto="Antes de que lo preguntes." className="font-display text-4xl font-semibold text-tinta md:text-5xl" />
         <div className="divide-y divide-linea border-y border-linea">
@@ -90,6 +110,7 @@ export function Faq({ preguntas, fondo = 'bg-white' }: { preguntas: [string, str
           ))}
         </div>
       </div>
+      )}
     </section>
   );
 }

@@ -47,7 +47,11 @@ function CapaFlotante({ c, p, movil, i }: { c: Capa; p: MotionValue<number>; mov
   );
 }
 
-export default function VistaExplosionada() {
+const TITULOS: [string, string, string] = ['Una carta, seis superpoderes.', 'Todo lo que lleva tu carta.', 'Y todo cabe en un QR.'];
+const TEXTOS: [string, string, string] = ['Así la ven tus clientes al escanear el QR de la mesa.', 'Fotos, precios al momento, alérgenos, reservas, idiomas y un QR para siempre.', 'Lo cambias en tu móvil y ya está en todas las mesas.'];
+
+/** 10/12: los textos se pueden cambiar (la web de la licencia habla a quien vende la carta, no al restaurante). */
+export default function VistaExplosionada({ etiqueta = 'Por dentro', titulos = TITULOS, textos = TEXTOS }: { etiqueta?: string; titulos?: [string, string, string]; textos?: [string, string, string] }) {
   const ref = useRef<HTMLElement>(null);
   const [movil, setMovil] = useState(false);
   useEffect(() => { const f = () => setMovil(window.innerWidth < 768); f(); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
@@ -72,17 +76,16 @@ export default function VistaExplosionada() {
   }, []);
   const [fase, setFase] = useState(0);
   useMotionValueEvent(p, 'change', (v) => setFase(v < 0.12 ? 0 : v < 0.7 ? 1 : 2));
-  const titulos = ['Una carta, seis superpoderes.', 'Todo lo que lleva tu carta.', 'Y todo cabe en un QR.'];
 
   return (
     <section ref={ref} className="relative h-[280vh] bg-crema">
       <div className="sticky top-0 flex h-[100dvh] flex-col items-center overflow-hidden pb-14 pt-24 lg:flex-row lg:items-stretch md:pb-4 md:pt-24">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 [background-image:radial-gradient(rgba(23,25,30,.07)_1px,transparent_1px)] [background-size:26px_26px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_70%)]" />
         <div className="relative z-30 px-6 text-center lg:w-[34%] lg:shrink-0 lg:self-center lg:pl-[5vw] lg:pr-4 lg:text-left">
-          <p className="etiqueta-dk text-vino">Por dentro</p>
+          <p className="etiqueta-dk text-vino">{etiqueta}</p>
           <motion.h2 key={fase} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
             className="font-display mt-3 text-3xl font-semibold leading-[1.05] text-tinta md:text-5xl">{titulos[fase]}</motion.h2>
-          <p className="mt-4 hidden max-w-xs text-niebla lg:block">{['Así la ven tus clientes al escanear el QR de la mesa.', 'Fotos, precios al momento, alérgenos, reservas, idiomas y un QR para siempre.', 'Lo cambias en tu móvil y ya está en todas las mesas.'][fase]}</p>
+          <p className="mt-4 hidden max-w-xs text-niebla lg:block">{textos[fase]}</p>
         </div>
         <GuiaScroll progreso={p} pasos={['Tu carta', 'Por dentro', 'Publicada']} cortes={[0.12, 0.7]} movil />
         <div ref={escenario} className="relative w-full flex-1 md:pr-20">

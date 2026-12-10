@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ENTRADA_COMPLETA } from '@/lib/puertas';
+import MenuLicencia from '@/components/licencia/MenuLicencia';
 
 /**
  * «Dos mundos, mismo dominio» (09/12/2026, decisión de Alex): las páginas de la licencia
@@ -12,18 +13,7 @@ export default function MundoLicencia({ volver = '/emprende' }: { volver?: strin
   return (
     <>
       <span data-mundo="licencia" hidden />
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-noche/85 text-white backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3.5 md:px-8">
-          <Link href={volver} className="font-display text-lg font-bold tracking-tight md:text-xl">
-            Agencia D<span className="text-oro">Kitchen</span>
-          </Link>
-          <nav className="flex items-center gap-1 text-[13px] md:gap-2 md:text-sm">
-            <Link href="/emprende#planes" className="hidden rounded-full px-3 py-2 text-white/75 hover:text-white sm:inline-block">Planes</Link>
-            <a href="#solicitud-emprende" className="rounded-full px-3 py-2 text-white/75 hover:text-white">Dudas</a>
-            <a href={ENTRADA_COMPLETA.agencia} className="rounded-full border border-white/20 px-3.5 py-2 font-semibold hover:border-white/50">Entrar</a>
-          </nav>
-        </div>
-      </header>
+      <MenuLicencia volver={volver} />
     </>
   );
 }

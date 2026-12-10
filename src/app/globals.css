@@ -73,6 +73,8 @@
 @keyframes revelar { from { transform: translateY(105%); } to { transform: translateY(0); } }
 .revelar-css { animation: revelar 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
 @media (prefers-reduced-motion: reduce) { .revelar-css { animation: none; } }
+/* 10/12: pantallas reales de las apps en la portada de la licencia; cqh = alto de la pantalla del móvil */
+@keyframes dk-app { 0%, 5% { transform: translateY(0); } 95%, 100% { transform: translateY(calc(-100% + 88cqh)); } }
 @keyframes recorrido { 0%, 6% { transform: translateY(0); } 94%, 100% { transform: translateY(calc(-100% + 460px)); } }
 
 /* ── Gran Reserva (29/09/2026): vino metalizado, oro técnico y negro profundo ── */
