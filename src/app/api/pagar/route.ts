@@ -7,6 +7,7 @@ import { crearCheckoutProductoDirecto } from '@/lib/payments/cobros';
 import { PRODUCTOS_PAGO } from '@/lib/productos-pago';
 import { estadoFundador } from '@/lib/fundador';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
+import { comoAprovisionamiento } from '@/lib/db';
 import { FORMATOS_EXPERIENCE, validarDatosExperience } from '@/lib/experience-formatos';
 
 /**
@@ -38,6 +39,15 @@ export async function POST(request: Request) {
   }
   if (!nombre || !CORREO.test(email) || !negocio || telefono.replace(/\D/g, '').length < 9) {
     return NextResponse.json({ error: 'Revisa tu nombre, negocio, correo y teléfono.' }, { status: 400 });
+  }
+
+  // 10/12: la licencia necesita un correo propio. Antes se cobraba y el alta fallaba después; ahora se avisa antes de pagar.
+  if (p.contrato === 'licencia') {
+    const puerta = await comoAprovisionamiento(async (c) => (await c.query<{ p: string | null }>('SELECT dk.puerta_por_correo($1) AS p', [email])).rows[0]?.p ?? null)
+      .catch((e) => { console.error('Licencia: no se pudo comprobar el correo antes de cobrar', e); return null; });
+    if (puerta && puerta !== 'agencia') {
+      return NextResponse.json({ error: 'Ese correo ya tiene otra cuenta en DKitchen. Tu agencia necesita un correo propio: escribe uno distinto y sigue.' }, { status: 409 });
+    }
   }
 
   const vendedor = await vendedorDeLaPeticion(request);

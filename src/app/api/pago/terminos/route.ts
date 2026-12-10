@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { leerRefPago, registrarTerminos, resumenPago } from '@/lib/payments/stripe';
 import { TOPE_SIMPLIFICADA_CENTIMOS } from '@/lib/nif';
 import { TERMINOS_VERSION } from '@/lib/terminos';
+import { versionesDeCobro } from '@/lib/contratos';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
 
 export const runtime = 'nodejs';
@@ -28,7 +29,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Para importes de más de 400 € necesitamos tus datos fiscales: guárdalos antes de pagar.' }, { status: 400 });
   }
   try {
-    await registrarTerminos(id, ip, b.version === TERMINOS_VERSION ? TERMINOS_VERSION : `${TERMINOS_VERSION} (cliente: ${String(b.version ?? '').slice(0, 20)})`);
+    await registrarTerminos(id, ip, b.version === TERMINOS_VERSION ? TERMINOS_VERSION : `${TERMINOS_VERSION} (cliente: ${String(b.version ?? '').slice(0, 20)})`,
+      versionesDeCobro(res.metadata)); // 10/12: y la versión de cada contrato que se acepta
     return NextResponse.json({ ok: true });
   } catch (e) {
     console.error(`No se pudieron registrar los términos en ${id}:`, e);

@@ -45,7 +45,7 @@ export async function enviarBienvenidaLicencia(email: string, nombre: string, al
     `<p>Hola ${escaparHtml(nombre || '')}:</p>
      <p>¡Bienvenido! Tu licencia ${plan === 'pro' ? 'mensual Pro' : 'vitalicia'} de <strong>Agencia DKitchen</strong> ya está activa y tu agencia te espera. En pocos pasos tendrás todo listo para tu primera alta; vamos uno a uno:</p>
      ${alta.cuentaNueva
-       ? '<p><strong>1. Tu contraseña.</strong> Abre el correo «fija tu contraseña» que te acabamos de enviar y elígela.</p>'
+       ? '<p><strong>1. Tu contraseña.</strong> Abre el correo «Crea tu contraseña de DKitchen» que te acabamos de enviar y elígela. Su enlace dura 60 minutos; si se te pasa, pide otro en la entrada de Mi Agencia con «¿Olvidaste tu contraseña?».</p>'
        : '<p><strong>1. Tu acceso.</strong> Entra con tu cuenta de DKitchen de siempre (este mismo correo).</p>'}
      <p><strong>2. Entra en Mi Agencia</strong>, tu zona privada: <a href="https://agencia.dkitchencorporate.es/entrar">agencia.dkitchencorporate.es/entrar</a>. La primera vez activarás la verificación en dos pasos con una app como Google Authenticator: es un minuto y deja protegidos tu cartera y tus cobros.</p>
      <p><strong>3. Activa tu cobro con Stripe</strong> (unos 20 minutos). Es la pasarela con la que cobrarás a tus clientes, a tu nombre y directamente en tu cuenta. Lo tienes en Mi Agencia → Cobro, junto con tus datos fiscales, que salen como proveedor en los contratos de tus clientes.</p>

@@ -58,7 +58,7 @@ function partir(texto: string, f: PDFFont, tam: number, ancho: number): string[]
   return out;
 }
 
-export async function pdfContrato(c: Contrato, meta: { simulacion: boolean; firmadoEn: Date; huella: string; email: string; ip?: string | null }): Promise<Uint8Array> {
+export async function pdfContrato(c: Contrato, meta: { simulacion: boolean; firmadoEn: Date; huella: string; email: string; ip?: string | null; /** 10/12: firmas de un contrato de cliente (aceptado al pagar), en lugar de la firma del Agente. */ firma?: string[] }): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   doc.setTitle(`${c.titulo} · ${c.version}`); doc.setAuthor('DKitchen'); doc.setCreator('Central DKitchen');
   const f = await doc.embedFont(StandardFonts.Helvetica);
@@ -94,6 +94,13 @@ export async function pdfContrato(c: Contrato, meta: { simulacion: boolean; firm
   for (const a of c.anexo) escribir(`${a.campo}: ${a.valor}`, { antes: 2 });
   salto(150);
   escribir('FIRMA ELECTRÓNICA', { font: fb, tam: 10.5, antes: 14 });
+  if (meta.firma) {
+    for (const l of meta.firma) escribir(l, { antes: 4 });
+    escribir(`Aceptado en dkitchencorporate.es marcando la casilla de aceptación antes de pagar, con el correo ${meta.email}.`, { antes: 4 });
+    escribir(`Huella SHA-256 del texto: ${meta.huella}`, { tam: 8, color: gris, antes: 3 });
+    escribir('Copia fija generada al confirmarse el pago y enviada a las dos partes: cualquier cambio posterior del texto altera la huella.', { tam: 8.5, color: gris, antes: 6 });
+    return doc.save();
+  }
   escribir(`Firmado por el Agente marcando la casilla «He leído el contrato y lo acepto» en la Academia de DKitchen, con la cuenta ${meta.email}.`, { antes: 4 });
   escribir(`Fecha y hora: ${new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeStyle: 'medium', timeZone: 'Europe/Madrid' }).format(meta.firmadoEn)} (hora de Madrid)`, { antes: 3 });
   if (meta.ip) escribir(`IP: ${meta.ip}`, { antes: 2 });

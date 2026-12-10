@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { FUNDADOR } from '@/lib/pricing-config';
 import { enviarCorreoInterno } from '@/lib/email';
+import { titular } from '@/lib/titular';
 
 /**
  * Stripe (08/10/2026, único proveedor de pago; decisión de karc0 del 07/10).
@@ -215,11 +216,31 @@ export interface DatosCliente {
   direccion?: { calle: string; localidad: string; cp: string };
 }
 
+/**
+ * Quién emite la factura (10/12/2026): nombre, NIF y domicilio, obligatorios también en la simplificada (RD 1619/2012,
+ * arts. 6 y 7). Stripe solo imprime el nombre comercial, así que va al pie de cada factura. En la cuenta de un
+ * licenciado, los datos fiscales que él guardó en Mi Agencia. Sin datos, no se pone nada. Nunca lanza.
+ */
+export async function pieEmisor(): Promise<string | undefined> {
+  try {
+    const cuenta = cuentaActual();
+    if (cuenta) {
+      const { comoAprovisionamiento } = await import('@/lib/db');
+      const f = (await comoAprovisionamiento((q) => q.query<{ f: { nombre: string; nif: string; domicilio: string } | null }>('SELECT dk.licencia_fiscal_por_cuenta($1) AS f', [cuenta]))).rows[0]?.f;
+      return f ? `Factura emitida por ${f.nombre} · NIF ${f.nif} · ${f.domicilio}` : undefined;
+    }
+    const t = titular();
+    return t ? `Factura emitida por ${t.nombre} · NIF ${t.nif}${t.domicilio ? ` · ${t.domicilio}` : ''} · Nombre comercial: DKitchen` : undefined;
+  } catch (e) { console.error('Factura: no se pudieron leer los datos del emisor', e); return undefined; }
+}
+
 /** Reutiliza el cliente por correo; si no existe, lo crea (facturas en español). */
 export async function asegurarCliente(d: DatosCliente): Promise<string> {
   const email = d.email.trim().toLowerCase();
   if (pagosPausados()) return `${RESERVA}:${email}`;
-  const lista = await stripe('GET', '/customers', { email, limit: 1 });
+  const [lista, pie] = await Promise.all([stripe('GET', '/customers', { email, limit: 1 }), pieEmisor()]);
+  // El pie del emisor va en el cliente: así lo llevan también las facturas de sus suscripciones y renovaciones.
+  const emisor = pie ? { invoice_settings: { footer: pie } } : {};
   const existente = (lista.data as ObjetoStripe[])[0];
   const datos = {
     name: (d.negocio || d.nombre).slice(0, 200),
@@ -231,10 +252,10 @@ export async function asegurarCliente(d: DatosCliente): Promise<string> {
   if (existente) {
     // 01/11: con datos fiscales guardados (factura completa), el nombre y la dirección son los fiscales.
     const fiscal = Boolean(existente.metadata?.nif);
-    await stripe('POST', `/customers/${existente.id}`, fiscal ? { phone: datos.phone, preferred_locales: datos.preferred_locales } : datos);
+    await stripe('POST', `/customers/${existente.id}`, { ...(fiscal ? { phone: datos.phone, preferred_locales: datos.preferred_locales } : datos), ...emisor });
     return existente.id as string;
   }
-  return (await stripe('POST', '/customers', { email, ...datos })).id as string;
+  return (await stripe('POST', '/customers', { email, ...datos, ...emisor })).id as string;
 }
 
 /**
@@ -322,6 +343,7 @@ const descuentos = (promocion?: string) => (promocion ? [{ promotion_code: promo
 /** Pago único: factura suelta con sus líneas e IVA, finalizada y lista para pagar en /pago. */
 export async function crearFacturaUnica(cliente: string, lineas: Linea[], metadata: Metadata, descripcion: string, promocion?: string, cuponTotal?: string): Promise<string> {
   if (pagosPausados()) return avisarReserva(cliente, descripcion, metadata);
+  const pie = await pieEmisor();
   const [, factura] = await Promise.all([
     prepararCatalogo(lineas),
     stripe('POST', '/invoices', {
@@ -330,6 +352,7 @@ export async function crearFacturaUnica(cliente: string, lineas: Linea[], metada
       auto_advance: false,
       pending_invoice_items_behavior: 'exclude',
       description: descripcion.slice(0, 500),
+      footer: pie,
       discounts: cuponTotal ? [{ coupon: cuponTotal }] : descuentos(promocion),
       metadata: limpiar({ ...metadata, [RECETA]: cuponTotal ? undefined : receta({ l: lineas }) }),
     }),
@@ -674,7 +697,7 @@ async function buscarCodigo(codigo: string): Promise<ObjetoStripe | null> {
 }
 
 /** Claves de la metadata que no se copian al rehacer un cobro. */
-const INTERNAS = new Set([RECETA, 'setup_intent', 'terminos_version', 'terminos_aceptados', 'terminos_ip', 'sustituida_por']);
+const INTERNAS = new Set([RECETA, 'setup_intent', 'terminos_version', 'terminos_aceptados', 'terminos_ip', 'contrato_version', 'sustituida_por']);
 const metaCopiable = (m: Record<string, string> | undefined) => Object.fromEntries(Object.entries(m ?? {}).filter(([k]) => !INTERNAS.has(k)));
 
 /**
@@ -743,11 +766,11 @@ async function rehacer(id: string, actual: ResumenPago, promocion?: string): Pro
 }
 
 /** Registra la aceptación de los términos (A4) en el objeto que se paga: fecha, IP y versión. */
-export async function registrarTerminos(idRef: string, ip: string, version: string): Promise<void> {
+export async function registrarTerminos(idRef: string, ip: string, version: string, contratos = ''): Promise<void> {
   const [cuentaRef, id] = partirId(idRef);
-  if (cuentaRef) return enCuenta(cuentaRef, () => registrarTerminos(id, ip, version));
+  if (cuentaRef) return enCuenta(cuentaRef, () => registrarTerminos(id, ip, version, contratos));
   const ruta = id.startsWith('in_') ? `/invoices/${id}` : `/subscriptions/${id}`;
-  await stripe('POST', ruta, { metadata: { terminos_version: version, terminos_aceptados: new Date().toISOString(), terminos_ip: ip.slice(0, 60) } });
+  await stripe('POST', ruta, { metadata: { terminos_version: version, terminos_aceptados: new Date().toISOString(), terminos_ip: ip.slice(0, 60), ...(contratos ? { contrato_version: contratos.slice(0, 300) } : {}) } });
 }
 
 // ─────────────────────────────────────────────────────────────

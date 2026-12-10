@@ -1,7 +1,7 @@
 import 'server-only';
 import { comoAprovisionamiento } from '@/lib/db';
 import { LICENCIA } from '@/lib/pricing-config';
-import { enCuenta, stripe, tipoIva, type ObjetoStripe } from '@/lib/payments/stripe';
+import { enCuenta, pieEmisor, stripe, tipoIva, type ObjetoStripe } from '@/lib/payments/stripe';
 import { enviarCorreoInterno, enviarCorreoCliente, escaparHtml } from '@/lib/email';
 
 /**
@@ -146,6 +146,7 @@ async function facturarTarifa(l: Licenciado, mes: string, calc: Calculo): Promis
     customer: l.stripe_cliente!, collection_method: 'charge_automatically', auto_advance: true,
     pending_invoice_items_behavior: 'exclude',
     description: `Agencia DKitchen · tarifa de uso de la Plataforma (${mes}) · cláusula 5 del contrato de licencia`,
+    footer: await pieEmisor(),
     metadata: { producto: 'tarifa-uso', licencia: l.id, periodo: mes },
   }, clave);
   const iva = await tipoIva();

@@ -3,6 +3,7 @@ import MundoLicencia, { PieLicencia } from '@/components/licencia/MundoLicencia'
 import Link from 'next/link';
 import { PRODUCTOS_PAGO } from '@/lib/productos-pago';
 import { FondoVivo } from '@/components/dk/Movimiento';
+import { ENTRADA_COMPLETA } from '@/lib/puertas';
 
 export const metadata: Metadata = { title: 'Pago recibido · DKitchen Corporate', robots: { index: false, follow: false } };
 
@@ -33,7 +34,7 @@ export default async function Gracias({ searchParams }: { searchParams: Promise<
         {p?.id === 'experience' && (
           <div className="mx-auto mt-12 max-w-lg rounded-[24px] border border-oro/40 bg-white/5 p-6 text-left">
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">Tu zona de Experience</p>
-            <p className="mt-2 text-white/80">Te hemos creado tu acceso con el correo con el que pagaste. Revisa el correo «fija tu contraseña» y entra: allí nos cuentas tu evento, eliges el día de la llamada de arranque y ves cómo avanza.</p>
+            <p className="mt-2 text-white/80">Te hemos creado tu acceso con el correo con el que pagaste. Abre el correo «Crea tu contraseña de DKitchen» y entra: allí nos cuentas tu evento, eliges el día de la llamada de arranque y ves cómo avanza.</p>
             <Link href="/mi-experience" className="mt-5 block rounded-full bg-vino py-3.5 text-center text-[15px] font-semibold">Entrar en mi zona de Experience →</Link>
             <p className="mt-3 text-center text-xs text-white/50">¿Ya tenías cuenta en DKitchen? Entra con la de siempre.</p>
           </div>
@@ -41,10 +42,10 @@ export default async function Gracias({ searchParams }: { searchParams: Promise<
         {/* 0135: la licencia se activa sola al pagar (cuenta, código, zona y Academia) */}
         {esLicencia && (
           <div className="mx-auto mt-12 max-w-lg rounded-[24px] border border-oro/40 bg-white/5 p-6 text-left">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">Tu Central de Agencia DKitchen</p>
-            <p className="mt-2 text-white/80">Tu acceso ya está creado con el correo con el que pagaste. En unos minutos te llegan tres correos: «fija tu contraseña», tu bienvenida con tu código y tu enlace personal, y tu factura con el contrato.</p>
-            <p className="mt-3 text-white/80">La primera vez que entres te pediremos activar el segundo factor con una app de autenticación (Google Authenticator o similar).</p>
-            <Link href="/panel/iniciar-sesion" className="mt-5 block rounded-full bg-vino py-3.5 text-center text-[15px] font-semibold">Entrar en mi Central →</Link>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-oro">Tu zona privada: Mi Agencia</p>
+            <p className="mt-2 text-white/80">Tu acceso ya está creado con el correo con el que pagaste. En unos minutos te llegan cuatro correos: la confirmación del pago, «Crea tu contraseña de DKitchen», tu bienvenida con tu código y tu enlace personal, y tu factura con el contrato.</p>
+            <p className="mt-3 text-white/80"><strong className="text-white">Empieza por «Crea tu contraseña de DKitchen»</strong>: su enlace dura 60 minutos. La primera vez que entres te pediremos activar el segundo factor con una app de autenticación (Google Authenticator o similar).</p>
+            <a href={ENTRADA_COMPLETA.agencia} className="mt-5 block rounded-full bg-vino py-3.5 text-center text-[15px] font-semibold">Entrar en Mi Agencia →</a>
             <p className="mt-3 text-center text-xs text-white/50">¿Ya tenías cuenta en DKitchen con ese correo? Entra con la de siempre.</p>
           </div>
         )}

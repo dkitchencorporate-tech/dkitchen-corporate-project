@@ -5,6 +5,7 @@ import { LICENCIA } from '@/lib/pricing-config';
 import { calcularMes, NOMBRE_CATEGORIA, porcentajeTarifa, type Categoria } from '@/lib/tarifa-uso';
 import { conectarExistenteAction, conectarStripeAction, domiciliarTarjetaAction, guardarFiscalAction, pedirPasarelaAction, probarCobroAction } from './actions';
 import { comoCliente } from '@/lib/db';
+import { documentosDelCliente } from '@/lib/documentos-cliente';
 
 export const dynamic = 'force-dynamic';
 
@@ -48,6 +49,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
   }
 
   const fiscal = await comoCliente(jwt, async (q) => (await q.query<{ f: Fiscal | null }>('SELECT dk.licencia_fiscal_mia() AS f')).rows[0]?.f ?? null).catch(() => null);
+  const docs = lic.stripe_cliente ? await documentosDelCliente(lic.stripe_cliente).catch((e) => { console.error('Cobro: documentos', e); return null; }) : [];
   const plan = lic.plan;
   const esteMes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 7);
   const enCurso = lic.stripe_cuenta && lic.cobro_listo ? await calcularMes(lic.stripe_cuenta, plan, esteMes).catch(() => null) : null;
@@ -62,7 +64,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
       </div>
 
       {sp.e && ERRORES[sp.e] && <p role="alert" className="rounded-2xl bg-vino/10 px-4 py-3 text-sm font-medium text-vino">{ERRORES[sp.e]}{sp.m ? ` ${sp.m.slice(0, 160)}.` : ''}</p>}
-      {sp.ok === 'fiscal' && <p role="status" className="rounded-2xl bg-exito/15 px-4 py-3 text-sm font-medium text-tinta">Datos fiscales guardados. Ya salen como proveedor en los contratos de tus clientes.</p>}
+      {sp.ok === 'fiscal' && <p role="status" className="rounded-2xl bg-exito/15 px-4 py-3 text-sm font-medium text-tinta">Datos fiscales guardados. Ya salen como proveedor en los contratos de tus clientes y en tu contrato de licencia.</p>}
       {sp.prueba && <p role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{lic.prueba_cobro_en ? 'Prueba de cobro correcta: el euro ha entrado en tu Stripe, con tu factura.' : 'Pago hecho. Stripe tarda unos segundos en avisarnos: recarga la página y verás la prueba marcada.'}</p>}
       {sp.ok === 'pasarela' && <p role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">Solicitud enviada. Te respondemos por correo y la verás aquí abajo.</p>}
 
@@ -209,6 +211,29 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
                 <span className="text-pizarra">{new Date(p.creado_en).toLocaleDateString('es-ES')}</span>
                 <span className="rounded-full bg-papel px-3 py-1 text-xs font-semibold">{p.estado === 'pendiente' ? 'Pendiente' : p.estado === 'aprobada' ? 'Aprobada' : 'No aprobada'}</span>
                 {p.respuesta && <span className="w-full text-xs text-pizarra">{p.respuesta}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* 6 · Su contrato y sus facturas con DKitchen (10/12) */}
+      <section id="documentos" className="scroll-mt-24 rounded-[22px] border border-linea bg-white p-5 sm:p-6">
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">6 · Tu contrato y tus facturas</p>
+        <p className="mt-2 text-sm text-pizarra">Lo que DKitchen te ha facturado y tu contrato de licencia. Al guardar tus datos fiscales, tu contrato se completa con ellos.</p>
+        {!docs ? (
+          <p className="mt-3 text-sm text-pizarra">Ahora mismo no se pueden cargar. Recarga la página en un minuto.</p>
+        ) : docs.length === 0 ? (
+          <p className="mt-3 text-sm text-pizarra">Aún no hay ninguna factura.</p>
+        ) : (
+          <ul className="mt-3 divide-y divide-linea text-sm">
+            {docs.map((d) => (
+              <li key={d.factura} className="flex flex-wrap items-center justify-between gap-2 py-3">
+                <span><span className="font-medium">{d.total}</span> <span className="text-pizarra">· {d.fecha} · {d.numero}</span></span>
+                <span className="flex flex-wrap gap-2">
+                  {d.contrato && <a href={d.contrato} target="_blank" rel="noopener" className="rounded-full bg-carbon px-4 py-2 text-xs font-semibold text-white">Ver mi contrato</a>}
+                  {d.pdf && <a href={d.pdf} className="rounded-full px-4 py-2 text-xs font-semibold ring-1 ring-linea hover:ring-vino">Descargar factura</a>}
+                </span>
               </li>
             ))}
           </ul>

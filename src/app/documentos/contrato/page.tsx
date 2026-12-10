@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { enCuenta, leerRefPago, partirId } from '@/lib/payments/stripe';
 import { CONTRATOS, PUBLICOS, contratoDe, type Contrato } from '@/lib/contratos';
-import { cobroDocumentado, contratoRellenado } from '@/lib/documentos-cliente';
+import { cobroDocumentado, contratoRellenado, mismaVersion } from '@/lib/documentos-cliente';
 import HojaContrato from '@/components/contratos/HojaContrato';
 import BotonImprimir from '@/components/contratos/BotonImprimir';
 
@@ -28,7 +28,7 @@ export default async function ContratoCliente({ searchParams }: { searchParams: 
       <main className="min-h-screen bg-crema px-6 py-24 text-tinta">
         <div className="mx-auto max-w-lg text-center">
           <h1 className="font-display text-3xl font-semibold">Este enlace no es válido</h1>
-          <p className="mt-4 text-pizarra">Puede que esté incompleto o que el pago todavía no se haya confirmado. Tus contratos están siempre en tu Admin, en «Mis documentos».</p>
+          <p className="mt-4 text-pizarra">Puede que esté incompleto o que el pago todavía no se haya confirmado. Tus contratos están siempre en tu zona privada: en «Mis documentos» de tu Admin o, si tienes la licencia, en Mi Agencia → Cobro.</p>
           <Link href="/panel" className="mt-8 inline-block rounded-full bg-vino px-7 py-3.5 text-sm font-semibold text-white">Ir a mi Admin</Link>
         </div>
       </main>
@@ -62,7 +62,10 @@ export default async function ContratoCliente({ searchParams }: { searchParams: 
             ))}
           </nav>
         )}
-        <HojaContrato c={hoja} firmado={cobro?.firmado} />
+        {cobro && !mismaVersion(cobro, actual) && (
+          <p className="rounded-2xl bg-oro/15 px-4 py-3 text-sm ring-1 ring-oro/40 print:hidden">Este es el texto vigente hoy ({hoja.version}). El que aceptaste al pagar es el del PDF que recibiste en el correo «Tu factura y tu contrato»: ese es el que vale para ti.</p>
+        )}
+        <HojaContrato c={hoja} firmado={cobro?.firmado} emitido={cobro?.emitido} />
       </div>
     </main>
   );

@@ -145,6 +145,19 @@ export async function guardarFiscalAction(formulario: FormData) {
     error = m.code === '22023' && m.message ? m.message : 'Inténtalo de nuevo en unos minutos';
     if (m.code !== '22023') console.error('Cobro: no se pudieron guardar los datos fiscales', e);
   }
+  // 10/12: los mismos datos completan su contrato de licencia y las facturas que DKitchen le emite.
+  if (!error) {
+    try {
+      const [lic, f] = await Promise.all([miLicencia(jwt), comoCliente(jwt, async (c) => (await c.query<{ f: { nombre: string; nif: string; domicilio: string } | null }>('SELECT dk.licencia_fiscal_mia() AS f')).rows[0]?.f ?? null)]);
+      if (lic?.stripe_cliente && f?.nif) {
+        await stripe('POST', `/customers/${lic.stripe_cliente}`, {
+          name: f.nombre, address: { line1: f.domicilio, country: 'ES' },
+          invoice_settings: { custom_fields: [{ name: 'NIF', value: f.nif }] },
+          metadata: { nif: f.nif, razon_social: f.nombre },
+        });
+      }
+    } catch (e) { console.error('Cobro: los datos fiscales no se copiaron a su ficha de Stripe', e); }
+  }
   if (error) redirect(`/socio/cobro?e=fiscal&m=${encodeURIComponent(error)}#fiscal`);
   redirect('/socio/cobro?ok=fiscal#fiscal');
 }

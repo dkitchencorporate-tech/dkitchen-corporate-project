@@ -27,7 +27,14 @@ export type CobroDocumentado = {
   web: string | null;
   contratos: Contrato['id'][];
   valores: Record<string, string>;
+  /** Aceptación del cliente (fecha, IP y versión). */
   firmado: string;
+  /** Parte que emite el contrato (DKitchen o el licenciado): no lleva la IP del cliente. */
+  emitido: string;
+  /** Versión de cada contrato aceptada al pagar («licencia v3.2»); vacío en los cobros anteriores al 10/12. */
+  versiones: string;
+  nombreContacto: string;
+  email: string;
   /** 0136: cobro de un cliente de un licenciado (cláusula 6.1): el licenciado figura como proveedor. */
   proveedor?: string;
 };
@@ -41,16 +48,25 @@ export async function cobroDocumentado(factura: string): Promise<CobroDocumentad
   const sub: O | null = idSub ? await stripe('GET', `/subscriptions/${idSub}`).catch(() => null) : null;
   const meta: Record<string, string> = { ...(f.parent?.subscription_details?.metadata ?? {}), ...(sub?.metadata ?? {}), ...(f.metadata ?? {}) };
   const cli: O = typeof f.customer === 'object' && f.customer ? f.customer : {};
-  const nif = ((f.custom_fields ?? []) as O[]).find((x) => x?.name === 'NIF')?.value as string | undefined;
-  const dir: O = f.customer_address ?? cli.address ?? {};
+  const nifFactura = ((f.custom_fields ?? []) as O[]).find((x) => x?.name === 'NIF')?.value as string | undefined;
+  const nif = nifFactura
+    // 10/12: con factura simplificada, los datos fiscales que el cliente haya completado después (Mi Agencia → Cobro).
+    ?? (cli.metadata?.nif ? String(cli.metadata.nif) : undefined);
+  const dir: O = (f.customer_address?.line1 ? f.customer_address : cli.address) ?? {};
   const domicilio = [dir.line1, [dir.postal_code, dir.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
-  const razon = String(f.customer_name || cli.metadata?.razon_social || cli.name || meta.nombreContacto || f.customer_email || 'el Cliente');
+  const contacto = String(meta.nombreContacto || cli.metadata?.contacto || '').trim();
+  const comercial = String(meta.restauranteNombre || meta.negocio || cli.metadata?.negocio || '').trim();
+  // Sin datos fiscales, la parte es la persona que contrata; su negocio va como nombre comercial (no al revés).
+  const razon = !nifFactura && cli.metadata?.razon_social ? String(cli.metadata.razon_social)
+    : !nif && contacto ? (comercial && comercial !== contacto ? `${contacto} (nombre comercial: ${comercial})` : contacto)
+    : String(f.customer_name || cli.metadata?.razon_social || cli.name || meta.nombreContacto || f.customer_email || 'el Cliente');
   const local = String(meta.restauranteNombre || meta.negocio || cli.metadata?.negocio || razon);
   const concepto = ((f.lines?.data ?? []) as O[]).map((l) => String(l.description ?? '')).filter(Boolean).join(' · ') || String(f.description ?? '');
   const pagado = f.status_transitions?.paid_at ? fecha(Number(f.status_transitions.paid_at)) : fecha(Number(f.created));
-  const acepto = meta.terminos_aceptados ? `aceptado el ${fecha(meta.terminos_aceptados)}${meta.terminos_ip ? ` desde la IP ${ipCorta(meta.terminos_ip)}` : ''} (versión ${meta.terminos_version ?? '—'})` : 'aceptación al pagar';
-  const nifTxt = nif ?? 'no facilitado (factura simplificada)';
-  const domTxt = domicilio || 'no facilitado';
+  const acepto = meta.terminos_aceptados ? `aceptado el ${fecha(meta.terminos_aceptados)}${meta.terminos_ip ? ` desde la IP ${ipCorta(meta.terminos_ip)}` : ''} (${meta.contrato_version ? `contrato: ${meta.contrato_version}; términos: ${meta.terminos_version ?? '—'}` : `versión ${meta.terminos_version ?? '—'}`})` : 'aceptación al pagar';
+  const enAgencia = contratosDeCobro(meta).includes('licencia');
+  const nifTxt = nif ?? (enAgencia ? 'el que facilite en Mi Agencia' : 'no facilitado (factura simplificada)');
+  const domTxt = domicilio || (enAgencia ? 'el domicilio que facilite en Mi Agencia' : 'no facilitado');
   const valores: Record<string, string> = {
     'razón social o nombre del titular del local': razon,
     'razón social o nombre del titular': razon,
@@ -89,6 +105,9 @@ export async function cobroDocumentado(factura: string): Promise<CobroDocumentad
     pdf: f.invoice_pdf ?? null, web: f.hosted_invoice_url ?? null,
     contratos: Number(f.amount_paid ?? 0) > 0 || meta.dk_prueba === '1' ? contratosDeCobro(meta) : [],
     valores, firmado: `Firmado electrónicamente: ${acepto}`,
+    emitido: `Emitido electrónicamente y confirmado al recibir el pago, el ${pagado}`,
+    versiones: String(meta.contrato_version ?? ''), nombreContacto: contacto,
+    email: String(f.customer_email ?? cli.email ?? meta.email ?? ''),
   };
 }
 
@@ -96,7 +115,31 @@ export async function cobroDocumentado(factura: string): Promise<CobroDocumentad
 export function contratoRellenado(c: CobroDocumentado, id: Contrato['id']): Contrato {
   const hoja = rellenar(contratoDe(id), c.valores);
   // El encargo del tratamiento sigue siendo con DKitchen (titular de la Plataforma donde están los datos).
-  return c.proveedor && id !== 'encargado' ? { ...hoja, partes: [c.proveedor, hoja.partes[1]] } : hoja;
+  return c.proveedor && id !== 'encargado' ? { ...hoja, partes: [c.proveedor, hoja.partes[1]], firmas: hoja.firmas.map((x) => x.replace(/^Por DKitchen$/, 'Por el Proveedor')) as [string, string] } : hoja;
+}
+
+/** ¿La versión aceptada al pagar es la misma que se muestra hoy? (si no consta, no se puede afirmar lo contrario) */
+export function mismaVersion(c: CobroDocumentado, id: Contrato['id']): boolean {
+  const v = c.versiones.split(', ').find((x) => x.startsWith(`${id} `));
+  return !v || v === `${id} ${contratoDe(id).version}`;
+}
+
+/**
+ * Copia fija de los contratos de un cobro, en PDF con su huella (10/12/2026): se envía al cliente y al buzón interno en
+ * el momento del pago, así que un cambio posterior del texto no altera lo firmado. Nunca lanza: sin PDF, queda el enlace.
+ */
+export async function pdfsDeCobro(c: CobroDocumentado): Promise<{ filename: string; content: Buffer; contentType: string }[]> {
+  try {
+    const { pdfContrato, textoContrato, huellaDe } = await import('@/lib/contrato-comercial');
+    return await Promise.all(c.contratos.map(async (id) => {
+      const hoja = contratoRellenado(c, id);
+      const pdf = await pdfContrato(hoja, {
+        simulacion: false, firmadoEn: new Date(), huella: huellaDe(textoContrato(hoja)), email: c.email,
+        firma: hoja.firmas.map((x) => `${x}: ${/^Por /.test(x) ? c.emitido : c.firmado}.`),
+      });
+      return { filename: `Contrato-DKitchen-${id}-${c.numero}.pdf`.replace(/[^A-Za-z0-9._-]/g, ''), content: Buffer.from(pdf), contentType: 'application/pdf' };
+    }));
+  } catch (e) { console.error(`Documentos: no se pudo generar el PDF de ${c.factura}`, e); return []; }
 }
 
 /** Facturas pagadas de un cliente de Stripe, la más reciente primero (para «Mis documentos»). */
@@ -107,6 +150,6 @@ export async function documentosDelCliente(cliente: string): Promise<{ factura: 
     fecha: fecha(Number(f.status_transitions?.paid_at ?? f.created)), total: euros(Number(f.amount_paid ?? 0)),
     pdf: f.invoice_pdf ?? null,
     // Los contratos se firman con el primer cobro de cada compra (no con las renovaciones).
-    contrato: f.billing_reason === 'subscription_cycle' ? null : enlaceContrato(String(f.id)),
+    contrato: f.billing_reason === 'subscription_cycle' || f.metadata?.producto === 'tarifa-uso' ? null : enlaceContrato(String(f.id)),
   }));
 }

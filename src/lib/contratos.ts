@@ -588,11 +588,14 @@ export const CONTRATOS: Contrato[] = [
       { campo: 'Código del Licenciado', valor: 'El que se le asigna en el alta (figura en Mi Agencia)' },
       { campo: 'Fecha de pago y de firma', valor: '[[desde Stripe y el registro de aceptación]]' },
       { campo: 'Fin de la garantía de 15 días', valor: '[[fin de la garantía]]' },
-      { campo: 'Versión del texto', valor: 'v3.0 · 09/12/2026' },
+      { campo: 'Versión del texto', valor: 'v3.2 · 10/12/2026' },
     ],
     firmas: ['Por DKitchen', 'El Licenciado'],
   },
 ];
+
+/** La versión del Anexo A sale siempre de la cabecera: no pueden volver a decir cosas distintas (10/12). */
+for (const c of CONTRATOS) for (const a of c.anexo) if (a.campo === 'Versión del texto') a.valor = `${c.version} · ${c.fecha}`;
 
 export const contratoDe = (id: string) => CONTRATOS.find((c) => c.id === id) ?? CONTRATOS[0];
 
@@ -628,6 +631,9 @@ export function contratosDeCobro(meta: Record<string, string | undefined>): Cont
   if (ids.has('qr') || ids.has('signature') || ids.has('experience')) ids.add('encargado');
   return [...ids];
 }
+
+/** Versión de cada contrato que se acepta con un cobro, para guardarla con la aceptación (p. ej. «licencia v3.2»). */
+export const versionesDeCobro = (meta: Record<string, string | undefined>) => contratosDeCobro(meta).map((id) => `${id} ${contratoDe(id).version}`).join(', ');
 
 /** Rellena los huecos [[…]] que se conocen; los demás quedan a la vista. */
 export function rellenar(c: Contrato, valores: Record<string, string>): Contrato {

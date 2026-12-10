@@ -14,7 +14,7 @@ export async function darAccesoExperience(email: string, nombre: string | null |
   catch (e) { estado = /exist|already|USER_ALREADY/i.test(String((e as Error).message) + String((e as { codigo?: string }).codigo ?? '')) ? 'existente' : 'fallo'; if (estado === 'fallo') console.error('Experience: cuenta no creada', e); }
   if (estado === 'nueva') await enviarEnlaceDeContrasena(email).catch((e) => console.error('Experience: enlace de contraseña no enviado', e));
   const pasos = estado === 'nueva'
-    ? '<p><strong>1.</strong> Abre el correo «fija tu contraseña» que te acabamos de enviar y elige tu contraseña.</p><p><strong>2.</strong> Entra en tu zona de Experience:'
+    ? '<p><strong>1.</strong> Abre el correo «Crea tu contraseña de DKitchen» que te acabamos de enviar y elige tu contraseña.</p><p><strong>2.</strong> Entra en tu zona de Experience:'
     : '<p>Entra con tu cuenta de DKitchen de siempre (el mismo correo) en tu zona de Experience:';
   await enviarCorreoCliente(email, 'Tu zona de Experience está lista · DKitchen',
     `<p>Hola ${escaparHtml(nombre || '')},</p>

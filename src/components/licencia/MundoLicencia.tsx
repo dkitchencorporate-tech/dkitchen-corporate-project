@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ENTRADA_COMPLETA } from '@/lib/puertas';
 
 /**
  * «Dos mundos, mismo dominio» (09/12/2026, decisión de Alex): las páginas de la licencia
@@ -19,7 +20,7 @@ export default function MundoLicencia({ volver = '/emprende' }: { volver?: strin
           <nav className="flex items-center gap-1 text-[13px] md:gap-2 md:text-sm">
             <Link href="/emprende#planes" className="hidden rounded-full px-3 py-2 text-white/75 hover:text-white sm:inline-block">Planes</Link>
             <a href="#solicitud-emprende" className="rounded-full px-3 py-2 text-white/75 hover:text-white">Dudas</a>
-            <Link href="/panel/iniciar-sesion" className="rounded-full border border-white/20 px-3.5 py-2 font-semibold hover:border-white/50">Entrar</Link>
+            <a href={ENTRADA_COMPLETA.agencia} className="rounded-full border border-white/20 px-3.5 py-2 font-semibold hover:border-white/50">Entrar</a>
           </nav>
         </div>
       </header>
@@ -42,7 +43,7 @@ export function PieLicencia() {
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link href="/emprende#planes" className="text-white/70 hover:text-white">Planes y precios</Link></li>
             <li><a href="/documentos/contrato?modelo=licencia" target="_blank" rel="noopener" className="text-white/70 hover:text-white">Contrato de licencia</a></li>
-            <li><Link href="/panel/iniciar-sesion" className="text-white/70 hover:text-white">Entrar en mi Central</Link></li>
+            <li><a href={ENTRADA_COMPLETA.agencia} className="text-white/70 hover:text-white">Entrar en Mi Agencia</a></li>
           </ul>
         </div>
         <div>

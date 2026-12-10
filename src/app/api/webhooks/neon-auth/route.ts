@@ -1,6 +1,9 @@
 import { createPublicKey, verify, type JsonWebKey } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { enviarCorreoCliente, escaparHtml } from '@/lib/email';
+import { comoAprovisionamiento } from '@/lib/db';
+import { enlaceDeContrasena, puertaDelEnlace, textoDeContrasena } from '@/lib/enlace-contrasena';
+import type { Puerta } from '@/lib/puertas';
 
 export const runtime = 'nodejs';
 
@@ -78,6 +81,15 @@ const TEXTOS_CODIGO: Record<string, string> = {
   'sign-in': 'tu código para entrar',
 };
 
+/** La puerta de la cuenta (Central, Mi Agencia o Admin). Si la base no responde, la que traiga el enlace de Neon. */
+async function puertaDe(email: string, url: string): Promise<Puerta> {
+  try {
+    const p = (await comoAprovisionamiento((c) => c.query<{ p: Puerta | null }>('SELECT dk.puerta_por_correo($1) AS p', [email]))).rows[0]?.p;
+    if (p) return p;
+  } catch (e) { console.error('Correo de contraseña: no se pudo saber la puerta', (e as Error).message); }
+  return puertaDelEnlace(url);
+}
+
 function caduca(iso: unknown): string {
   const t = typeof iso === 'string' ? Date.parse(iso) : NaN;
   if (!Number.isFinite(t)) return '';
@@ -115,11 +127,19 @@ export async function POST(request: Request) {
       const url = String(datos.link_url ?? '');
       if (!/^https:\/\//.test(url)) return NextResponse.json({ error: 'Enlace no válido.' }, { status: 400 });
       const t = TEXTOS_ENLACE[String(datos.link_type)] ?? TEXTOS_ENLACE['sign-in'];
+      // 10/12 (prueba de Architect Sys): el enlace de Neon lleva dentro la dirección de vuelta y llegaba cortado en la
+      // última barra («…nueva-contrasena%»). Se manda uno corto y directo, con la misma clave de un solo uso.
+      let destino = url, texto = t.texto;
+      if (datos.link_type === 'forget-password') {
+        const puerta = await puertaDe(email, url);
+        destino = enlaceDeContrasena(url, puerta) ?? url;
+        texto = textoDeContrasena(puerta);
+      }
       await enviarCorreoCliente(
         email,
         t.asunto,
-        `${saludo}<p style="margin:0">${t.texto}${caduca(datos.expires_at)}</p>${PIE}`,
-        { titulo: t.titulo, boton: { texto: t.boton, url } }
+        `${saludo}<p style="margin:0">${texto}${caduca(datos.expires_at)}</p>${PIE}`,
+        { titulo: t.titulo, boton: { texto: t.boton, url: destino } }
       );
     } else if (evento.event_type === 'send.otp') {
       const codigo = String(datos.otp_code ?? '').replace(/\D/g, '').slice(0, 10);

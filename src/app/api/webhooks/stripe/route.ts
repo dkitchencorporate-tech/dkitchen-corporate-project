@@ -1,6 +1,6 @@
 import { comoAprovisionamiento } from '@/lib/db';
 import { after, NextResponse } from 'next/server';
-import { enlaceContrato } from '@/lib/documentos-cliente';
+import { cobroDocumentado, enlaceContrato, pdfsDeCobro } from '@/lib/documentos-cliente';
 import { contratosDeCobro, contratoDe } from '@/lib/contratos';
 import {
   aprovisionarClienteQr,
@@ -198,15 +198,27 @@ async function enviarDocumentos(o: ObjetoStripe): Promise<void> {
     const nombres = renovacion ? [] : contratosDeCobro(meta).map((id) => contratoDe(id).titulo);
     const total = (Number(o.amount_paid) / 100).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' });
     const pdf = o.invoice_pdf ? `<p><a href="${escaparHtml(String(o.invoice_pdf))}">Descargar la factura ${escaparHtml(String(o.number ?? ''))} (PDF)</a></p>` : '';
-    const cuerpo = `<p>Hola${o.customer_name ? ' ' + escaparHtml(String(o.customer_name)) : ''}:</p>
+    // 10/12: copia fija de cada contrato en PDF, para el cliente y para el buzón interno; y el saludo, a la persona.
+    const cobro = nombres.length ? await cobroDocumentado(String(o.id)) : null;
+    const adjuntos = cobro ? await pdfsDeCobro(cobro) : [];
+    const esLicencia = /^(licencia(-pro)?|tarifa-uso)$/.test(String(meta.producto ?? ''));
+    const donde = esLicencia ? 'en Mi Agencia → Cobro, en «Tu contrato y tus facturas»' : 'en tu Admin, en «Mis documentos»';
+    const saludo = String(meta.nombreContacto || o.customer_name || '').trim();
+    const cuerpo = `<p>Hola${saludo ? ' ' + escaparHtml(saludo) : ''}:</p>
 <p>Hemos recibido tu pago de <strong>${total}</strong> (IVA incluido). Aquí tienes tu factura${nombres.length ? ' y tu contrato' : ''}.</p>
 ${pdf}
-${nombres.length ? `<p>Tu contrato (${nombres.map((n) => escaparHtml(n)).join(', ')}) ya lleva tus datos y la fecha, la IP y la versión que aceptaste al pagar. Guárdalo: también está siempre en tu Admin, en «Mis documentos».</p>` : '<p>Tus facturas y contratos están siempre en tu Admin, en «Mis documentos».</p>'}
+${nombres.length ? `<p>Tu contrato (${nombres.map((n) => escaparHtml(n)).join(', ')}) ya lleva tus datos y la fecha, la IP y la versión que aceptaste al pagar.${adjuntos.length ? ' Va adjunto en PDF: es tu copia firmada, guárdala.' : ' Guárdalo.'} También lo tienes siempre ${donde}.</p>` : `<p>Tus facturas y contratos están siempre ${donde}.</p>`}
 <p>Un saludo,<br>El equipo de DKitchen</p>`;
     await enviarCorreoCliente(email, renovacion ? 'Tu factura de DKitchen' : 'Tu factura y tu contrato · DKitchen', cuerpo, {
       titulo: renovacion ? 'Tu factura' : 'Tu factura y tu contrato',
       boton: nombres.length ? { texto: 'Ver mi contrato', url: enlaceContrato(String(o.id)) } : undefined,
+      adjuntos: adjuntos.length ? adjuntos : undefined,
     });
+    if (adjuntos.length) {
+      await enviarCorreoInterno(`Contrato firmado: ${saludo || email} · ${total}`,
+        `<p>Copia fija de lo aceptado al pagar. Guárdala: es la prueba del texto exacto.</p>${filasCorreo([['Cliente', saludo], ['Correo', email], ['Factura', String(o.number ?? o.id)], ['Contratos', nombres.join(', ')]])}`,
+        { adjuntos }).catch((e) => console.error('Documentos: copia interna no enviada', e));
+    }
   } catch (e) {
     console.error(`Documentos: no se pudo enviar la factura y el contrato de ${o?.id}`, e);
   }

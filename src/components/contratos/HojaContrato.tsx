@@ -13,7 +13,7 @@ export function Texto({ t }: { t: string }) {
  * «Confidencial», reunidos, cláusulas a dos columnas, Anexo A y firmas. La usan Central → Contratos,
  * la vista previa antes de pagar y el contrato firmado del cliente.
  */
-export default function HojaContrato({ c, firmado }: { c: Contrato; firmado?: string }) {
+export default function HojaContrato({ c, firmado, emitido }: { c: Contrato; firmado?: string; emitido?: string }) {
   return (
     <article className="mx-auto max-w-[210mm] overflow-hidden rounded-[6px] bg-white text-carbon shadow-[0_24px_60px_-30px_rgba(20,14,10,0.45)] ring-1 ring-linea print:shadow-none print:ring-0">
       <div className="h-1.5 bg-gradient-to-r from-vino via-oro to-vino" />
@@ -63,7 +63,7 @@ export default function HojaContrato({ c, firmado }: { c: Contrato; firmado?: st
           {c.firmas.map((f) => (
             <div key={f} className="border-t-2 border-carbon/70 pt-2 text-xs text-niebla">
               <p className="font-semibold text-carbon">{f}</p>
-              <p>{firmado ?? `Firma electrónica · fecha · IP · versión ${c.version}`}</p>
+              <p>{(/^Por /.test(f) ? emitido : firmado) ?? firmado ?? `Firma electrónica · fecha · IP · versión ${c.version}`}</p>
             </div>
           ))}
         </div>
