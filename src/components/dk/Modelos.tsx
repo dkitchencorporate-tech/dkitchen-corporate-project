@@ -22,7 +22,7 @@ export const MODELOS = [
 ];
 const wa = (t: string) => `/pagar/signature?modelo=${encodeURIComponent(t)}`;
 
-function Marco({ children }: { children: React.ReactNode }) {
+export function Marco({ children }: { children: React.ReactNode }) {
   return (
     <div className="rounded-[46px] p-[3px] shadow-[0_50px_100px_-20px_rgba(0,0,0,.55)] [background:linear-gradient(145deg,#6b707b,#1b1d22_35%,#0b0c0f_70%,#4a4e57)]">
       <div className="rounded-[43px] bg-obsidiana p-[9px]"><div className="relative aspect-[9/19.5] overflow-hidden rounded-[35px] bg-black">{children}<div className="pointer-events-none absolute left-1/2 top-2 z-10 h-[20px] w-[84px] -translate-x-1/2 rounded-full bg-black" /></div></div>
@@ -30,7 +30,7 @@ function Marco({ children }: { children: React.ReactNode }) {
   );
 }
 
-function PantallaDesplazable({ id, alt, activa = true }: { id: string; alt: string; activa?: boolean }) {
+export function PantallaDesplazable({ id, alt, activa = true }: { id: string; alt: string; activa?: boolean }) {
   const [tocado, setTocado] = useState(false);
   return (
     <div data-lenis-prevent className="absolute inset-0 overflow-y-auto overscroll-contain [scrollbar-width:none]" onPointerDown={() => setTocado(true)} onWheel={() => setTocado(true)}>
