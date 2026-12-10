@@ -5,15 +5,15 @@ import Link from 'next/link';
 import { Icono } from '@/components/panel/Iconos';
 import type { PasoMarcha } from '@/lib/puesta-en-marcha';
 
-function Detalle({ p, n, actual }: { p: PasoMarcha; n: number; actual: boolean }) {
+function Detalle({ p, n, actual, conTitulo = false }: { p: PasoMarcha; n: number; actual: boolean; conTitulo?: boolean }) {
   return (
     <div className="dk-paso">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-pizarra">
-        <span className="font-display text-lg font-semibold text-vino">Paso {n}</span>
+        {conTitulo && <span className="font-display text-lg font-semibold text-vino">Paso {n}</span>}
         {p.ok ? <span className="font-medium text-exito">Hecho</span> : <span>{p.tiempo}</span>}
         {actual && !p.ok && <span className="rounded-full bg-oro/25 px-2.5 py-0.5 text-xs font-semibold text-tinta">Te toca este</span>}
       </p>
-      <h3 className="font-display mt-1 text-2xl font-semibold">{p.titulo}</h3>
+      {conTitulo && <h3 className="font-display mt-1 text-2xl font-semibold">{p.titulo}</h3>}
       <p className="mt-2 max-w-prose text-[15px] leading-relaxed text-pizarra">{p.porque}</p>
       <ul className="mt-5 grid max-w-xl gap-3.5">
         {p.tareas.map((t) => (
@@ -54,12 +54,12 @@ export default function PasosMarcha({ pasos, actual }: { pasos: PasoMarcha[]; ac
                   <span className="block text-sm text-pizarra">{p.ok ? 'Hecho' : p.corto}</span>
                 </span>
               </button>
-              {a && <div className="px-5 pb-6 pt-1 sm:px-7 xl:hidden"><Detalle p={p} n={i + 1} actual={i === actual} /></div>}
+              {a && <div className="px-5 pb-6 pt-1 sm:pl-[78px] sm:pr-7 xl:hidden"><Detalle p={p} n={i + 1} actual={i === actual} /></div>}
             </li>
           );
         })}
       </ol>
-      <div className="hidden p-8 xl:block"><Detalle key={sel} p={pasos[sel]} n={sel + 1} actual={sel === actual} /></div>
+      <div className="hidden p-8 xl:block"><Detalle key={sel} p={pasos[sel]} n={sel + 1} actual={sel === actual} conTitulo /></div>
     </div>
   );
 }

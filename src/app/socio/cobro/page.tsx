@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { exigirSocio } from '@/lib/guard-admin';
-import { comprobarVuelta, miLicencia } from '@/lib/licencia-cobro';
+import { comprobarVuelta, miLicencia, rutaSiBloqueada } from '@/lib/licencia-cobro';
+import { SiguientePaso } from '@/components/socio/PuestaEnMarcha';
 import { LICENCIA } from '@/lib/pricing-config';
 import { calcularMes, NOMBRE_CATEGORIA, porcentajeTarifa, type Categoria } from '@/lib/tarifa-uso';
 import { conectarExistenteAction, conectarStripeAction, domiciliarTarjetaAction, guardarFiscalAction, pedirPasarelaAction, probarCobroAction } from './actions';
@@ -50,6 +51,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
 
   const fiscal = await comoCliente(jwt, async (q) => (await q.query<{ f: Fiscal | null }>('SELECT dk.licencia_fiscal_mia() AS f')).rows[0]?.f ?? null).catch(() => null);
   const docs = lic.stripe_cliente ? await documentosDelCliente(lic.stripe_cliente).catch((e) => { console.error('Cobro: documentos', e); return null; }) : [];
+  const bloqueo = await rutaSiBloqueada(jwt).catch(() => null);
   const plan = lic.plan;
   const esteMes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 7);
   const enCurso = lic.stripe_cuenta && lic.cobro_listo ? await calcularMes(lic.stripe_cuenta, plan, esteMes).catch(() => null) : null;
@@ -61,6 +63,8 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
         <h1 className="font-display text-3xl font-semibold">Cobras tú, con tu pasarela y a tu nombre</h1>
         <p className="mt-2 max-w-2xl text-sm text-pizarra">Tus clientes te pagan a ti: el dinero entra en tu cuenta y la factura sale con tus datos. DKitchen nunca toca ese dinero; cada mes te factura solo la tarifa de uso de la Plataforma sobre lo que hayas cobrado. Y lo que cada restaurante vende a sus clientes lo cobra él, en su propia pasarela: tú nunca cobras por un restaurante.</p>
       </div>
+
+      {bloqueo && <SiguientePaso ruta={bloqueo} aqui={['cobro', 'fiscal']} />}
 
       {sp.e && ERRORES[sp.e] && <p role="alert" className="rounded-2xl bg-vino/10 px-4 py-3 text-sm font-medium text-vino">{ERRORES[sp.e]}{sp.m ? ` ${sp.m.slice(0, 160)}.` : ''}</p>}
       {sp.ok === 'fiscal' && <p role="status" className="rounded-2xl bg-exito/15 px-4 py-3 text-sm font-medium text-tinta">Datos fiscales guardados. Ya salen como proveedor en los contratos de tus clientes y en tu contrato de licencia.</p>}

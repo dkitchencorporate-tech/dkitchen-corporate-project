@@ -43,7 +43,7 @@ export default async function MiCuenta() {
         </div>
       </header>
 
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="grid gap-4 xl:grid-cols-2">
         <section className={tarjeta}>
           <h2 className="font-display text-xl font-semibold">Tu licencia</h2>
           <dl className="mt-2 divide-y divide-linea">

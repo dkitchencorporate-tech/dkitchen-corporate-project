@@ -50,12 +50,10 @@ export default async function Academia({ searchParams }: { searchParams: Promise
     <Marco>
         <header className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-vino">{estado.licenciado ? 'Agencia DKitchen' : 'DKitchen'}</p>
-            <h1 className="font-display text-4xl font-bold">Academia</h1>
+            {!estado.licenciado && <p className="text-xs font-semibold uppercase tracking-[0.24em] text-vino">DKitchen</p>}
+            <h1 className="font-display text-3xl font-semibold sm:text-4xl">Academia</h1>
           </div>
-          {estado.licenciado
-            ? null
-            : estado.rol !== 'en_formacion' && <Link href="/admin-dkitchen/inicio" className="text-sm font-semibold text-vino">Volver a Central →</Link>}
+          {!estado.licenciado && estado.rol !== 'en_formacion' && <Link href="/admin-dkitchen/inicio" className="text-sm font-semibold text-vino">Volver a Central →</Link>}
         </header>
         {sp.firmado && <p className="rounded-2xl bg-exito/10 p-4 text-sm text-exito" role="status">Contrato firmado.{sp.correo === 'no' ? ' No se pudo enviar el PDF por correo: descárgalo con el botón de tu ruta.' : ' Te hemos enviado el PDF a tu correo.'} Empieza por la lección L1.</p>}
         {firmar

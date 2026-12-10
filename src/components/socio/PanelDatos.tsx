@@ -94,8 +94,8 @@ async function Ingresos({ jwt }: { jwt: string }) {
       </div>
       <p className="mt-1 text-sm text-pizarra">Últimos seis meses, sin IVA.</p>
       <div className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3">
-        <div className="flex h-48 flex-col justify-between text-right text-[11px] leading-none tabular-nums text-pizarra" aria-hidden><span className="-translate-y-1/2">{eur(max)}</span><span>{eur(max / 2)}</span><span className="translate-y-1/2">0 €</span></div>
-        <div className="relative h-48">
+        <div className="flex h-48 flex-col justify-between text-right xl:h-60 text-[11px] leading-none tabular-nums text-pizarra" aria-hidden><span className="-translate-y-1/2">{eur(max)}</span><span>{eur(max / 2)}</span><span className="translate-y-1/2">0 €</span></div>
+        <div className="relative h-48 xl:h-60">
           <div className="absolute inset-0 flex flex-col justify-between" aria-hidden><span className="border-t border-linea" /><span className="border-t border-linea" /><span className="border-t border-linea-fuerte" /></div>
           <ol className="relative flex h-full gap-1 sm:gap-3">{g.meses.map((m, i) => <Columna key={m.mes} m={m} max={max} i={i} ultimo={i === g.meses.length - 1} />)}</ol>
           {vacio && (

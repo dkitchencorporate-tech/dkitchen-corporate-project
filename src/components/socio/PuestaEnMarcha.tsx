@@ -2,12 +2,27 @@ import type { RutaLicencia } from '@/lib/licencia-cobro';
 import { pasosDeLaRuta } from '@/lib/puesta-en-marcha';
 import PasosMarcha from '@/components/socio/PasosMarcha';
 import { Icono } from '@/components/panel/Iconos';
+import Link from 'next/link';
 
 /**
  * Puesta en marcha del licenciado (rehecha el 10/12/2026 tras verla Alex en su ordenador): un solo paso delante,
  * con lo que hay que hacer, lo que hay que tener a mano y un botón. El resto, en la lista, para saber dónde está.
  */
 const SE_ABRE = ['Altas de clientes', 'Tu enlace y tu QR', 'Prospección', 'Kit de venta'];
+
+/** Tira para las páginas donde se hace un paso (Cobro): dice cuántos lleva y cuál es el siguiente. */
+export function SiguientePaso({ ruta, aqui }: { ruta: RutaLicencia; aqui: string[] }) {
+  const pasos = pasosDeLaRuta(ruta);
+  const sig = pasos.find((p) => !p.ok);
+  if (!sig) return null;
+  const dentro = aqui.includes(sig.id);
+  return (
+    <Link href="/socio/hoy#puesta-en-marcha" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-oro/15 px-4 py-3 text-sm ring-1 ring-oro/40 hover:bg-oro/20">
+      <span><span className="font-semibold">{dentro ? 'Ahora' : 'Siguiente paso'}: {sig.titulo.charAt(0).toLowerCase()}{sig.titulo.slice(1)}.</span> Llevas {pasos.filter((p) => p.ok).length} de {pasos.length}.</span>
+      <span className="font-semibold text-vino">Ver mis pasos →</span>
+    </Link>
+  );
+}
 
 export default function PuestaEnMarcha({ ruta, zona }: { ruta: RutaLicencia; zona?: string }) {
   const pasos = pasosDeLaRuta(ruta);
@@ -17,7 +32,7 @@ export default function PuestaEnMarcha({ ruta, zona }: { ruta: RutaLicencia; zon
   return (
     <section id="puesta-en-marcha" className="scroll-mt-20 overflow-hidden rounded-[28px] border border-linea bg-white shadow-[0_24px_60px_-40px_rgba(62,5,21,.45)]">
       <header className="p-5 sm:p-7">
-        {zona && <p className="mb-3 flex items-center gap-2 text-sm font-medium text-vino"><Icono n="candado" className="h-4 w-4" />{zona}: se abre al terminar estos pasos</p>}
+        {zona && <p className="mb-3 flex items-center gap-2 text-sm font-medium text-vino"><Icono n="candado" className="h-4 w-4" />{zona}: disponible al terminar estos pasos</p>}
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div className="min-w-0">
             <h2 className="font-display text-2xl font-semibold sm:text-3xl">{i < 0 ? 'Todo listo: estamos activando tu agencia' : quedan === 1 ? 'Te queda un paso para tu primera alta' : `Te quedan ${quedan} pasos para tu primera alta`}</h2>

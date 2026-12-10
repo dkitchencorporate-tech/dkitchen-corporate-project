@@ -72,14 +72,14 @@ function Marca({ plegado }: { plegado?: boolean }) {
 
 function Contenido({ d, plegado, alElegir }: { d: DatosMenu; plegado: boolean; alElegir?: () => void }) {
   const ruta = usePathname();
-  const fila = (a: boolean) => `relative flex min-h-[42px] items-center rounded-2xl text-sm font-medium transition-colors ${plegado ? 'justify-center px-0' : 'gap-3 px-3'} ${a ? 'bg-white/[0.09] text-white ring-1 ring-oro/30' : 'text-white/65 hover:bg-white/[0.05] hover:text-white'}`;
+  const fila = (a: boolean) => `relative flex min-h-[42px] items-center lg:min-h-[38px] lg:[@media(max-height:700px)]:min-h-[34px] rounded-2xl text-sm font-medium transition-colors ${plegado ? 'justify-center px-0' : 'gap-3 px-3'} ${a ? 'bg-white/[0.09] text-white ring-1 ring-oro/30' : 'text-white/65 hover:bg-white/[0.05] hover:text-white'}`;
   const enCuenta = activoEn(ruta, '/socio/cuenta');
   return (
     <>
-      <nav aria-label="Mi Agencia" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4 pt-px [scrollbar-color:rgba(255,255,255,.18)_transparent] [scrollbar-width:thin]">
+      <nav aria-label="Mi Agencia" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-3 pt-px [mask-image:linear-gradient(to_bottom,black_calc(100%-18px),transparent)] [scrollbar-color:rgba(255,255,255,.18)_transparent] [scrollbar-width:thin]">
         {GRUPOS.map((g, i) => (
-          <div key={i} className={i ? (plegado ? 'mt-2.5 border-t border-white/10 pt-2.5' : 'mt-4') : ''}>
-            {g.titulo && !plegado && <p className="mb-1 px-3 text-xs font-medium text-white/45">{g.titulo}</p>}
+          <div key={i} className={i ? (plegado ? 'mt-2 border-t border-white/10 pt-2' : 'mt-4 lg:mt-2.5') : ''}>
+            {g.titulo && !plegado && <p className="mb-0.5 px-3 text-xs font-medium text-white/45">{g.titulo}</p>}
             <ul className="grid gap-0.5">
               {g.items.map((it) => {
                 const a = activoEn(ruta, it.href);
@@ -101,14 +101,14 @@ function Contenido({ d, plegado, alElegir }: { d: DatosMenu; plegado: boolean; a
       </nav>
 
       {d.marcha && !plegado && (
-        <Link href="/socio/hoy#puesta-en-marcha" onClick={alElegir} className="mx-3 mb-3 block rounded-2xl bg-oro/[0.12] p-3.5 ring-1 ring-oro/30 transition-colors hover:bg-oro/[0.18]">
+        <Link href="/socio/hoy#puesta-en-marcha" onClick={alElegir} className="mx-3 mb-2.5 block rounded-2xl bg-oro/[0.12] px-3.5 py-3 lg:[@media(max-height:740px)]:hidden ring-1 ring-oro/30 transition-colors hover:bg-oro/[0.18]">
           <span className="flex items-baseline justify-between text-sm font-semibold text-white">Puesta en marcha<span className="text-xs font-medium tabular-nums text-oro">{d.marcha.hechos} de {d.marcha.total}</span></span>
           <span className="mt-2 flex gap-1" aria-hidden>{Array.from({ length: d.marcha.total }, (_, i) => <span key={i} className={`h-1.5 flex-1 rounded-full ${i < (d.marcha?.hechos ?? 0) ? 'bg-oro' : 'bg-white/15'}`} />)}</span>
         </Link>
       )}
 
-      <div className="border-t border-white/10 px-3 pt-3" style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}>
-        <Link href="/socio/cuenta" onClick={alElegir} aria-current={enCuenta ? 'page' : undefined} title={plegado ? `Mi cuenta (${d.cuenta.email})` : undefined} aria-label={plegado ? 'Mi cuenta' : undefined} className={`${fila(enCuenta)} py-2`}>
+      <div className="border-t border-white/10 px-3 pt-2" style={{ paddingBottom: 'max(8px, env(safe-area-inset-bottom))' }}>
+        <Link href="/socio/cuenta" onClick={alElegir} aria-current={enCuenta ? 'page' : undefined} title={plegado ? `Mi cuenta (${d.cuenta.email})` : undefined} aria-label={plegado ? 'Mi cuenta' : undefined} className={`${fila(enCuenta)} py-1.5`}>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-oro font-display text-sm font-semibold text-noche">{inicial(d.cuenta)}</span>
           {!plegado && (
             <span className="min-w-0 leading-tight">
@@ -150,7 +150,7 @@ export default function MenuSocio({ datos }: { datos: DatosMenu }) {
     <>
       {/* Ordenador */}
       <aside className={`sticky top-0 z-30 hidden h-[100dvh] shrink-0 flex-col bg-noche text-white transition-[width] duration-300 lg:flex ${plegado ? 'w-[84px]' : 'w-[268px]'}`}>
-        <div className={`flex items-center py-4 ${plegado ? 'flex-col gap-2 px-3' : 'justify-between gap-2 pl-5 pr-3'}`}>
+        <div className={`flex items-center py-4 ${plegado ? 'flex-col gap-2 px-3' : 'justify-between gap-2 pl-5 pr-3'} lg:py-3`}>
           <Marca plegado={plegado} />
           <button type="button" onClick={plegar} aria-expanded={!plegado} aria-label={plegado ? 'Desplegar el menú' : 'Plegar el menú'} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-white/55 transition-colors hover:bg-white/[0.06] hover:text-white"><Icono n="menu" /></button>
         </div>
