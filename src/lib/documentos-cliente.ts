@@ -66,7 +66,7 @@ export async function cobroDocumentado(factura: string): Promise<CobroDocumentad
   const acepto = meta.terminos_aceptados ? `aceptado el ${fecha(meta.terminos_aceptados)}${meta.terminos_ip ? ` desde la IP ${ipCorta(meta.terminos_ip)}` : ''} (${meta.contrato_version ? `contrato: ${meta.contrato_version}; términos: ${meta.terminos_version ?? '—'}` : `versión ${meta.terminos_version ?? '—'}`})` : 'aceptación al pagar';
   const enAgencia = contratosDeCobro(meta).includes('licencia');
   const nifTxt = nif ?? (enAgencia ? 'el que facilite en Mi Agencia' : 'no facilitado (factura simplificada)');
-  const domTxt = domicilio || (enAgencia ? 'el domicilio que facilite en Mi Agencia' : 'no facilitado');
+  const domTxt = domicilio || (enAgencia ? 'la dirección que facilite en Mi Agencia' : 'no facilitado');
   const valores: Record<string, string> = {
     'razón social o nombre del titular del local': razon,
     'razón social o nombre del titular': razon,
