@@ -7,8 +7,10 @@ import Aparecer from '@/components/qr-landing/Aparecer';
 import VistaExplosionada from '@/components/dk/VistaExplosionada';
 import AppsReales from '@/components/licencia/AppsReales';
 import ExperienceLicencia from '@/components/licencia/ExperienceLicencia';
+import ProductosLicencia from '@/components/licencia/ProductosLicencia';
 import ComparativaLicencia, { type FilaComparativa } from '@/components/licencia/ComparativaLicencia';
-import { AUDITORIA_CANALES, BASE_OPERATIVA, FUNDADOR, LICENCIA, QR_MENU, precioVitalicia } from '@/lib/pricing-config';
+import { estadoFundador } from '@/lib/fundador';
+import { BASE_OPERATIVA, FUNDADOR, LICENCIA, QR_MENU, precioVitalicia } from '@/lib/pricing-config';
 
 /**
  * Agencia DKitchen · página pública de la licencia (oferta v6 DEFINITIVA, 09/12/2026, cerrada por Alex).
@@ -36,15 +38,6 @@ const T1 = BASE_OPERATIVA.mantenimiento.tramos[0];
 const FS = FUNDADOR.signature;
 const PAGAR_VITALICIA = '/pagar/licencia';
 const PAGAR_PRO = '/pagar/licencia-pro';
-
-const PRODUCTOS: [string, string, string, string][] = [
-  ['App de pedidos Signature', 'App con la marca del negocio, pago con tarjeta en su propia pasarela, club de puntos y panel de cocina. Sin comisión por pedido.', 'Pizzerías, hamburgueserías, negocios con reparto o para llevar',
-    `${eur0(BASE_OPERATIVA.pagoUnico)} de alta (o ${BASE_OPERATIVA.fraccionado.cuotas} pagos de ${eur0(BASE_OPERATIVA.fraccionado.importeCuota)}) + desde ${eur0(T1.cuota)}/mes, con los ${BASE_OPERATIVA.mantenimiento.mesesGratis} primeros meses incluidos. Precio Fundador (plazas limitadas): ${eur0(FS.entrada)} de alta y ${eur0(FS.mensual)}/mes hasta completar el primer año.`],
-  ['Carta digital QR', 'El negocio sube la foto de su carta y la IA la monta. La actualiza él mismo.', 'Bares, cafeterías y restaurantes', `${QR.basico.mensual}, ${QR.ampliado.mensual} o ${QR.sala.mensual} €/mes`],
-  ['Marcas de comida a domicilio', '6 marcas desarrolladas y documentadas: carta, precios, proveedores, escandallos, guías de cocina y packaging. 3 tienen su app en línea para que la pruebes.', 'Quien tiene local o cocina y quiere vender más a domicilio', 'Desde 1.200 € por marca + cuota de 89 a 220 €/mes según volumen'],
-  ['Experience', 'Eventos con venta de entradas, sin comisión por entrada para el local.', 'Locales que organizan eventos', '99-299 €'],
-  ['Auditoría de canales', 'Dónde pierde clientes el negocio. Es la puerta de entrada.', 'Cualquier local', `${AUDITORIA_CANALES.precioOferta} €`],
-];
 
 const SISTEMA: [string, string][] = [
   ['Mi Agencia, tu centro de mando', 'CRM de prospección por zonas, demo automática de cada negocio con su carta y su logo en segundos, propuestas que te avisan cuando el cliente las abre, enlaces de pago, contratos, tu cartera, tu reparto y tus facturas.'],
@@ -89,7 +82,9 @@ function BotonPlan({ href, children, claro = false }: { href: string; children: 
   );
 }
 
-export default function PaginaAgencia() {
+export default async function PaginaAgencia() {
+  const ef = await estadoFundador();
+  const fundador = ef?.abierto ? { plazas: ef.plazas, hasta: ef.cierraEn ? new Date(ef.cierraEn).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Madrid' }) : null } : null;
   const vitalicia = precioVitalicia();
   const lanzamiento = vitalicia === LICENCIA.vitalicia.lanzamiento;
   const pro = LICENCIA.pro.mensual;
@@ -128,17 +123,8 @@ export default function PaginaAgencia() {
       <section id="productos" className="scroll-mt-16 py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6 md:px-8">
           <Titulo etiqueta="La oportunidad" texto="Ese alguien eres tú."
-            sub="Un restaurante que vende por plataformas de reparto les deja entre el 15 y el 35 % de cada pedido. Muchos otros aún no tienen ni carta digital ni pedidos propios. Necesitan su propia app, su carta digital y a alguien cercano que se lo monte y le dé servicio. Con DKitchen no desarrollas nada: eliges el producto que necesita cada negocio, lo das de alta desde tu Admin y lo acompañas como su proveedor." />
-          <p className="etiqueta-dk mt-16 text-niebla">Lo que vendes y a qué precio · precios públicos y fijos, sin IVA</p>
-          <div className="mt-6 divide-y divide-linea border-y border-linea">
-            {PRODUCTOS.map(([n, d, quien, precio], i) => (
-              <Aparecer key={n} retraso={(i % 3) * 0.05} className="grid gap-3 py-7 md:grid-cols-[1.1fr_0.8fr_1fr] md:gap-8">
-                <div><p className="text-xl font-semibold">{n}</p><p className="mt-1.5 text-niebla">{d}</p></div>
-                <p className="text-sm text-grafito md:pt-1.5">{quien}</p>
-                <p className="text-[15px] font-semibold text-tinta md:pt-1">{precio}</p>
-              </Aparecer>
-            ))}
-          </div>
+            sub="Un restaurante que vende por plataformas de reparto les deja entre el 15 y el 35 % de cada pedido. Muchos otros aún no tienen ni carta digital ni pedidos propios. Necesitan su propia app, su carta digital y a alguien cercano que se lo monte y le dé servicio. Con DKitchen no desarrollas nada: eliges el producto que necesita cada negocio, lo das de alta desde Mi Agencia y lo acompañas como su proveedor." />
+          <ProductosLicencia fundador={fundador} />
           <p className="mt-6 text-sm text-niebla">Pruébalas como un cliente: <a href="https://sevenfood.dkitchencorporate.es/" target="_blank" rel="noopener noreferrer" className="font-semibold text-tinta underline">Seven Food Fries</a> (patatas cargadas), <a href="https://wingboss.dkitchencorporate.es/" target="_blank" rel="noopener noreferrer" className="font-semibold text-tinta underline">Wing Boss</a> (alitas) y <a href="https://bokadipan.dkitchencorporate.es/" target="_blank" rel="noopener noreferrer" className="font-semibold text-tinta underline">Bokadipan</a> (bocadillos de autor).</p>
         </div>
       </section>
