@@ -4,6 +4,7 @@ import { createContext, useContext, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { CURVA, FondoVivo } from '@/components/dk/Movimiento';
 import { CUOTA_MARCA_MENSUAL, LICENCIA, miles } from '@/lib/pricing-config';
+import { Mensualidad, type DatosMensualidad } from './Mensualidad';
 
 /**
  * Piezas de las fichas de «Lo que vendes» en la web de la licencia (10/12/2026, Alex). El reparto sale siempre de
@@ -17,6 +18,7 @@ export const eur = (n: number) => {
   return Number.isInteger(c) ? `${miles(c)} €` : `${miles(Math.trunc(c))},${c.toFixed(2).split('.')[1]} €`;
 };
 export const PlanCtx = createContext<{ plan: Plan; setPlan: (p: Plan) => void }>({ plan: 'vitalicia', setPlan: () => {} });
+export const usePlan = () => useContext(PlanCtx).plan;
 const useParte = (cat: Cat) => {
   const { plan } = useContext(PlanCtx);
   const pct = LICENCIA.reparto[plan][cat];
@@ -108,14 +110,15 @@ export function MatrizMarcas() {
   );
 }
 
-interface FichaProps { id: string; n: number; nombre: string; gancho: string; que: string; cat: Cat; para: string[]; senal: string; no?: string; pasos: [string, string][]; visual: React.ReactNode; /** En ordenador va bajo «Cómo se vende»; en el móvil, al final de los precios. */ lado?: React.ReactNode; children: React.ReactNode }
+interface FichaProps { id: string; n: number; nombre: string; gancho: string; que: string; cat: Cat; para: string[]; senal: string; no?: string; pasos: [string, string][]; visual: React.ReactNode; /** En ordenador va bajo «Cómo se vende»; en el móvil, al final de los precios. */ lado?: React.ReactNode; mes: DatosMensualidad; /** Nombre de la tercera pestaña del móvil. */ mesTab?: string; children: React.ReactNode }
 
-export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos, visual, lado, children }: FichaProps) {
+export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos, visual, lado, mes, mesTab = 'Mensualidad', children }: FichaProps) {
   const { pct } = useParte(cat);
-  // En el móvil y la tablet, dos pestañas; en ordenador se ve todo a la vez
-  const [vista, setVista] = useState<'venta' | 'precios'>('venta');
+  // En el móvil y la tablet, tres pestañas; en ordenador se ve todo a la vez
+  const [vista, setVista] = useState<'venta' | 'precios' | 'mes'>('venta');
   const barra = useRef<HTMLDivElement>(null);
-  const verPrecios = () => { setVista('precios'); barra.current?.scrollIntoView({ block: 'start' }); };
+  const ir = (v: 'precios' | 'mes') => { setVista(v); barra.current?.scrollIntoView({ block: 'start' }); };
+  const seguir = 'mt-8 min-h-[52px] rounded-full bg-vino px-6 text-[15px] font-semibold text-white lg:hidden';
   return (
     <article id={id} aria-labelledby={`${id}-t`} className="scroll-mt-24 rounded-[30px] border border-linea bg-white shadow-[0_30px_80px_-50px_rgba(10,8,12,.45)] md:rounded-[40px]">
       <div className="relative overflow-hidden rounded-t-[29px] bg-noche text-white md:rounded-t-[39px]">
@@ -130,12 +133,12 @@ export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos,
           <div className="min-w-0">{visual}</div>
         </div>
       </div>
-      <div ref={barra} role="group" aria-label={`Qué ver de ${nombre}`} className="grid scroll-mt-24 grid-cols-2 border-b border-linea lg:hidden">
-        {([['venta', 'A quién y cómo'], ['precios', 'Precios y tu parte']] as const).map(([k, t]) => (
-          <button key={k} type="button" aria-pressed={vista === k} onClick={() => setVista(k)} className={`min-h-[56px] border-b-[3px] px-2 text-[15px] font-semibold transition-colors ${vista === k ? 'border-vino text-vino' : 'border-transparent text-pizarra'}`}>{t}</button>
+      <div ref={barra} role="group" aria-label={`Qué ver de ${nombre}`} className="grid scroll-mt-24 grid-cols-[1.25fr_.8fr_1.05fr] border-b border-linea lg:hidden">
+        {([['venta', 'A quién y cómo'], ['precios', 'Precios'], ['mes', mesTab]] as const).map(([k, t]) => (
+          <button key={k} type="button" aria-pressed={vista === k} onClick={() => setVista(k)} className={`min-h-[56px] border-b-[3px] px-1 text-sm sm:text-[15px] font-semibold transition-colors ${vista === k ? 'border-vino text-vino' : 'border-transparent text-pizarra'}`}>{t}</button>
         ))}
       </div>
-      <div className="grid p-5 sm:p-9 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:p-14">
+      <div className={`grid p-5 sm:p-9 ${vista === 'mes' ? 'hidden lg:grid' : ''} lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:p-14`}>
         <div className={vista === 'venta' ? '' : 'hidden lg:block'}>
           <h4 className="font-display text-2xl font-semibold">A quién se lo vendes</h4>
           <ul className="mt-4 flex flex-wrap gap-2">{para.map((x) => <li key={x} className="rounded-full border border-linea-fuerte px-3.5 py-1.5 text-sm font-medium">{x}</li>)}</ul>
@@ -153,8 +156,10 @@ export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos,
           {children}
         </div>
         {lado && <div className={`min-w-0 lg:col-start-1 lg:row-start-2 ${vista === 'precios' ? '' : 'hidden lg:block'}`}>{lado}</div>}
-        {vista === 'venta' && <button type="button" onClick={verPrecios} className="mt-8 min-h-[52px] rounded-full bg-vino px-6 text-[15px] font-semibold text-white lg:hidden">Ver precios y tu parte</button>}
+        {vista === 'venta' && <button type="button" onClick={() => ir('precios')} className={seguir}>Ver precios y tu parte</button>}
+        {vista === 'precios' && <button type="button" onClick={() => ir('mes')} className={seguir}>{mesTab === 'Mensualidad' ? 'Qué incluye la mensualidad' : 'Cómo se paga y qué incluye'}</button>}
       </div>
+      <div className={`rounded-b-[29px] bg-crema p-5 sm:p-9 md:rounded-b-[39px] lg:block lg:border-t lg:border-linea lg:p-14 ${vista === 'mes' ? '' : 'hidden'}`}><Mensualidad cat={cat} datos={mes} /></div>
     </article>
   );
 }

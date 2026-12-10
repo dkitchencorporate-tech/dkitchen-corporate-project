@@ -8,6 +8,7 @@ import { Marco, PantallaDesplazable } from '@/components/dk/Modelos';
 import { CocinaMultimarca, InformeVivo } from '@/components/dk/PiezasProductos';
 import { rutaImagen } from '@/lib/experience-formatos';
 import { AUDITORIA_CANALES, BASE_OPERATIVA, DARK_KITCHEN, EXPERIENCE, FUNDADOR, LICENCIA, QR_MENU, SERVICIOS_QR, miles } from '@/lib/pricing-config';
+import { MENSUALIDAD_AUDITORIA, MENSUALIDAD_CARTA, MENSUALIDAD_EXPERIENCE, MENSUALIDAD_MARCAS, MENSUALIDAD_SIGNATURE } from './mensualidades';
 import { Cuenta, Ficha, Indice, MatrizMarcas, Oferta, PlanCtx, Tabla, eur, type Plan } from './FichaProducto';
 
 /**
@@ -56,7 +57,7 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
       ]} />
 
       <div className="mt-8 space-y-8 md:mt-12 md:space-y-12">
-        <Ficha id="vender-signature" n={1} cat="signatureQr" nombre="App de pedidos Signature" gancho="Su propia app, sin comisión por pedido."
+        <Ficha id="vender-signature" mes={MENSUALIDAD_SIGNATURE} n={1} cat="signatureQr" nombre="App de pedidos Signature" gancho="Su propia app, sin comisión por pedido."
           que="El restaurante tiene una app con su nombre, sus colores y su carta. Sus clientes piden en mesa, para recoger o a domicilio y pagan con tarjeta en la cuenta del local. Incluye club de puntos y panel de cocina, y la app es suya."
           para={['Pizzerías', 'Hamburgueserías', 'Kebabs y asadores', 'Locales con reparto', 'Comida para llevar']}
           senal="bolsas de Glovo, Uber Eats o Just Eat en la barra. Ya vende a domicilio y deja entre el 15 y el 35 % de cada pedido en las plataformas."
@@ -84,7 +85,7 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
           ]} pie="Tu porcentaje no cambia con la oferta: te quedas la misma parte de un precio más bajo." />}
         </Ficha>
 
-        <Ficha id="vender-carta" n={2} cat="signatureQr" nombre="Carta digital QR" gancho="La puerta de entrada a cualquier local."
+        <Ficha id="vender-carta" mes={fundador ? MENSUALIDAD_CARTA : { ...MENSUALIDAD_CARTA, momentos: MENSUALIDAD_CARTA.momentos.filter((m) => m.cuando !== 'Cada 3 meses') }} n={2} cat="signatureQr" nombre="Carta digital QR" gancho="La puerta de entrada a cualquier local."
           que="El comensal escanea el QR de la mesa y ve la carta con fotos, precios y alérgenos. El negocio sube la foto de su carta, la IA la monta y, desde entonces, cambia un precio en segundos desde el móvil. Reservas, aviso al camarero y conexión con su TPV van incluidos, con límites según el plan."
           para={['Bares', 'Cafeterías', 'Restaurantes', 'Terrazas', 'Chiringuitos']}
           senal="una carta en papel con precios tachados, un PDF que hay que ampliar o camareros que repiten los alérgenos en cada mesa."
@@ -116,7 +117,7 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
           <Cuenta cat="signatureQr" titulo="Un cliente del plan Local, si sigue todo el primer año" total={QR_MENU.primerMes + 11 * Q.ampliado.mensual} cuenta={`Primer mes a ${eur(QR_MENU.primerMes)} y 11 cuotas de ${eur(Q.ampliado.mensual)}. Es una suma de tarifas, no una previsión de ingresos.`} />
         </Ficha>
 
-        <Ficha id="vender-marcas" n={3} cat="marcas" nombre="Marcas de comida a domicilio" gancho="Una marca nueva en la cocina que ya tienen."
+        <Ficha id="vender-marcas" mes={MENSUALIDAD_MARCAS} n={3} cat="marcas" nombre="Marcas de comida a domicilio" gancho="Una marca nueva en la cocina que ya tienen."
           que="Seis marcas de comida desarrolladas y documentadas: nombre, carta, precios, proveedores, escandallos, guías de cocina y packaging. El local la cocina con su equipo y la vende a domicilio."
           para={['Restaurantes con horas muertas', 'Cocinas con capacidad libre', 'Bares con cocina', 'Dark kitchens']}
           senal="una cocina parada entre servicios o un dueño que quiere vender más a domicilio sin abrir otro local."
@@ -136,7 +137,7 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
           <p className="mt-5 text-sm leading-relaxed text-niebla">La publicidad de lanzamiento de cada marca la paga el local aparte. Tu parte es menor que en las apps porque las marcas son propiedad de DKitchen.</p>
         </Ficha>
 
-        <Ficha id="vender-experience" n={4} cat="experienceAuditoria" nombre="Experience" gancho="Una noche con entradas en su día flojo."
+        <Ficha id="vender-experience" mes={MENSUALIDAD_EXPERIENCE} mesTab="Cómo se paga" n={4} cat="experienceAuditoria" nombre="Experience" gancho="Una noche con entradas en su día flojo."
           que="Un evento diseñado de principio a fin: formato, web de venta de entradas, QR de acceso y campaña de anuncios. El local elige entre 7 formatos, cocina y recibe toda la taquilla en su cuenta, sin comisión por entrada."
           para={['Restaurantes con salón', 'Bodegas', 'Terrazas', 'Gastrobares', 'Hoteles']}
           senal="el salón vacío entre semana, o un local con buena cocina que no sabe cómo llenar los martes."
@@ -160,7 +161,7 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
           ]} />
         </Ficha>
 
-        <Ficha id="vender-auditoria" n={5} cat="experienceAuditoria" nombre="Auditoría de canales" gancho="El diagnóstico que abre la conversación."
+        <Ficha id="vender-auditoria" mes={MENSUALIDAD_AUDITORIA} mesTab="Cómo se paga" n={5} cat="experienceAuditoria" nombre="Auditoría de canales" gancho="El diagnóstico que abre la conversación."
           que="Un informe que enseña al dueño dónde pierde clientes: su ficha de Google, sus reseñas, sus fotos, su posición en la zona, sus redes y la rentabilidad de su carta. Se le explica en una reunión, con lo que debe arreglar primero."
           para={['Cualquier local', 'Dueños desconfiados', 'Quien no quiere «otra app»']}
           senal="reseñas sin contestar, horarios mal puestos en Google o fotos de hace cinco años."
