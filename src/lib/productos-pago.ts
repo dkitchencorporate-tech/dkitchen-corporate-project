@@ -1,4 +1,4 @@
-import { AUDITORIA_CANALES, BASE_OPERATIVA, EXPERIENCE, FUNDADOR, LICENCIA, precioVitalicia } from '@/lib/pricing-config';
+import { AUDITORIA_CANALES, BASE_OPERATIVA, CUOTA_MARCA_MENSUAL, DARK_KITCHEN, EXPERIENCE, FUNDADOR, LICENCIA, precioVitalicia } from '@/lib/pricing-config';
 
 const eur2 = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 
@@ -8,6 +8,11 @@ const eur2 = (n: number) => n.toLocaleString('es-ES', { minimumFractionDigits: 2
  * al momento en nuestro checkout (/pago, Stripe). El precio sale SIEMPRE de pricing-config.
  * `metadataPago` es el `producto` que ya entiende el webhook.
  */
+/** Tarifa de un producto según el caso del cliente. El servidor comprueba que le toca (src/lib/tarifas-cliente.ts). */
+export interface TarifaPago { id: string; nombre: string; cuando: string; precio: number; /** Cómo se llama en la factura. */ factura?: string }
+
+const X = EXPERIENCE.tarifas, R = DARK_KITCHEN.rutaB, CM = CUOTA_MARCA_MENSUAL.tabla;
+
 export interface ProductoPago {
   id: string;
   metadataPago: string;
@@ -30,6 +35,10 @@ export interface ProductoPago {
   ivaIncluido?: boolean;
   /** Cobro mensual recurrente (licencia Pro). */
   mensual?: boolean;
+  /** Tarifas según el caso del cliente (10/12): la primera es la de por defecto. */
+  tarifas?: TarifaPago[];
+  /** Hay que elegir una marca del catálogo (src/lib/marcas-data.ts). */
+  eligeMarca?: boolean;
   /** Contrato que se puede leer antes de pagar (/documentos/contrato?modelo=…). */
   contrato?: string;
   /** Formulario de dudas (#solicitud-<interes>); por defecto, el id del producto. */
@@ -116,15 +125,60 @@ export const PRODUCTOS_PAGO: Record<string, ProductoPago> = {
   },
   experience: {
     id: 'experience', metadataPago: 'experience', nombre: 'DKitchen Experience',
-    titular: 'Tu primer evento, llave en mano.',
+    titular: 'Tu evento, llave en mano.',
     resumen: 'Diseñamos el formato, la web de reservas y la comunicación del evento para llenar ese día que te cuesta.',
-    precio: EXPERIENCE.tarifas.primeraVez.precio, nota: 'Pago único por evento · 0 % de comisión sobre la taquilla',
+    precio: X.primeraVez.precio, nota: 'Pago único por evento · 0 % de comisión sobre la taquilla',
+    tarifas: [
+      { id: 'primera', nombre: 'Mi primer evento', cuando: 'Cualquiera de los 7 formatos', precio: X.primeraVez.precio, factura: 'primer evento' },
+      { id: 'cliente-qr', nombre: 'Mi primer evento y tengo la Carta QR', cuando: 'Con tu Carta QR activa', precio: X.primeraParaClienteQr.precio, factura: 'primer evento, cliente de Carta QR' },
+      { id: 'otro-formato', nombre: 'Otro formato', cuando: 'Ya hiciste un evento y quieres uno distinto', precio: X.nuevoEvento.precio, factura: 'evento de otro formato' },
+      { id: 'repetir', nombre: 'Repetir un evento', cuando: 'El mismo formato, en una fecha nueva', precio: X.reuso.precio, factura: 'evento repetido en otra fecha' },
+      { id: 'fidelizado', nombre: 'Ya he hecho más de dos', cuando: 'Desde tu cuarto evento', precio: X.reusoFidelizado.precio, factura: 'evento de cliente habitual' },
+    ],
     incluye: ['Uno de nuestros 7 formatos, elegido contigo', 'Web del evento con venta de entradas', 'QR de entrada único por asistente', 'Anuncios gestionados (el presupuesto de anuncios lo pones tú)', 'El 100 % de la taquilla es tuyo'],
     despues: [['Al momento', 'Te creamos tu zona de Experience (te llega el correo para fijar tu contraseña): allí nos cuentas tu evento en 5 minutos.'], ['Cuando tú elijas', 'Agendas la llamada de arranque desde tu zona; en el día 3, el concepto para que lo apruebes.'], ['En unas 3 semanas', 'Tu evento queda listo: web, entradas y anuncios en marcha.']],
     garantias: ['Pago seguro gestionado por Stripe', 'Factura a nombre de tu negocio', 'Sin comisión sobre tus entradas'],
     volver: { href: '/experience', t: 'Volver a Experience' },
   },
+  /** Marcas de comida a domicilio (10/12): el desarrollo, una vez por marca. Precio por el orden de la marca en ese local. */
+  marca: {
+    id: 'marca', metadataPago: 'marca', nombre: 'Marca de comida a domicilio',
+    titular: 'Una marca nueva en la cocina que ya tienes.',
+    resumen: 'Eliges una marca del catálogo, ya desarrollada y documentada, y la ponemos en marcha en tu local con su propia app de pedidos.',
+    precio: R.desarrolloPorMarca.primera,
+    nota: `Pago único por marca · después, desde ${CM['1-2'].bajo} €/mes cuando la marca esté activa`,
+    tarifas: [
+      { id: 'primera', nombre: 'Mi primera marca', cuando: 'La primera de este local', precio: R.desarrolloPorMarca.primera, factura: 'primera marca del local' },
+      { id: 'segunda', nombre: 'Segunda marca', cuando: 'El local ya tiene una', precio: R.desarrolloPorMarca.segunda, factura: 'segunda marca del local' },
+      { id: 'tercera', nombre: 'Tercera o más', cuando: 'El local ya tiene dos o más', precio: R.desarrolloPorMarca.terceraEnAdelante, factura: 'tercera marca del local o posterior' },
+    ],
+    eligeMarca: true, interes: 'marcas', etiquetaNegocio: 'Nombre de tu local',
+    incluye: ['La carta de la marca con sus precios de referencia', 'Recetas, escandallos y guías de cocina', 'Proveedores y packaging ya definidos', 'La app de pedidos de la marca, sin comisión por pedido',
+      'El uso de la marca en tu local mientras su cuota mensual esté activa (la marca sigue siendo de DKitchen)', `La publicidad va aparte y la pagas tú: unos ${R.marketingPorMarca} € por marca`],
+    despues: [['Al momento', 'Recibes la confirmación del pago, tu factura y tu contrato en tu correo.'], ['En 24 horas laborables', 'Te llamamos para revisar tu cocina, tu equipo y tu zona de reparto.'], ['Cuando la marca esté activa', 'Te enviamos el enlace de su cuota mensual. Hasta entonces no pagas nada más.']],
+    garantias: ['Pago seguro gestionado por Stripe', 'Factura a nombre de tu negocio', 'Sin comisión por pedido'],
+    volver: { href: '/marcas', t: 'Volver a Marcas' },
+  },
+  /** Cuota mensual de una marca ya activa (10/12). Empieza en el nivel más bajo de ventas; el precio por marca baja con 3 y con 6. */
+  'marca-cuota': {
+    id: 'marca-cuota', metadataPago: 'marca-cuota', nombre: 'Cuota mensual de tu marca',
+    titular: 'Tu marca ya está activa. Esta es su cuota.',
+    resumen: 'La cuota mantiene la marca funcionando en tu local: su uso, su app de pedidos, el mantenimiento y el soporte.',
+    precio: CM['1-2'].bajo, mensual: true,
+    nota: 'Cada mes, por marca activa · sin comisión por pedido · sin permanencia',
+    tarifas: [
+      { id: 'hasta-2', nombre: 'Una o dos marcas activas', cuando: 'Contando esta', precio: CM['1-2'].bajo },
+      { id: 'de-3-a-5', nombre: 'De tres a cinco marcas activas', cuando: 'Contando esta', precio: CM['3-5'].bajo },
+      { id: 'desde-6', nombre: 'Seis marcas activas o más', cuando: 'Contando esta', precio: CM['6+'].bajo },
+    ],
+    eligeMarca: true, interes: 'marcas', etiquetaNegocio: 'Nombre de tu local (igual que en la compra)',
+    incluye: ['El uso de la marca en tu local', 'Su carta y su app de pedidos, en línea a todas horas', 'Mantenimiento, copias de seguridad y mejoras', 'Soporte con IA a todas horas y con personas para las incidencias',
+      `Empiezas en el nivel más bajo, el de menos de ${CUOTA_MARCA_MENSUAL.tramosVolumen[0].hasta.toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions)} € al mes. Solo cambia si la marca vende más en su app, y te avisamos antes`],
+    despues: [['Al momento', 'Recibes la confirmación y tu factura en tu correo.'], ['Cada mes', 'La cuota se carga sola en tu tarjeta el mismo día.'], ['Si sumas más marcas', 'Al llegar a tres y a seis activas, baja el precio de todas.']],
+    garantias: ['Pago seguro gestionado por Stripe', 'Factura a nombre de tu negocio', 'Sin permanencia'],
+    volver: { href: '/marcas', t: 'Volver a Marcas' },
+  },
 };
 
 /** Productos que el webhook trata con el aviso genérico (sin tubería propia). */
-export const PRODUCTOS_WEBHOOK_GENERICO = ['experience', 'licencia', 'licencia-pro'];
+export const PRODUCTOS_WEBHOOK_GENERICO = ['experience', 'licencia', 'licencia-pro', 'marca', 'marca-cuota'];

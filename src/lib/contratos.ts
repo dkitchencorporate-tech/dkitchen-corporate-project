@@ -110,8 +110,8 @@ export const CONTRATOS: Contrato[] = [
     id: 'signature',
     tipo: 'Contrato de servicio',
     titulo: 'Contrato DKitchen Signature',
-    version: 'v0.3',
-    fecha: '07/12/2026',
+    version: 'v0.4',
+    fecha: '10/12/2026',
     estado: 'borrador',
     resumen: `App propia con la marca del local sobre el motor de DKitchen. Entrada ${eur(BASE_OPERATIVA.pagoUnico)} + IVA, ${M.mesesGratis} meses gratis y cuota por tramos desde ${eur(T1.cuota)}/mes. La app es del cliente; el motor sigue siendo de DKitchen.`,
     partes: [
@@ -162,8 +162,12 @@ export const CONTRATOS: Contrato[] = [
       { n: '10', titulo: 'Obligaciones fiscales del local (VeriFactu)', texto: [
         'La emisión de facturas o tiques a los comensales y el cumplimiento de VeriFactu corresponden al Cliente, a través de su TPV o del proveedor homologado que elija. La App puede conectarse a ese sistema; DKitchen no emite facturas en nombre del Cliente.',
       ] },
-      { n: '11', titulo: 'Servicio y soporte', texto: [
-        'DKitchen mantiene la App en funcionamiento, aplica las actualizaciones del Motor y da soporte desde el panel y por correo. Objetivo de disponibilidad: 99,5 % mensual. Respuesta a incidencias que impidan vender: 4 horas laborables; resto: 2 días laborables.',
+      { n: '11', titulo: 'Qué incluye la cuota: servicio, soporte y acompañamiento', texto: [
+        'Funcionamiento. La cuota cubre el despliegue y el alojamiento de la App, su base de datos, las copias de seguridad, la seguridad, el mantenimiento y las mejoras del Motor.',
+        'Soporte. DKitchen mantiene la App en funcionamiento, aplica las actualizaciones del Motor y da soporte desde el panel y por correo. Objetivo de disponibilidad: 99,5 % mensual. Respuesta a incidencias que impidan vender: 4 horas laborables; resto: 2 días laborables.',
+        'Acompañamiento comercial. La cuota incluye también: el seguimiento de los resultados de la App con el Cliente; la ayuda con los cambios de carta y de precios y con el uso de la App por su equipo; ideas y estrategias de venta para su local (fidelización, ofertas y días flojos); y contenido para publicar con el que anunciar la App, hecho con las plantillas y las herramientas de la Plataforma.',
+        'No incluye la inversión en anuncios, la gestión diaria de las redes sociales del Cliente ni grabaciones en el local, y no garantiza un resultado de ventas.',
+        `Los ${M.mesesGratis} primeros meses, sin cuota, llevan el mismo servicio que un mes de pago.`,
       ] },
       { n: '12', titulo: 'Responsabilidad', texto: [
         'DKitchen responde de prestar el servicio con diligencia profesional. Salvo dolo o culpa grave, su responsabilidad total se limita a lo pagado por el Cliente en los 12 meses anteriores al hecho. Ninguna parte responde del lucro cesante ni de fallos de terceros ajenos a su control (proveedores de internet, pasarelas o fuerza mayor).',
@@ -189,7 +193,7 @@ export const CONTRATOS: Contrato[] = [
       { campo: 'Tramo inicial', valor: `${T1.nombre} · ${eur(T1.cuota)}/mes + IVA` },
       { campo: 'Plazo de entrega', valor: '15 días hábiles desde recibir marca, carta y fotos' },
       { campo: 'Fecha de pago y de firma', valor: '[[desde Stripe y el registro de aceptación]]' },
-      { campo: 'Versión del texto', valor: 'v0.3 · 07/12/2026' },
+      { campo: 'Versión del texto', valor: 'v0.4 · 10/12/2026' },
     ],
     firmas: ['Por DKitchen', 'El Cliente'],
   },
@@ -346,7 +350,7 @@ export const CONTRATOS: Contrato[] = [
     version: 'v0.1',
     fecha: '01/11/2026',
     estado: 'vigente',
-    resumen: 'Para los servicios sueltos (Auditoría, puesta a punto, Carta de Autor, idiomas, bono de imágenes, QR físicos y enlaces de cobro de Central): qué se ha comprado, por cuánto y en qué condiciones.',
+    resumen: 'Para los servicios sueltos (Auditoría, marcas de comida a domicilio, puesta a punto, Carta de Autor, idiomas, bono de imágenes, QR físicos y enlaces de cobro de Central): qué se ha comprado, por cuánto y en qué condiciones.',
     partes: [
       TITULAR,
       '[[razón social o nombre del titular del local]], con NIF/CIF [[NIF]] y domicilio en [[dirección]] (en adelante, «el Cliente»)',

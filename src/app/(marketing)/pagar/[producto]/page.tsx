@@ -11,6 +11,7 @@ import { FondoVivo, TextoRevelado } from '@/components/dk/Movimiento';
 import Aparecer from '@/components/qr-landing/Aparecer';
 import { FORMATOS_EXPERIENCE, validarDatosExperience, type DatosExperienceValidados } from '@/lib/experience-formatos';
 import Briefing from '@/components/experience/Briefing';
+import { MARCAS } from '@/lib/marcas-data';
 
 /**
  * Página de pago directo (29/09/2026, actualizada 31/10/2026): qué compras, qué pagas y qué pasa
@@ -49,6 +50,8 @@ export default async function Pagar({
     aforo?: string;
     precioEntrada?: string;
     cocina?: string;
+    tarifa?: string;
+    marca?: string;
   }>;
 }) {
   const p = PRODUCTOS_PAGO[(await params).producto];
@@ -93,6 +96,17 @@ export default async function Pagar({
       : '';
 
   const esLicencia = p.contrato === 'licencia';
+  // 10/12: tarifa según el caso del cliente. Va en la dirección: así se puede enviar el enlace con la suya ya elegida.
+  const tarifa = p.tarifas ? p.tarifas.find((t) => t.id === sp.tarifa) ?? p.tarifas[0] : null;
+  const precio = tarifa?.precio ?? p.precio;
+  const marcaInicial = MARCAS.find((m) => m.slug === sp.marca)?.slug ?? '';
+  const conTarifa = (id: string) => {
+    const q = new URLSearchParams(Object.entries(sp).filter((x): x is [string, string] => typeof x[1] === 'string' && x[0] !== 'tarifa'));
+    q.set('tarifa', id);
+    return `/pagar/${p.id}?${q}`;
+  };
+  // Experience se paga con el evento ya elegido: sin él, antes salía un formulario que nunca se podía pagar.
+  const faltaEvento = p.id === 'experience' && !expData;
   return (
     <div className="bg-crema text-tinta">
       {esLicencia && <MundoLicencia />}
@@ -120,7 +134,7 @@ export default async function Pagar({
             <div className="rounded-[28px] border border-vino/30 bg-white p-6 shadow-sm md:p-8">
               <div className="flex items-center justify-between gap-4">
                 <span className="etiqueta-dk text-vino">Tu evento reservado</span>
-                <Link href={`/experience/${expData.formato.slug}`} className="text-xs font-semibold text-vino hover:underline">Cambiar en configurador →</Link>
+                <Link href={`/experience/${expData.formato.slug}${tarifa ? `?tarifa=${tarifa.id}` : ''}`} className="text-xs font-semibold text-vino hover:underline">Cambiar en configurador →</Link>
               </div>
               <h2 className="font-display mt-3 text-2xl font-bold sm:text-3xl text-tinta">{expData.formato.nombre}</h2>
               <p className="mt-1 text-sm text-niebla">{expData.formato.frase}</p>
@@ -204,9 +218,9 @@ export default async function Pagar({
                 </>
               ) : (
                 <>
-                  <p className="font-display mt-1 text-6xl font-semibold tracking-tight">{p.precio} €<span className="ml-2 align-middle font-sans text-base font-medium text-niebla">+ IVA</span></p>
+                  <p className="font-display mt-1 text-6xl font-semibold tracking-tight">{precio.toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions)} €<span className="ml-2 align-middle font-sans text-base font-medium text-niebla">{p.mensual ? '/mes ' : ''}+ IVA</span></p>
                   <p className="mt-2 text-sm text-niebla">{p.nota}</p>
-                  <p className="mt-1 text-sm text-niebla">Total con IVA (21 %): <strong className="text-tinta">{(p.precio * 1.21).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}</strong></p>
+                  <p className="mt-1 text-sm text-niebla">Total con IVA (21 %): <strong className="text-tinta">{(precio * 1.21).toLocaleString('es-ES', { style: 'currency', currency: 'EUR' })}{p.mensual ? ' al mes' : ''}</strong></p>
                 </>
               )}
               {expData && (
@@ -214,10 +228,39 @@ export default async function Pagar({
                   <strong>Evento:</strong> {expData.formato.nombre} · {expData.aforo} plazas · {expData.fecha}
                 </div>
               )}
+              {p.tarifas && tarifa && (
+                <div className="mt-6" role="radiogroup" aria-label="Tu caso">
+                  <p className="text-[15px] font-semibold">¿Cuál es tu caso?</p>
+                  <div className="mt-3 grid gap-2">
+                    {p.tarifas.map((t) => (
+                      <Link key={t.id} href={conTarifa(t.id)} replace scroll={false} role="radio" aria-checked={t.id === tarifa.id}
+                        className={`flex min-h-[60px] items-center justify-between gap-4 rounded-xl border px-4 py-3 text-sm transition ${t.id === tarifa.id ? 'border-vino bg-vino/5 ring-1 ring-vino' : 'border-linea hover:border-tinta'}`}>
+                        <span><span className="block font-semibold leading-snug">{t.nombre}</span><span className="text-niebla">{t.cuando}</span></span>
+                        <span className="whitespace-nowrap font-semibold tabular-nums">{t.precio.toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions)} €{p.mensual ? '/mes' : ''}</span>
+                      </Link>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-xs text-niebla">Lo comprobamos con tus compras anteriores: usa siempre el mismo correo.</p>
+                </div>
+              )}
               <div className="my-6 h-px bg-linea" />
-              <PagoDirecto
+              {faltaEvento ? (
+                <div>
+                  <p className="text-[15px] font-semibold">Elige el formato de tu evento</p>
+                  <p className="mt-1 text-sm text-niebla">En la pantalla siguiente pones la fecha, las plazas y el precio de la entrada, y vuelves aquí a pagar.</p>
+                  <ul className="mt-4 divide-y divide-linea border-y border-linea">
+                    {FORMATOS_EXPERIENCE.map((f) => (
+                      <li key={f.slug}><Link href={`/experience/${f.slug}${tarifa ? `?tarifa=${tarifa.id}` : ''}`} className="flex min-h-[52px] items-center justify-between gap-3 py-3 text-[15px] font-semibold hover:text-vino">{f.nombre}<span aria-hidden="true" className="text-vino">→</span></Link></li>
+                    ))}
+                  </ul>
+                </div>
+              ) : <PagoDirecto
+                key={tarifa?.id}
                 producto={p.id}
-                precio={p.precio}
+                precio={precio}
+                tarifa={tarifa?.id}
+                marcas={p.eligeMarca ? MARCAS.map((m) => ({ slug: m.slug, nombre: m.nombre, concepto: m.concepto })) : undefined}
+                marcaInicial={marcaInicial}
                 boton="Pagar y empezar"
                 detalle={modelo}
                 ivaIncluido={p.ivaIncluido}
@@ -225,7 +268,7 @@ export default async function Pagar({
                 etiquetaNegocio={p.etiquetaNegocio}
                 fraccionable={p.id === 'signature' && BASE_OPERATIVA.fraccionable ? { cuotas: BASE_OPERATIVA.fraccionado.cuotas, importeCuota: BASE_OPERATIVA.fraccionado.importeCuota } : undefined}
                 experience={expData ? { formato: expData.formato.slug, fecha: expData.fecha, aforo: expData.aforo, precioEntrada: expData.precioEntrada, cocina: expData.cocina } : undefined}
-              />
+              />}
             </div>
             <p className="mt-5 text-center text-sm text-ceniza">¿Dudas antes de pagar? <a href={`#solicitud-${p.interes ?? (p.id === 'signature' ? 'signature' : p.id)}`} className="underline hover:text-tinta">Escríbenos</a> y te respondemos.</p>
           </div>

@@ -8,6 +8,7 @@ import { crearCuentaCliente, enviarEnlaceDeContrasena } from '@/lib/neon-auth';
 import { enviarBienvenidaQr } from '@/lib/bienvenida';
 import { comoAprovisionamiento, comoCliente } from '@/lib/db';
 import { crearCheckoutEnlaceAdmin, asegurarCupon } from '@/lib/payments/cobros';
+import { textoReparto } from '@/lib/reparto';
 import { exigirAdmin } from '@/lib/guard-admin';
 import {
   cambiarEstadoCliente, cambiarPlanCliente, regalarTodo, cargarCartaDemo, crearEnlace, fijarUrlEnlace, anularEnlace, fichaCliente, responderTicket, cambiarEstadoSolicitudQr, guardarDisenoCentral, adminServicio, adminConexionTpv,
@@ -688,7 +689,7 @@ export async function altaUnica4PasosAction(d: DatosAlta4Pasos, modo: 'previa' |
       fase: faseSignature,
       origen: 'https://dkitchencorporate.es',
       prueba: esPrueba,
-      metadata: { ...(calc.esFundadorQrValido ? { fundador_qr: '1' } : {}), plan: planElegido, servicios: d.servicios.filter((s) => ['qr', 'signature', 'experience', 'auditoria'].includes(s)).join(','), nombreContacto: contacto, ...(telefono ? { telefono } : {}) },
+      metadata: { ...(calc.esFundadorQrValido ? { fundador_qr: '1' } : {}), ...(calc.reparto ? { reparto: textoReparto(calc.reparto) } : {}), plan: planElegido, servicios: d.servicios.filter((s) => ['qr', 'signature', 'experience', 'auditoria'].includes(s)).join(','), nombreContacto: contacto, ...(telefono ? { telefono } : {}) },
     }));
 
     urlPago = chk.url;

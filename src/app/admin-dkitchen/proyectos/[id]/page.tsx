@@ -165,7 +165,7 @@ export default async function FichaProyecto({ params, searchParams }: { params: 
 
         <div className="space-y-5">
           {p.producto === 'signature' && p.fase !== 'descartado' && <MarcaSignature proyecto={p} marca={marca} volver={`/admin-dkitchen/proyectos/${id}`} aviso={q.marca} />}
-          {(p.producto === 'experience' || p.producto === 'signature' || p.producto === 'auditoria') && <EnlacePagoProyecto producto={p.producto} telefono={p.telefono} email={p.email} />}
+          {p.producto !== 'qr_fisico' && <EnlacePagoProyecto producto={p.producto} telefono={p.telefono} email={p.email} codigo={p.comercial} />}
           <section className={tarjeta}>
             <p className="text-sm font-semibold">Pago y documentos</p>
             <dl className="mt-3 space-y-2 text-sm">

@@ -201,6 +201,8 @@ export async function crearCheckoutProductoDirecto(datos: {
   ivaIncluido?: boolean;
   /** Cobro mensual recurrente (licencia mensual Pro). */
   mensual?: boolean;
+  /** Con tarifas o marca (10/12): distingue la línea de la factura y qué factura sin pagar se puede reutilizar. */
+  variante?: string;
 }): Promise<{ url: string }> {
   const extra = { embudo: datos.id, detalle: datos.detalle, ...(datos.extra ?? {}) };
   const destino = `/pagar/gracias?p=${encodeURIComponent(datos.id)}`;
@@ -222,8 +224,9 @@ export async function crearCheckoutProductoDirecto(datos: {
     destino,
     ...extra,
     ...(datos.ivaIncluido ? { iva_incluido: '1' } : {}),
+    ...(datos.variante ? { variante: datos.variante } : {}),
   };
-  const linea = { producto: `dk_${datos.id.replace(/[^a-z0-9]/gi, '_')}`, nombre: datos.titulo, centimos: centimosBase, ...(datos.ivaIncluido ? { ivaIncluido: true } : {}) };
+  const linea = { producto: `dk_${(datos.variante ? `${datos.id}_${datos.variante}` : datos.id).replace(/[^a-z0-9]/gi, '_')}`, nombre: datos.titulo, centimos: centimosBase, ...(datos.ivaIncluido ? { ivaIncluido: true } : {}) };
   if (datos.mensual) {
     // Licencia mensual Pro (09/12): los 20 primeros pagan sus 2 primeras cuotas al 50 %.
     let cupon: string | undefined;
@@ -236,7 +239,7 @@ export async function crearCheckoutProductoDirecto(datos: {
     const id = await crearSuscripcion({ cliente, cuota: linea, cupon, metadata: { ...metaCobro, concepto: datos.titulo, ...(cupon ? { primeros_pro: '1' } : {}) } });
     return { url: urlPago(datos.origen, id) };
   }
-  const abierta = await buscarFacturaAbierta(cliente, { clave: 'embudo', valor: datos.id }, centimosBase, metaCobro);
+  const abierta = await buscarFacturaAbierta(cliente, datos.variante ? { clave: 'variante', valor: datos.variante } : { clave: 'embudo', valor: datos.id }, centimosBase, metaCobro);
   if (abierta) return { url: urlPago(datos.origen, abierta) };
   const id = await crearFacturaUnica(cliente, [linea], metaCobro, datos.titulo);
   return { url: urlPago(datos.origen, id) };

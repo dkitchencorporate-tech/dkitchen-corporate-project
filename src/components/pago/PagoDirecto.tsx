@@ -41,6 +41,9 @@ export default function PagoDirecto({
   ivaIncluido = false,
   mensual = false,
   etiquetaNegocio,
+  tarifa,
+  marcas,
+  marcaInicial = '',
 }: {
   producto: string;
   precio: number;
@@ -53,6 +56,11 @@ export default function PagoDirecto({
   /** Cobro mensual (licencia Pro). */
   mensual?: boolean;
   etiquetaNegocio?: string;
+  /** Tarifa elegida según el caso del cliente (el servidor la comprueba). */
+  tarifa?: string;
+  /** Marcas del catálogo, si el producto necesita elegir una. */
+  marcas?: { slug: string; nombre: string; concepto: string }[];
+  marcaInicial?: string;
 }) {
   const [enCuotas, setEnCuotas] = useState(false);
   const [estado, setEstado] = useState<'form' | 'enviando'>('form');
@@ -85,6 +93,7 @@ export default function PagoDirecto({
           ...Object.fromEntries(f),
           producto,
           detalle,
+          ...(tarifa ? { tarifa } : {}),
           fraccionado: Boolean(fraccionable && enCuotas),
           ...(experience
             ? {
@@ -109,6 +118,14 @@ export default function PagoDirecto({
 
   return (
     <form onSubmit={pagar} onFocus={tocar} className="grid gap-3">
+      {marcas && (
+        <label className="block text-sm font-semibold" htmlFor="pago-marca">La marca
+          <select id="pago-marca" name="marca" required defaultValue={marcaInicial} className={`${campo} mt-1.5 font-normal`}>
+            <option value="" disabled>Elige una marca del catálogo</option>
+            {marcas.map((m) => <option key={m.slug} value={m.slug}>{m.nombre} · {m.concepto}</option>)}
+          </select>
+        </label>
+      )}
       <input id="pago-nombre" name="nombre" required maxLength={80} placeholder="Tu nombre" autoComplete="name" className={campo} />
       <input id="pago-negocio" name="negocio" required maxLength={100} placeholder={etiquetaNegocio ?? 'Nombre de tu negocio'} autoComplete="organization" className={campo} />
       <input id="pago-email" name="email" type="email" required maxLength={254} placeholder="Correo (aquí te llega todo)" autoComplete="email" className={campo} />
@@ -128,7 +145,7 @@ export default function PagoDirecto({
       <button type="submit" disabled={estado === 'enviando'} aria-busy={estado === 'enviando'} className="mt-1 rounded-full bg-vino px-7 py-4 text-[16px] font-semibold text-white transition hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-60">
         {estado === 'enviando' ? 'Abriendo el pago seguro…' : ivaIncluido
           ? `${boton} · ${precio.toLocaleString('es-ES', { minimumFractionDigits: 2 })} €${mensual ? '/mes' : ''} (IVA incl.)`
-          : `${boton} · ${fraccionable && enCuotas ? fraccionable.importeCuota : precio} € + IVA${fraccionable && enCuotas ? ' hoy' : ''}`}
+          : `${boton} · ${(fraccionable && enCuotas ? fraccionable.importeCuota : precio).toLocaleString('es-ES', { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions)} €${mensual ? '/mes' : ''} + IVA${fraccionable && enCuotas ? ' hoy' : ''}`}
       </button>
       <p className="text-center text-xs text-ceniza">Pagas en la página segura de Stripe. Al confirmarse te llegan el contrato y la factura.</p>
     </form>

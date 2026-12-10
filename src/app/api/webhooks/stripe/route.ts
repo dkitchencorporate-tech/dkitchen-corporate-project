@@ -11,6 +11,7 @@ import {
 } from '@/lib/payments/aprovisionar';
 import { enviarCorreoInterno, enviarCorreoCliente, escaparHtml, filasCorreo } from '@/lib/email';
 import { PRODUCTOS_PAGO, PRODUCTOS_WEBHOOK_GENERICO } from '@/lib/productos-pago';
+import { bajarCuotasDeMarcas } from '@/lib/tarifas-cliente';
 import { crearPedidoNivelB } from '@/lib/pedidos-nivel-b';
 import { dispararTuberiaPostPago } from '@/lib/tuberia-nivel-b';
 import { BASE_OPERATIVA, FUNDADOR, esPlanQr, nombrePlan } from '@/lib/pricing-config';
@@ -282,7 +283,9 @@ async function procesar(evento: ObjetoStripe, o: ObjetoStripe, origen: string): 
     }
     case 'invoice.payment_failed': {
       if (o.billing_reason === 'subscription_cycle' && o.customer) {
-        await registrarPagoFallido(String(o.customer)).catch((e) => console.error('Gracia: no se pudo registrar el impago', e));
+        // La cuota de una marca no toca el acceso a la Carta QR que el mismo cliente pueda tener (10/12).
+        const esMarca = ({ ...(o.parent?.subscription_details?.metadata ?? {}), ...(o.metadata ?? {}) } as Record<string, string>).producto === 'marca-cuota';
+        if (!esMarca) await registrarPagoFallido(String(o.customer)).catch((e) => console.error('Gracia: no se pudo registrar el impago', e));
         await enviarCorreoInterno(`COBRO FALLIDO: ${o.customer_name ?? o.customer_email ?? o.customer}`,
           `<p>Stripe no ha podido cobrar una renovación. Se abre el periodo de gracia (0012) y Stripe reintentará según su configuración.</p>${filasCorreo([
             ['Cliente', o.customer_name], ['Correo', o.customer_email], ['Importe', euros(Number(o.amount_due ?? 0))], ['Factura', o.id]])}`).catch(() => {});
@@ -301,9 +304,10 @@ async function procesar(evento: ObjetoStripe, o: ObjetoStripe, origen: string): 
       }
       // 0061: si el local tenía la baja programada (panel o Central), hoy se ejecuta: carta fuera,
       // panel cerrado y arranca el borrado a 60 días. Sin baja programada solo se avisa (decide karc0).
+      // (La cuota de una marca no decide sobre la Carta QR del mismo cliente: 10/12.)
       let suspendidos: { nombre: string }[] = [];
       try {
-        suspendidos = (await comoAprovisionamiento((c) => c.query<{ nombre: string }>('SELECT * FROM dk.baja_por_stripe($1)', [String(o.customer ?? '')]))).rows;
+        if (o.metadata?.producto !== 'marca-cuota') suspendidos = (await comoAprovisionamiento((c) => c.query<{ nombre: string }>('SELECT * FROM dk.baja_por_stripe($1)', [String(o.customer ?? '')]))).rows;
       } catch (e) {
         console.error('Baja: no se pudo suspender el local', e);
         return fallo('No se pudo ejecutar la baja');
@@ -351,6 +355,7 @@ async function renovacion(ctx: Contexto) {
       `<p>Stripe ha cobrado la última cuota de la entrada (${BASE_OPERATIVA.fraccionado.importeCuota} € + IVA). La suscripción pasa sola al mantenimiento de ${BASE_OPERATIVA.mantenimiento.mensual} €/mes desde el mes ${BASE_OPERATIVA.mantenimiento.empiezaEnMes}.</p>${filasCorreo([['Correo', meta.email], ['Factura', ctx.idPago]])}`).catch(() => {});
     return ok({ renovacion: true });
   }
+  if (meta.producto === 'marca-cuota') return ok({ renovacion: true });
   // Cualquier renovación cobrada cierra un ciclo de gracia abierto (0012).
   await registrarPagoRecuperado(ctx.cliente).catch((e) => console.error('Gracia: no se pudo cerrar el ciclo', e));
   return ok({ renovacion: true });
@@ -402,7 +407,8 @@ async function alta(ctx: Contexto) {
             </ul>
           </div>`;
         }
-        await enviarCorreoCliente(meta.email, `Pago confirmado · ${productoDirecto.nombre}`,
+        if (meta.marca_nombre) detalleEvento = `<p><strong>Marca:</strong> ${escaparHtml(meta.marca_nombre)} · <strong>Local:</strong> ${escaparHtml(meta.restauranteNombre ?? '')}</p>`;
+        await enviarCorreoCliente(meta.email, `Pago confirmado · ${productoDirecto.nombre}${meta.marca_nombre ? ` · ${meta.marca_nombre}` : ''}`,
           `<p>Hola ${escaparHtml(meta.nombreContacto)},</p>
            <p>Hemos recibido tu pago de <strong>${euros(ctx.importe)}</strong> (IVA incluido) por <strong>${escaparHtml(productoDirecto.nombre)}</strong>. Te enviamos tu factura y tu contrato en un correo aparte. Gracias por confiar en DKitchen.</p>
            ${detalleEvento}
@@ -436,6 +442,19 @@ async function alta(ctx: Contexto) {
       // 0088: cuenta + acceso a su zona de Experience (/mi-experience) con el briefing y la llamada
       await darAccesoExperience(meta.email, meta.nombreContacto);
     }
+    // 10/12: marca pagada → proyecto en Central; cuota de marca → si con ella baja el precio por marca, baja en todas.
+    if (meta.producto === 'marca' && meta.email) {
+      await crearProyecto('dark_kitchen', 'pago', altaProyecto(ctx, {
+        datos: { marca: meta.marca ?? '', marca_nombre: meta.marca_nombre ?? '', tarifa: meta.tarifa ?? '' },
+        texto: `Pago de ${euros(ctx.importe)} · marca ${meta.marca_nombre || meta.marca} (Stripe ${ctx.idPago}). Cuando esté activa, enviar el enlace de su cuota mensual.`,
+      }));
+    }
+    if (meta.producto === 'marca-cuota' && meta.email) {
+      try { await bajarCuotasDeMarcas(meta.email, meta.restauranteNombre ?? ''); } catch (e) {
+        console.error('Marcas: no se pudo ajustar la cuota de las otras marcas', e);
+        return fallo('Cuotas de marcas sin ajustar');
+      }
+    }
     // 0135 (09/12): Agencia DKitchen · alta automática del licenciado (cuenta, socio, código, Academia y bienvenida).
     if ((meta.producto === 'licencia' || meta.producto === 'licencia-pro') && meta.email) {
       const plan = meta.producto === 'licencia-pro' ? 'pro' : 'vitalicia';
@@ -460,6 +479,8 @@ async function alta(ctx: Contexto) {
         ['Teléfono', meta.telefono],
         ['Factura (Stripe)', ctx.idPago],
       ];
+      if (meta.marca_nombre) filasAviso.push(['Marca', meta.marca_nombre]);
+      if (meta.tarifa) filasAviso.push(['Tarifa', productoDirecto.tarifas?.find((t) => t.id === meta.tarifa)?.nombre ?? meta.tarifa]);
       if (meta.producto === 'experience' && meta.formato_nombre) {
         filasAviso.push(
           ['Formato', meta.formato_nombre],

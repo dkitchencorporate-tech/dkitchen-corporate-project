@@ -36,6 +36,9 @@ export default function Configurador({ codigo, nombre, aforo, entrada, precio, p
       cocina,
       modelo: `${codigo} ${fecha} ${plazas}p`,
     });
+    // La tarifa elegida en la página de pago (repetir, otro formato…) se conserva al cambiar de evento.
+    const tarifa = new URLSearchParams(window.location.search).get('tarifa');
+    if (tarifa && /^[a-z-]{3,20}$/.test(tarifa)) params.set('tarifa', tarifa);
     window.location.href = `/pagar/experience?${params.toString()}`;
   };
 

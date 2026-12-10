@@ -5,6 +5,8 @@ import { BASE_OPERATIVA } from '@/lib/pricing-config';
 import { NextResponse } from 'next/server';
 import { crearCheckoutProductoDirecto } from '@/lib/payments/cobros';
 import { PRODUCTOS_PAGO } from '@/lib/productos-pago';
+import { MARCAS } from '@/lib/marcas-data';
+import { comprobarTarifa, TarifaNoValida } from '@/lib/tarifas-cliente';
 import { estadoFundador } from '@/lib/fundador';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
 import { comoAprovisionamiento } from '@/lib/db';
@@ -40,6 +42,12 @@ export async function POST(request: Request) {
   if (!nombre || !CORREO.test(email) || !negocio || telefono.replace(/\D/g, '').length < 9) {
     return NextResponse.json({ error: 'Revisa tu nombre, negocio, correo y teléfono.' }, { status: 400 });
   }
+
+  // 10/12: tarifa según el caso del cliente y marca elegida. El importe sale del catálogo; si le toca, se comprueba al cobrar.
+  const tarifa = p.tarifas ? (b.tarifa ? p.tarifas.find((x) => x.id === txt(b.tarifa, 20)) : p.tarifas[0]) : undefined;
+  if (p.tarifas && !tarifa) return NextResponse.json({ error: 'Elige una de las tarifas de la lista.' }, { status: 400 });
+  const marca = p.eligeMarca ? MARCAS.find((x) => x.slug === txt(b.marca, 40)) : undefined;
+  if (p.eligeMarca && !marca) return NextResponse.json({ error: 'Elige la marca que quieres.' }, { status: 400 });
 
   // 10/12: la licencia necesita un correo propio. Antes se cobraba y el alta fallaba después; ahora se avisa antes de pagar.
   if (p.contrato === 'licencia') {
@@ -89,20 +97,32 @@ export async function POST(request: Request) {
     };
   }
 
+  const extra: Record<string, string> = {
+    ...(extraExperience ?? {}),
+    ...(tarifa ? { tarifa: tarifa.id } : {}),
+    ...(marca ? { marca: marca.slug, marca_nombre: marca.nombre, ...(p.mensual ? { volumen: 'bajo' } : {}) } : {}),
+    ...(vendedor ? { vendedor, vendedor_origen: 'enlace' } : {}),
+  };
+
   try {
     // 0136: con el código de un licenciado con su cobro conectado, se cobra en SU cuenta (la licencia, nunca).
-    const { url } = await enCuentaDeVendedor(p.contrato === 'licencia' ? null : vendedor, () => crearCheckoutProductoDirecto({
-      id: p.id, metadataPago: p.metadataPago, titulo: p.nombre, precio: p.precio, email, nombreContacto: nombre,
+    const { url } = await enCuentaDeVendedor(p.contrato === 'licencia' ? null : vendedor, async () => {
+      if (tarifa) await comprobarTarifa({ producto: p.id, tarifa: tarifa.id, email, negocio, formato: extraExperience?.formato, marca: marca?.slug });
+      return crearCheckoutProductoDirecto({
+        id: p.id, metadataPago: p.metadataPago, titulo: [p.nombre, marca?.nombre, tarifa?.factura].filter(Boolean).join(' · '), precio: tarifa?.precio ?? p.precio, email,
+      variante: tarifa ? [tarifa.id, marca?.slug].filter(Boolean).join('-') : undefined, nombreContacto: nombre,
       restauranteNombre: negocio, telefono, detalle: txt(b.detalle, 60).replace(/[^a-z0-9 áéíóúñ-]/gi, ''),
       origen: new URL(request.url).origin,
       fraccionado: p.id === 'signature' && b.fraccionado === true && BASE_OPERATIVA.fraccionable
         ? { cuotas: BASE_OPERATIVA.fraccionado.cuotas, importeCuota: BASE_OPERATIVA.fraccionado.importeCuota, dias: BASE_OPERATIVA.fraccionado.diasEntreCuotas, ref: randomUUID() }
         : undefined,
-      extra: vendedor ? { ...(extraExperience ?? {}), vendedor, vendedor_origen: 'enlace' } : extraExperience,
+      extra,
       ivaIncluido: p.ivaIncluido, mensual: p.mensual,
-    }));
+      });
+    });
     return NextResponse.json({ url });
   } catch (e) {
+    if (e instanceof TarifaNoValida) return NextResponse.json({ error: e.message }, { status: 409 });
     const bloqueo = respuestaVendedor(e); if (bloqueo) return bloqueo;
     console.error(`Error creando el checkout directo (${p.id}):`, e);
     return NextResponse.json({ error: 'No se pudo abrir el pago. Inténtalo de nuevo en un momento.' }, { status: 500 });

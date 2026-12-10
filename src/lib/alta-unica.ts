@@ -77,6 +77,8 @@ export type ResultadoCalculoAlta = {
   cuponSignature?: string;
   faseSignature?: string;
   esFundadorQrValido?: boolean;
+  /** Primer cobro por categoría de la licencia, en céntimos sin IVA (antes del descuento, que baja todo por igual). */
+  reparto?: { signatureQr: number; experienceAuditoria: number };
 };
 
 /**
@@ -242,6 +244,9 @@ export function validarYCalcularAlta(
         cuponSignature = `dk_fundador_signature_${BASE_OPERATIVA.mantenimiento.mensual - fs.mensual}x${fs.meses}`;
       }
     } else if (d.modalidadTarifa === 'cuotas') {
+      // El cobro en 2 cuotas es una suscripción solo de Signature: con algo más, o con descuento, se cobraría mal (10/12).
+      if (d.servicios.length > 1) return { ok: false, error: 'Signature en 2 cuotas se cobra sola. Quita los otros servicios (dales de alta aparte) o usa el pago único.' };
+      if (descCom > 0) return { ok: false, error: 'El pago de Signature en 2 cuotas no admite descuento. Usa el pago único.' };
       const { cuotas, importeCuota } = BASE_OPERATIVA.fraccionado;
       desglose.push({ concepto: `Signature · 1.ª cuota de entrada (${cuotas} × ${importeCuota} €)`, importeEuros: importeCuota });
       baseHoyEuros += importeCuota;
@@ -276,6 +281,7 @@ export function validarYCalcularAlta(
   }
 
   // C. Experience
+  const antesDeEventos = baseHoyEuros;
   if (d.servicios.includes('experience')) {
     const precioExp = d.servicios.includes('qr')
       ? EXPERIENCE.tarifas.primeraParaClienteQr.precio
@@ -301,6 +307,8 @@ export function validarYCalcularAlta(
     baseHoyEuros += AUDITORIA_CANALES.precioOferta;
   }
 
+  const reparto = { signatureQr: Math.round(antesDeEventos * 100), experienceAuditoria: Math.round((baseHoyEuros - antesDeEventos) * 100) };
+
   // Aplicación del descuento comercial
   if (descCom > 0) {
     const ahorro = Math.round((baseHoyEuros * descCom) / 100);
@@ -323,5 +331,6 @@ export function validarYCalcularAlta(
     cuponSignature,
     faseSignature,
     esFundadorQrValido,
+    reparto,
   };
 }

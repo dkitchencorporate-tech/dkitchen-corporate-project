@@ -44,7 +44,10 @@ export default function PaginaMarcas() {
                     ))}
                   </ul>
                   <p className="relative mt-5 text-sm text-white/50">Evento ideal: {m.formatoEvento}</p>
-                  <a href={wa(m.nombre)} className="relative mt-6 inline-block rounded-full bg-white px-6 py-3 text-sm font-semibold text-tinta">Sumar {m.nombre} a mi cocina</a>
+                  <div className="relative mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <a href={`/pagar/marca?marca=${m.slug}`} className="inline-block rounded-full bg-white px-6 py-3 text-sm font-semibold text-tinta">Sumar {m.nombre} a mi cocina</a>
+                    <a href={wa(m.nombre)} className="py-2 text-sm font-semibold text-white/75 underline underline-offset-4 hover:text-white">Preguntar antes</a>
+                  </div>
                 </TarjetaTilt>
               </Aparecer>
             ))}

@@ -1,6 +1,7 @@
 import 'server-only';
 import { comoAprovisionamiento } from '@/lib/db';
 import { LICENCIA } from '@/lib/pricing-config';
+import { categoriaDe, NOMBRE_CATEGORIA, repartirCobro, type Categoria } from '@/lib/reparto';
 import { enCuenta, pieEmisor, stripe, tipoIva, type ObjetoStripe } from '@/lib/payments/stripe';
 import { enviarCorreoInterno, enviarCorreoCliente, escaparHtml } from '@/lib/email';
 
@@ -13,21 +14,7 @@ import { enviarCorreoInterno, enviarCorreoCliente, escaparHtml } from '@/lib/ema
  *   siguiente, cargada en la tarjeta que tiene domiciliada (5.3). Detalle siempre en su Central.
  */
 
-export type Categoria = 'signatureQr' | 'marcas' | 'experienceAuditoria';
-export const NOMBRE_CATEGORIA: Record<Categoria, string> = {
-  signatureQr: 'Signature y Carta QR',
-  marcas: 'Marcas de comida a domicilio',
-  experienceAuditoria: 'Experience y Auditoría',
-};
-
-/** Producto de la factura (metadata «producto») → categoría de la cláusula 5.1. null = no es de DKitchen. */
-export function categoriaDe(producto: string | undefined): Categoria | null {
-  const p = String(producto ?? '');
-  if (!p || p === 'licencia' || p === 'licencia-pro' || p === 'tarifa-uso') return null;
-  if (p === 'experience' || p === 'auditoria') return 'experienceAuditoria';
-  if (p.startsWith('marca')) return 'marcas';
-  return 'signatureQr';
-}
+export { categoriaDe, NOMBRE_CATEGORIA, type Categoria };
 
 /** Porcentaje (0-100) que factura DKitchen: 100 menos lo que conserva el licenciado. */
 export const porcentajeTarifa = (plan: 'vitalicia' | 'pro', c: Categoria): number => 100 - LICENCIA.reparto[plan][c];
@@ -79,7 +66,10 @@ export async function calcularMes(cuenta: string, plan: 'vitalicia' | 'pro', mes
         // o de otro negocio que comparta esa cuenta, nunca entra en la liquidación.
         const ids = [String(f.id), f.parent?.subscription_details?.subscription].filter((x): x is string => typeof x === 'string');
         const nuestra = await comoAprovisionamiento(async (c) => (await c.query<{ v: boolean }>('SELECT dk.licencia_emitido_valido($1, $2) AS v', [cuenta, ids])).rows[0]?.v === true);
-        if (nuestra) lineas.push({ factura: String(f.id), numero: f.number ?? null, cliente: String(f.customer_name ?? f.customer_email ?? f.customer ?? ''), producto: meta.producto, categoria, baseCentimos: base, pagadaEn: pagada });
+        if (!nuestra) continue;
+        // Un enlace de Central puede mezclar servicios: cada parte, a su categoría (10/12).
+        const primerCobro = !['subscription_cycle', 'subscription_update'].includes(String(f.billing_reason ?? ''));
+        for (const x of repartirCobro(meta, base, primerCobro)) lineas.push({ factura: String(f.id), numero: f.number ?? null, cliente: String(f.customer_name ?? f.customer_email ?? f.customer ?? ''), producto: meta.producto, categoria: x.categoria, baseCentimos: x.base, pagadaEn: pagada });
       }
       if (!l.has_more || !l.data.length) break;
       tras = String(l.data[l.data.length - 1].id);
