@@ -42,12 +42,12 @@ export const PRODUCTOS_PAGO: Record<string, ProductoPago> = {
   /**
    * Agencia DKitchen · licencia vitalicia (oferta v6, 09/12/2026). Precio CON IVA INCLUIDO y decidido
    * por el servidor según la fecha (lanzamiento hasta el 31/01/2027). Se oculta en modo licenciado (?v=).
-   * El alta del licenciado en Central, por ahora, a mano tras el aviso interno del pago.
+   * Al pagar se crea sola la licencia con su acceso a Mi Agencia (0135).
    */
   licencia: {
     id: 'licencia', metadataPago: 'licencia', nombre: 'Agencia DKitchen · Licencia vitalicia',
     titular: 'Tu agencia de apps para restaurantes. Un solo pago, sin cuota fija.',
-    resumen: 'Acceso de por vida a Central, la fábrica de apps, todos los productos, la Academia y el contenido para vender. Te quedas el 60 % de cada app y carta QR que vendas.',
+    resumen: 'Acceso de por vida a Mi Agencia, la fábrica de apps, todos los productos, la Academia y el contenido para vender. Te quedas el 60 % de cada app y carta QR que vendas.',
     get precio() { return precioVitalicia(); },
     get nota() {
       return precioVitalicia() === LICENCIA.vitalicia.lanzamiento
