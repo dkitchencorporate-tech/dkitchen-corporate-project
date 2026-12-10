@@ -67,10 +67,11 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
   const total = lic ? 2 + lecciones.length + 3 + 8 + 3 : 1 + lecciones.length + 3 + 8;
   const hechos = lic ? (ruta?.cobro ? 1 : 0) + (ruta?.prueba ? 1 : 0) + lecHechas + testsOk + escOk + diasOk : (firmado ? 1 : 0) + lecHechas + testsOk + escOk;
   const pct = Math.round(hechos / total * 100);
-  const testsAbiertos = dir || lecHechas === lecciones.length;
+  // 10/12: con el certificado (de la Academia o dado por dirección) queda todo abierto para repasar en cualquier orden.
+  const testsAbiertos = dir || certOk || lecHechas === lecciones.length;
   // Lecciones en orden; al licenciado, de la L2 en adelante solo con su cobro listo (lo comprueba también la base).
   const candadoDe = (idx: number): string | null => {
-    if (dir || idx === 0) return null;
+    if (dir || certOk || idx === 0) return null;
     if (!b(`${lecciones[idx - 1].id}:leccion`)?.aprobado) return `Se abre al completar la ${lecciones[idx - 1].id}`;
     if (!cobroOk) return 'Se abre al activar tu cobro (Stripe y la prueba de 1 €)';
     return null;
@@ -87,7 +88,7 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
         <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-oro">Tu ruta para vender con DKitchen</p>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <p className="font-display text-4xl font-bold sm:text-5xl"><span className="cv-cifra">{pct}</span> %</p>
-          <p className="max-w-md text-sm text-white/70">{estado.rol === 'en_formacion' ? (estado.cumple ? 'Lo tienes todo: dirección revisa tu ficha y te habilita para vender.' : 'Contrato, 8 lecciones, los 3 tests al 90 % y los 4 escenarios a pie y en digital. Después, el OK de dirección.') : dir ? 'Vista de dirección: todo abierto para revisar.' : lic ? (certOk ? (cobroOk ? 'Certificado. Ya puedes dar de alta a locales desde Mi Agencia. Sigue entrenando cada día.' : 'Certificado. Te falta dejar tu cobro listo para poder vender.') : !cobroOk ? 'Empieza por la L1 y deja tu cobro listo en Mi Agencia → Cobro: sin eso no se abre la L2.' : 'Lecciones en orden, tests al 90 %, escenarios y 3 días de Entrenador diario. Al terminar, el certificado abre tus altas solo.') : 'Ya estás habilitado. Sigue entrenando: cada intento cuenta.'}</p>
+          <p className="max-w-md text-sm text-white/70">{estado.rol === 'en_formacion' ? (estado.cumple ? 'Lo tienes todo: dirección revisa tu ficha y te habilita para vender.' : 'Contrato, 8 lecciones, los 3 tests al 90 % y los 4 escenarios a pie y en digital. Después, el OK de dirección.') : dir ? 'Vista de dirección: todo abierto para revisar.' : lic ? (certOk ? (cobroOk ? (ruta?.habilitada ? 'Certificado. Ya puedes dar de alta a locales desde Mi Agencia. Toda la Academia está abierta: repasa lo que quieras.' : 'Certificado. Termina tu puesta en marcha en Mi Agencia para abrir tus altas. Toda la Academia está abierta.') : 'Certificado. Te falta dejar tu cobro listo para poder vender.') : !cobroOk ? 'Empieza por la L1 y deja tu cobro listo en Mi Agencia → Cobro: sin eso no se abre la L2.' : 'Lecciones en orden, tests al 90 %, escenarios y 3 días de Entrenador diario. Al terminar, el certificado abre tus altas solo.') : 'Ya estás habilitado. Sigue entrenando: cada intento cuenta.'}</p>
         </div>
         <div className="dk-barra-prog mt-4 h-2.5 overflow-hidden rounded-full bg-white/10"><span style={{ width: `${Math.max(3, pct)}%` }} /></div>
         {lic ? (
@@ -97,7 +98,7 @@ export default function AcademiaInicio({ estado, lecciones, datos, contrato, rut
             <Hito n={3} titulo="Tests N1–N3" valor={`${testsOk} de 3 al 90 %`} ok={testsOk === 3} activo={testsAbiertos && testsOk < 3} />
             <Hito n={4} titulo="Escenarios" valor={`${escOk} de 8 aprobados`} ok={escOk === 8} activo={testsAbiertos && testsOk === 3 && escOk < 8} />
             <Hito n={5} titulo="Entrenador" valor={`${diasOk} de 3 días`} ok={diasOk === 3} activo={diasOk < 3} />
-            <Hito n={6} titulo="Certificado" valor={certOk ? (ruta?.habilitada ? 'Altas abiertas' : 'Hecho · añade tus datos fiscales') : 'Al terminar todo'} ok={certOk} activo={false} />
+            <Hito n={6} titulo="Certificado" valor={certOk ? (ruta?.habilitada ? 'Altas abiertas' : 'Hecho · termina tu puesta en marcha') : 'Al terminar todo'} ok={certOk} activo={false} />
           </ol>
         ) : (
           <ol className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5">

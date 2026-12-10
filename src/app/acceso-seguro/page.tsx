@@ -65,7 +65,7 @@ export default async function AccesoSeguro({ searchParams }: { searchParams: Pro
       <div className="max-w-md w-full rounded-2xl bg-white p-8 shadow-sm border border-linea space-y-6">
         <div className="text-center">
           <p className="text-xl font-bold text-[#1A1714]">
-            D<span className="text-vino">Kitchen</span> · {tipo === 'socio' ? 'Central' : 'Super admin'}
+            {tipo === 'socio' ? 'Agencia ' : ''}D<span className="text-vino">Kitchen</span> · {tipo === 'socio' ? 'Mi Agencia' : 'Central'}
           </p>
           <p className="mt-1 text-sm text-[#6B6560]">Verificación en dos pasos</p>
         </div>

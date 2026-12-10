@@ -5,6 +5,7 @@ import { exigirAcademia } from '@/lib/guard-admin';
 import { comoCliente } from '@/lib/db';
 import { empezarTest, corregirTest, empezarEscenario, responderEscenario, nivelDe } from '@/lib/academia/motor';
 import type { Nivel } from '@/lib/academia/banco';
+import { miRuta } from '@/lib/licencia-cobro';
 import { corregirPaso, leccionSuperada } from '@/lib/academia/lecciones';
 
 /** Academia (0112): la nota la calcula el servidor; la base la guarda y aplica la espera de 24 h y los permisos. */
@@ -84,7 +85,9 @@ export async function completarLeccionAction(leccion: string, respuestas: Record
   if (!/^L[1-8]$/.test(id)) return { error: 'Lección no válida.' };
   if (!leccionSuperada(id, respuestas ?? {})) return { error: 'Te falta acertar alguna pregunta de la lección.' };
   // 0137: en orden, y el licenciado no pasa de la L1 sin su cobro listo.
-  const bloqueo = await comoCliente(jwt, async (c) => (await c.query<{ m: string | null }>('SELECT dk.leccion_permitida($1) AS m', [id])).rows[0]?.m ?? null).catch(() => 'No se pudo comprobar tu avance. Inténtalo de nuevo.');
+  // 10/12: con el certificado ya dado, la Academia queda abierta entera (repaso en cualquier orden).
+  const certificado = !!(await miRuta(jwt).catch(() => null))?.certificada_en;
+  const bloqueo = certificado ? null : await comoCliente(jwt, async (c) => (await c.query<{ m: string | null }>('SELECT dk.leccion_permitida($1) AS m', [id])).rows[0]?.m ?? null).catch(() => 'No se pudo comprobar tu avance. Inténtalo de nuevo.');
   if (bloqueo) return { error: bloqueo };
   try {
     await registrar(jwt, id, 'leccion', 100, true, {}, { completada: new Date().toISOString() });
