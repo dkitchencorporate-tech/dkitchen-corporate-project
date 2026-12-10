@@ -14,7 +14,7 @@ export type Cat = keyof typeof LICENCIA.reparto.vitalicia;
 
 export const eur = (n: number) => {
   const c = Math.round(n * 100) / 100;
-  return Number.isInteger(c) ? `${miles(c)} €` : `${miles(Math.trunc(c))},${c.toFixed(2).split('.')[1]} €`;
+  return Number.isInteger(c) ? `${miles(c)} €` : `${miles(Math.trunc(c))},${c.toFixed(2).split('.')[1]} €`;
 };
 export const PlanCtx = createContext<{ plan: Plan; setPlan: (p: Plan) => void }>({ plan: 'vitalicia', setPlan: () => {} });
 const useParte = (cat: Cat) => {
@@ -47,10 +47,10 @@ function Linea({ p, cat, oferta = false }: { p: Precio; cat: Cat; oferta?: boole
         <p className="font-semibold leading-snug">{p.t}</p>
         {p.d && <p className={`mt-0.5 text-sm leading-snug ${oferta ? 'text-white/65' : 'text-niebla'}`}>{p.d}</p>}
       </div>
-      <div className="flex items-baseline justify-between gap-4 sm:block sm:text-right">
-        <p className={`text-[15px] tabular-nums sm:text-sm ${oferta ? 'text-white/65' : 'text-pizarra'}`}>Cobras {p.desde && 'desde '}{p.antes && <><s className="opacity-70"><span className="sr-only">antes </span>{p.antes}</s>{' '}</>}<strong className={`whitespace-nowrap ${oferta ? 'text-white' : 'text-tinta'}`}>{eur(p.n)}{u}</strong></p>
+      <div className="flex items-baseline justify-between gap-2 sm:block sm:text-right">
+        <p className={`whitespace-nowrap text-[13px] tabular-nums min-[390px]:text-sm ${oferta ? 'text-white/65' : 'text-pizarra'}`}>Cobras {p.desde && 'desde '}{p.antes && <><s className="opacity-70"><span className="sr-only">antes </span>{p.antes}</s>{' '}</>}<strong className={`whitespace-nowrap ${oferta ? 'text-white' : 'text-tinta'}`}>{eur(p.n)}{u}</strong></p>
         <motion.p key={pct} initial={{ opacity: 0.3, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: CURVA }}
-          className={`font-display whitespace-nowrap text-2xl font-semibold leading-tight tabular-nums sm:mt-0.5 sm:text-[28px] ${oferta ? 'text-oro' : 'text-vino'}`}><span className="sr-only">Te quedas </span>{eur(de(p.n))}<span className="text-sm font-medium">{u}</span></motion.p>
+          className={`font-display whitespace-nowrap text-xl font-semibold leading-tight tabular-nums min-[390px]:text-2xl sm:mt-0.5 sm:text-[28px] ${oferta ? 'text-oro' : 'text-vino'}`}><span className="sr-only">Te quedas </span>{eur(de(p.n))}<span className="text-xs font-medium sm:text-sm">{u}</span></motion.p>
       </div>
     </li>
   );
@@ -67,7 +67,7 @@ export function Tabla({ titulo, cat, filas }: { titulo: string; cat: Cat; filas:
 
 export function Oferta({ titulo, texto, cat, filas, pie }: { titulo: string; texto: string; cat: Cat; filas: Precio[]; pie?: string }) {
   return (
-    <div className="mt-8 rounded-[24px] bg-noche p-5 text-white sm:p-6">
+    <div className="mt-8 rounded-[24px] bg-noche p-4 text-white min-[390px]:p-5 sm:p-6">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1.5"><span className="rounded-full bg-oro px-3 py-1 text-xs font-bold text-tinta">Oferta</span><span className="text-lg font-semibold">{titulo}</span></p>
       <p className="mt-2 text-[15px] leading-relaxed text-white/70">{texto}</p>
       <ul className="mt-2 divide-y divide-white/10">{filas.map((f) => <Linea key={f.t} p={f} cat={cat} oferta />)}</ul>
@@ -93,15 +93,15 @@ export function Cuenta({ titulo, cuenta, total, cat }: { titulo: string; cuenta:
 /** Cuota de las marcas: cruza cuántas marcas tiene el local con lo que vende cada una. */
 export function MatrizMarcas() {
   const { de } = useParte('marcas');
-  const col = { bajo: 'Hasta 5.000 €', medio: 'De 5.000 a 10.000 €', alto: 'Más de 10.000 €' } as const;
+  const col = { bajo: 'Hasta 5.000 €', medio: 'De 5.000 a 10.000 €', alto: 'Más de 10.000 €' } as const;
   return (
     <div className="mt-8">
-      <div className="border-b-2 border-tinta pb-2"><h4 className="text-[15px] font-semibold">Cuota mensual por cada marca activa</h4><p className="mt-0.5 text-sm text-niebla">Depende de cuántas marcas tenga el local y de lo que venda cada una al mes. En grande, lo que te quedas.</p></div>
+      <div className="border-b-2 border-tinta pb-2"><h4 className="text-[15px] font-semibold">Cuota mensual por cada marca activa</h4><p className="mt-0.5 text-sm text-niebla">Depende de cuántas marcas tenga el local y de lo que venda cada una al mes. Arriba, lo que cobras; en grande, lo que te quedas.</p></div>
       <table className="w-full table-fixed text-left">
         <thead><tr className="align-bottom text-xs text-pizarra"><th scope="col" className="w-[21%] py-3 pr-2 font-medium">Marcas</th>{Object.values(col).map((t) => <th key={t} scope="col" className="py-3 pl-2 text-right font-medium leading-snug">{t}</th>)}</tr></thead>
         <tbody>{Object.entries(CUOTA_MARCA_MENSUAL.tabla).map(([k, v]) => (
           <tr key={k} className="border-t border-linea"><th scope="row" className="py-3.5 pr-2 text-[15px] font-semibold">{k === '6+' ? '6 o más' : k.replace('-', ' a ')}</th>
-            {(Object.keys(col) as (keyof typeof col)[]).map((c) => <td key={c} className="py-3.5 pl-2 text-right tabular-nums"><span className="block text-xs text-pizarra sm:text-sm">Cobras {eur(v[c])}</span><span className="font-display block whitespace-nowrap text-lg font-semibold text-vino sm:text-xl">{eur(de(v[c]))}</span></td>)}</tr>
+            {(Object.keys(col) as (keyof typeof col)[]).map((c) => <td key={c} className="py-3.5 pl-2 text-right tabular-nums"><span className="block text-xs text-pizarra sm:text-sm">{eur(v[c])}</span><span className="font-display block whitespace-nowrap text-lg font-semibold text-vino sm:text-xl">{eur(de(v[c]))}</span></td>)}</tr>
         ))}</tbody>
       </table>
     </div>
@@ -135,7 +135,7 @@ export function Ficha({ id, n, nombre, gancho, que, cat, para, senal, no, pasos,
           <button key={k} type="button" aria-pressed={vista === k} onClick={() => setVista(k)} className={`min-h-[56px] border-b-[3px] px-2 text-[15px] font-semibold transition-colors ${vista === k ? 'border-vino text-vino' : 'border-transparent text-pizarra'}`}>{t}</button>
         ))}
       </div>
-      <div className="grid p-6 sm:p-9 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:p-14">
+      <div className="grid p-5 sm:p-9 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:p-14">
         <div className={vista === 'venta' ? '' : 'hidden lg:block'}>
           <h4 className="font-display text-2xl font-semibold">A quién se lo vendes</h4>
           <ul className="mt-4 flex flex-wrap gap-2">{para.map((x) => <li key={x} className="rounded-full border border-linea-fuerte px-3.5 py-1.5 text-sm font-medium">{x}</li>)}</ul>
