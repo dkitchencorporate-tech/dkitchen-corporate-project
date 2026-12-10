@@ -22,6 +22,22 @@ export async function miLicencia(jwt: string): Promise<MiLicencia | null> {
   }
 }
 
+/** Cómo ve un cliente la cuenta de Stripe del licenciado: en la factura, en el recibo y en el extracto del banco. */
+export interface CaraStripe { nombre: string | null; concepto: string | null; web: string | null; telefono: boolean; correo: boolean; manual: boolean }
+
+/** Solo lectura (10/12/2026): quien conecta una cuenta antigua suele arrastrar el nombre y la web de otro negocio. */
+export async function caraDeSuStripe(cuenta: string): Promise<CaraStripe | null> {
+  const a = await stripe('GET', `/accounts/${cuenta}`).catch(() => null);
+  if (!a) return null;
+  return {
+    nombre: a.business_profile?.name || a.settings?.dashboard?.display_name || null,
+    concepto: a.settings?.payments?.statement_descriptor || null,
+    web: a.business_profile?.url || null,
+    telefono: Boolean(a.business_profile?.support_phone), correo: Boolean(a.business_profile?.support_email),
+    manual: a.settings?.payouts?.schedule?.interval === 'manual',
+  };
+}
+
 /** Comprobación al volver de Stripe (alta o tarjeta). Solo lectura en Stripe + anotación en la base. */
 export async function comprobarVuelta(jwt: string, sesionTarjeta?: string): Promise<void> {
   const lic = await miLicencia(jwt);

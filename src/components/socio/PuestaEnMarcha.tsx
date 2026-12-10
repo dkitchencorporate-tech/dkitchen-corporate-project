@@ -16,9 +16,11 @@ export function SiguientePaso({ ruta, aqui }: { ruta: RutaLicencia; aqui: string
   const sig = pasos.find((p) => !p.ok);
   if (!sig) return null;
   const dentro = aqui.includes(sig.id);
+  // Con el paso a medias se nombra lo que falta: «activa tu cobro» confundía con Stripe ya conectado.
+  const texto = sig.tareas.some((t) => t.ok) ? sig.tareas.find((t) => !t.ok)?.texto ?? sig.titulo : sig.titulo;
   return (
     <Link href="/socio/hoy#puesta-en-marcha" className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-2xl bg-oro/15 px-4 py-3 text-sm ring-1 ring-oro/40 hover:bg-oro/20">
-      <span><span className="font-semibold">{dentro ? 'Ahora' : 'Siguiente paso'}: {sig.titulo.charAt(0).toLowerCase()}{sig.titulo.slice(1)}.</span> Llevas {pasos.filter((p) => p.ok).length} de {pasos.length}.</span>
+      <span><span className="font-semibold">{dentro ? 'Ahora' : 'Siguiente paso'}: {texto.charAt(0).toLowerCase()}{texto.slice(1)}.</span> Llevas {pasos.filter((p) => p.ok).length} de {pasos.length} pasos.</span>
       <span className="font-semibold text-vino">Ver mis pasos →</span>
     </Link>
   );

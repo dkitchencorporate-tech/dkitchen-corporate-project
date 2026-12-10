@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { exigirSocio } from '@/lib/guard-admin';
-import { comprobarVuelta, miLicencia, rutaSiBloqueada } from '@/lib/licencia-cobro';
+import { caraDeSuStripe, comprobarVuelta, miLicencia, rutaSiBloqueada } from '@/lib/licencia-cobro';
 import { SiguientePaso } from '@/components/socio/PuestaEnMarcha';
 import { LICENCIA } from '@/lib/pricing-config';
 import { calcularMes, NOMBRE_CATEGORIA, porcentajeTarifa, type Categoria } from '@/lib/tarifa-uso';
@@ -55,6 +55,7 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
   const plan = lic.plan;
   const esteMes = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 7);
   const enCurso = lic.stripe_cuenta && lic.cobro_listo ? await calcularMes(lic.stripe_cuenta, plan, esteMes).catch(() => null) : null;
+  const cara = lic.stripe_cuenta && lic.cobro_listo ? await caraDeSuStripe(lic.stripe_cuenta) : null;
   const paso = !lic.stripe_cuenta ? 0 : !lic.cobro_listo ? 1 : 2;
 
   return (
@@ -101,8 +102,27 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
           </>
         ) : (
           <div className="mt-4 space-y-2 text-sm text-white/75">
-            <p>Las altas con tu código (Carta QR, Signature, Experience y Auditoría) se cobran en tu cuenta, y las cuotas de esos locales también.</p>
+            <p>Las altas con tu código (Carta QR, Signature, marcas de comida a domicilio, Experience y Auditoría) se cobran en tu cuenta, y las cuotas de esos locales también.</p>
             <p>Ves tus cobros, facturas y transferencias en tu propio panel de Stripe. <strong className="text-white">Revolut Pay</strong>, Apple Pay o Google Pay se activan allí: Ajustes → Métodos de pago. Los que actives aparecen solos en el pago de tus clientes.</p>
+            {cara && (
+              <div className="mt-4 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+                <p className="font-semibold text-white">Así te ve tu cliente al pagar</p>
+                <dl className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {([['Nombre en la factura', cara.nombre], ['En el extracto del banco', cara.concepto], ['Web', cara.web?.replace(/^https?:\/\//, '').replace(/\/$/, '') ?? null]] as const).map(([k, v]) => (
+                    <div key={k} className="min-w-0">
+                      <dt className="text-xs text-white/50">{k}</dt>
+                      <dd className={`mt-0.5 break-words font-semibold ${v ? 'text-white' : 'text-oro'}`}>{v ?? 'Sin rellenar'}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-3 text-white/65">Si conectaste una cuenta que ya tenías, puede salir el nombre de otro negocio. Revísalo antes de tu prueba: lo cambias en Stripe, en los datos públicos de tu empresa.{cara.telefono || cara.correo ? '' : ' Añade también un teléfono o un correo de atención.'}</p>
+                {cara.manual && <p className="mt-2 text-white/65"><strong className="text-white">Tus transferencias son manuales:</strong> el dinero se queda en Stripe hasta que lo pides tú. Si lo quieres en tu banco sin hacer nada, ponlas automáticas en Stripe, en el calendario de transferencias.</p>}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <a href="https://dashboard.stripe.com/settings/business-details" target="_blank" rel="noopener noreferrer" className="rounded-full px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 hover:ring-white/50">Cambiar mis datos públicos</a>
+                  {cara.manual && <a href="https://dashboard.stripe.com/settings/payouts" target="_blank" rel="noopener noreferrer" className="rounded-full px-4 py-2.5 text-sm font-semibold text-white ring-1 ring-white/25 hover:ring-white/50">Calendario de transferencias</a>}
+                </div>
+              </div>
+            )}
             <div className="mt-4 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
               <p className="font-semibold text-white">{lic.prueba_cobro_en ? '✓ Prueba de cobro hecha' : 'Haz tu prueba de cobro de 1 €'}</p>
               <p className="mt-1 text-white/65">{lic.prueba_cobro_en
@@ -155,8 +175,18 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
       <section className="rounded-[22px] border border-linea bg-white p-5 sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">4 · Tu tarifa de uso</p>
         <h2 className="mt-1 text-lg font-bold">Lo que te quedas y lo que se factura</h2>
-        <div className="mt-4 overflow-x-auto">
-          <table className={`w-full text-left text-sm ${enCurso ? "min-w-[420px]" : ""}`}>
+        {/* En el móvil, una ficha por producto: la tabla de 4 columnas se cortaba (captura de Alex, 10/12) */}
+        <ul className="mt-4 divide-y divide-linea border-y border-linea sm:hidden">
+          {(Object.keys(NOMBRE_CATEGORIA) as Categoria[]).map((c) => (
+            <li key={c} className="py-3 text-sm">
+              <p className="font-medium">{NOMBRE_CATEGORIA[c]}</p>
+              <p className="mt-1 flex flex-wrap gap-x-5 gap-y-1 text-pizarra"><span>Te quedas <strong className="text-tinta">{LICENCIA.reparto[plan][c]} %</strong></span><span>Tarifa <strong className="text-tinta">{porcentajeTarifa(plan, c)} %</strong></span></p>
+              {enCurso && <p className="mt-1 text-xs text-pizarra">Este mes, sin IVA: {eur(enCurso.porCategoria[c].base)} cobrado · {eur(enCurso.porCategoria[c].tarifa)} de tarifa</p>}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-4 hidden sm:block">
+          <table className="w-full text-left text-sm">
             <thead className="text-xs uppercase tracking-wide text-pizarra"><tr><th className="py-2 pr-3">Producto</th><th className="py-2 pr-3 whitespace-nowrap">Te quedas</th><th className="py-2 pr-3">Tarifa</th>{enCurso && <th className="py-2">Este mes (sin IVA)</th>}</tr></thead>
             <tbody>
               {(Object.keys(NOMBRE_CATEGORIA) as Categoria[]).map((c) => (
@@ -191,18 +221,17 @@ export default async function CobroLicenciado({ searchParams }: { searchParams: 
       {/* 4 · Otra pasarela */}
       <section className="rounded-[22px] border border-linea bg-white p-5 sm:p-6">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-vino">5 · ¿Quieres cobrar también con otra pasarela?</p>
-        <p className="mt-2 text-sm text-pizarra">Stripe es la pasarela que la Plataforma conecta sola. Si además quieres cobrar con SumUp, Revolut Business, KungfuPay u otra a tu nombre, pídelo aquí: dirección lo revisa y te responde. Si se aprueba, lo que cobres por ella se suma a tu liquidación mensual. Revolut Pay no hace falta pedirlo: se activa dentro de tu Stripe.</p>
+        <p className="mt-2 text-sm text-pizarra">Stripe es la pasarela que la Plataforma conecta sola. Si además quieres cobrar con SumUp, Revolut Business u otra a tu nombre, pídelo aquí: dirección lo revisa y te responde. Si se aprueba, lo que cobres por ella se suma a tu liquidación mensual. Revolut Pay no hace falta pedirlo: se activa dentro de tu Stripe.</p>
         <form action={pedirPasarelaAction} className="mt-4 grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
           <label className="text-sm font-medium">Pasarela
             <select name="pasarela" required className="mt-1 w-full rounded-xl border border-linea bg-white px-3 py-2.5 text-sm">
               <option value="sumup">SumUp</option>
               <option value="revolut">Revolut Business</option>
-              <option value="kungfupay">KungfuPay</option>
               <option value="otra">Otra</option>
             </select>
           </label>
           <label className="text-sm font-medium">Para qué la quieres (opcional)
-            <input name="detalle" maxLength={600} placeholder="Ej.: mis clientes pagan en datáfono SumUp" className="mt-1 w-full rounded-xl border border-linea px-3 py-2.5 text-sm" />
+            <input name="detalle" maxLength={600} placeholder="Ej.: cobrar con datáfono" className="mt-1 w-full rounded-xl border border-linea px-3 py-2.5 text-sm" />
           </label>
           <button className="rounded-full bg-carbon px-5 py-3 text-sm font-semibold text-white">Enviar solicitud</button>
         </form>
