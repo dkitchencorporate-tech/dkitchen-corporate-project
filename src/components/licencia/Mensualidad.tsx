@@ -12,6 +12,8 @@ export interface Momento { cuando: string; t: string; d: string; n?: number; u?:
 export interface DatosMensualidad {
   titulo: string;
   porque: string;
+  /** Un cobro concreto, partido en euros. */
+  ejemplo: { t: string; n: number };
   momentos: Momento[];
   /** Qué pone cada parte; si el título de DKitchen cambia (Auditoría), va en dkTitulo. */
   dk: [string, string][];
@@ -38,6 +40,13 @@ export function Mensualidad({ cat, datos }: { cat: Cat; datos: DatosMensualidad 
         <div>
           <h4 className="font-display text-[28px] font-semibold leading-tight sm:text-4xl">{datos.titulo}</h4>
           <p className="mt-4 text-[17px] leading-relaxed text-grafito">{datos.porque}</p>
+          <div className="mt-7">
+            <p className="text-[15px] font-semibold">{datos.ejemplo.t}</p>
+            <div className="mt-3 flex gap-[3px]">
+              <div className="min-w-0 rounded-l-2xl bg-vino px-3 py-3 text-white transition-[width] duration-500 sm:px-4" style={{ width: `${pct}%` }}><p className="text-xs text-white/80">Para ti, {pct} %</p><p className="font-display whitespace-nowrap text-xl font-semibold tabular-nums sm:text-2xl">{eur((datos.ejemplo.n * pct) / 100)}</p></div>
+              <div className="min-w-0 flex-1 rounded-r-2xl bg-linea-fuerte px-3 py-3 text-tinta sm:px-4"><p className="whitespace-nowrap text-xs text-grafito">DKitchen</p><p className="font-display whitespace-nowrap text-base font-semibold leading-7 tabular-nums sm:text-2xl sm:leading-8">{eur((datos.ejemplo.n * (100 - pct)) / 100)}</p></div>
+            </div>
+          </div>
         </div>
         <div>
           <p className="border-b-2 border-tinta pb-2 text-[15px] font-semibold">Cuándo se paga</p>

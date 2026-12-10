@@ -13,6 +13,7 @@ const LIQUIDACION: Momento = {
 
 export const MENSUALIDAD_SIGNATURE: DatosMensualidad = {
   titulo: 'La mensualidad, explicada',
+  ejemplo: { t: `Una cuota de ${e(M.mensual)}, repartida`, n: M.mensual },
   porque: 'El alta paga montar la app. La cuota paga que funcione todos los días: está encendida a todas horas, cobra pedidos, guarda datos y mejora con el tiempo. El restaurante no tiene que contratar a un informático ni pagar un hosting aparte.',
   momentos: [
     { cuando: 'Día 1', t: 'El alta', d: `Un pago de ${e(B.pagoUnico)}, o ${B.fraccionado.cuotas} de ${e(B.fraccionado.importeCuota)} con un mes entre ellos. Incluye el montaje y el pack de arranque.`, n: B.pagoUnico },
@@ -49,6 +50,7 @@ export const MENSUALIDAD_SIGNATURE: DatosMensualidad = {
 
 export const MENSUALIDAD_CARTA: DatosMensualidad = {
   titulo: 'La mensualidad, explicada',
+  ejemplo: { t: `Una cuota de ${e(Q.ampliado.mensual)} del plan Local, repartida`, n: Q.ampliado.mensual },
   porque: 'La carta vive en internet, y cada vez que alguien escanea el QR tiene que abrirse al momento y con los precios de hoy. La cuota paga eso, el panel desde el que el local la cambia y a quien le ayuda. Aquí no hay alta: se empieza directamente con la cuota.',
   momentos: [
     { cuando: 'Día 1', t: 'El primer mes', d: `En el plan Local cuesta ${e(QR_MENU.primerMes)}. En Carta y en Sala se paga la cuota normal desde el primer día.`, n: QR_MENU.primerMes },
@@ -85,6 +87,7 @@ export const MENSUALIDAD_CARTA: DatosMensualidad = {
 
 export const MENSUALIDAD_MARCAS: DatosMensualidad = {
   titulo: 'La mensualidad, explicada',
+  ejemplo: { t: `Una cuota de ${e(CUOTA_MARCA_MENSUAL.tabla['1-2'].bajo)}, repartida`, n: CUOTA_MARCA_MENSUAL.tabla['1-2'].bajo },
   porque: 'El desarrollo paga poner la marca en marcha en esa cocina. La cuota paga seguir usándola: la marca es de DKitchen y el local la explota mientras está activa, con su carta en línea, su mantenimiento y su soporte.',
   momentos: [
     { cuando: 'Al empezar', t: 'El desarrollo de la marca', d: `${e(R.primera)} la primera, ${e(R.segunda)} la segunda y ${e(R.terceraEnAdelante)} desde la tercera. Se paga una vez por marca.`, n: R.primera },
@@ -120,6 +123,7 @@ export const MENSUALIDAD_MARCAS: DatosMensualidad = {
 
 export const MENSUALIDAD_EXPERIENCE: DatosMensualidad = {
   titulo: 'Aquí no hay mensualidad: se paga por evento',
+  ejemplo: { t: `Un primer evento de ${e(X.primeraVez.precio)}, repartido`, n: X.primeraVez.precio },
   porque: 'Un evento empieza y termina, así que el local paga una tarifa cada vez que hace uno y nada entre medias. Es un precio cerrado que conoce desde el principio.',
   momentos: [
     { cuando: 'Al contratar', t: 'La tarifa del evento', d: 'Un solo pago, antes de empezar a montarlo.', n: X.primeraVez.precio },
@@ -147,6 +151,7 @@ export const MENSUALIDAD_EXPERIENCE: DatosMensualidad = {
 
 export const MENSUALIDAD_AUDITORIA: DatosMensualidad = {
   titulo: 'Aquí no hay mensualidad: es un pago único',
+  ejemplo: { t: `Una auditoría de ${e(AUDITORIA_CANALES.precioOferta)}, repartida`, n: AUDITORIA_CANALES.precioOferta },
   porque: 'Es un trabajo concreto, con principio y final: se revisa el negocio, se entrega el informe y se explica. El local no queda atado a nada.',
   momentos: [
     { cuando: 'Al contratar', t: 'El informe completo', d: `Un solo pago, ahora a precio de oferta (${e(AUDITORIA_CANALES.precioOferta)} en lugar de ${e(AUDITORIA_CANALES.precioAncla)}).`, n: AUDITORIA_CANALES.precioOferta },
@@ -159,7 +164,7 @@ export const MENSUALIDAD_AUDITORIA: DatosMensualidad = {
     ['Acompañar en la reunión', 'Repasáis los puntos con el dueño y apuntas qué le preocupa más.'],
     ['Proponer el siguiente paso', 'El producto que resuelve lo que ha salido en el informe.'],
   ],
-  dkTitulo: 'Lo que incluye el informe',
+  dkTitulo: 'DKitchen: el informe',
   dk: [
     ['Su presencia en Google', 'Datos, horarios, categorías, fotos y posición en su zona.'],
     ['Sus reseñas y sus redes', 'Qué responder, cómo hacerlo y qué mejorar.'],
