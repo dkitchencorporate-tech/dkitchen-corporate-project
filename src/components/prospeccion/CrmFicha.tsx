@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ESTADOS, TIPOS, FUENTES, MOTIVOS, CONTACTOS, enlaceWhatsapp, fechaCorta,
@@ -49,8 +50,8 @@ function Campo({ n, l, v, tipo = 'text', max = 200, full }: { n: string; l: stri
   );
 }
 
-export default function CrmFicha({ base, f, aviso, ok, comerciales }: {
-  base: BaseCrm; f: Ficha; aviso?: string; ok?: string; comerciales?: { id: string; nombre: string }[];
+export default function CrmFicha({ base, f, aviso, ok, comerciales, app }: {
+  base: BaseCrm; f: Ficha; aviso?: string; ok?: string; comerciales?: { id: string; nombre: string }[]; app?: ReactNode;
 }) {
   const wa = enlaceWhatsapp(f.telefono);
   const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${f.direccion || f.nombre}, ${f.zona}`)}`;
@@ -103,6 +104,7 @@ export default function CrmFicha({ base, f, aviso, ok, comerciales }: {
         )}
       </div>
 
+      {app}
       {f.siguiente_accion && <p className="text-sm text-niebla">Siguiente paso: <span className="font-medium text-carbon">{f.siguiente_accion}</span>{f.siguiente_fecha ? ` · ${fechaCorta(f.siguiente_fecha)}` : ''}</p>}
       <FrancotiradorWhatsapp
         base={base}

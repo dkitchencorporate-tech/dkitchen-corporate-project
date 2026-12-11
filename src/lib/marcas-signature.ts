@@ -8,7 +8,7 @@ import { comoCliente } from '@/lib/db';
 export type PasoMarca = { estado: 'en_curso' | 'hecho'; detalle: string | null; en: string };
 export interface Marca {
   proyectoId: string; slug: string; nombre: string; color: string; preajuste: string; ciudad: string | null;
-  estado: 'pedida' | 'en_curso' | 'lista' | 'error'; pasos: Record<string, PasoMarca>; url: string | null; repo: string | null;
+  estado: 'pedida' | 'en_curso' | 'lista' | 'error' | 'borrar'; pasos: Record<string, PasoMarca>; url: string | null; repo: string | null;
   error: string | null; prueba: boolean; actualizadoEn: string;
 }
 export const PASOS_MARCA: [string, string][] = [['repo', 'Repo con el motor'], ['base', 'Base de datos propia'], ['vercel', 'App publicada en Vercel'], ['dominio', 'Subdominio en línea']];
@@ -24,6 +24,15 @@ const fila = (r: Record<string, unknown>): Marca => ({
 
 export async function marcas(jwt: string, proyecto?: string): Promise<Marca[]> {
   return comoCliente(jwt, async (c) => (await c.query('SELECT * FROM dk.admin_marcas($1)', [proyecto ?? null])).rows.map(fila));
+}
+
+/** App de muestra de un local objetivo (0143): color y platos de su carta, y la app si ya está pedida. Solo Dirección. */
+export interface Muestra { color: string | null; platos: number; marca: Marca | null }
+export async function muestraProspecto(jwt: string, prospecto: string): Promise<Muestra> {
+  return comoCliente(jwt, async (c) => {
+    const j = (await c.query('SELECT dk.admin_muestra($1) AS j', [prospecto])).rows[0]?.j as { color: string | null; platos: number; marca: Record<string, unknown> | null } | null;
+    return { color: j?.color ?? null, platos: Number(j?.platos ?? 0), marca: j?.marca ? fila(j.marca) : null };
+  });
 }
 
 /** Nombre corto para repo, base y subdominio: minúsculas, sin acentos, guiones; sin el prefijo PRUEBA. */

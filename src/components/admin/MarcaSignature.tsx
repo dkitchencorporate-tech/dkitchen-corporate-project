@@ -29,6 +29,7 @@ export default function MarcaSignature({ proyecto, marca, volver, aviso }: { pro
   const enviado = typeof cliente.enviado_en === 'string';
   const a = aviso ? AVISO[aviso] : null;
   const pagado = !['solicitud', 'descartado'].includes(proyecto.fase);
+  const muestraPagada = pagado && !!marca?.prueba && marca.estado === 'lista';
   const hechos = marca ? PASOS_MARCA.filter(([k]) => marca.pasos[k]?.estado === 'hecho').length : 0;
 
   return (
@@ -78,12 +79,13 @@ export default function MarcaSignature({ proyecto, marca, volver, aviso }: { pro
           <p className="text-xs text-niebla">Siguen a mano (diseño de autor): logo e icono, portada propia en <code>brands/{marca.slug}/huecos.tsx</code>, carta real en la semilla y acceso del dueño. Su dominio propio{txt('dominio') ? ` (${txt('dominio')})` : ''} se conecta después.</p>
         )}
 
-        {(!marca || marca.estado === 'error') && (
+        {(!marca || marca.estado === 'error' || muestraPagada) && (
           pagado ? (
             <form action={pedirMarcaAction} className="space-y-3">
               <input type="hidden" name="proyecto" value={proyecto.id} />
               <input type="hidden" name="volver" value={volver} />
-              {!marca && <p className="text-sm text-niebla">{enviado ? 'El cliente ya mandó sus datos de marca: están rellenos abajo.' : 'El cliente aún no ha mandado sus datos de marca; puedes prepararla ya y ajustar el diseño después.'}</p>}
+              {muestraPagada && <p className="text-sm text-niebla">Esta app es una muestra. Al pasarla al cliente se quitan el aviso y los pedidos de prueba, y empieza a salir en Google.</p>}
+              {!marca && <p className="text-sm text-niebla">¿Ya le enseñaste una app de muestra? Escribe su mismo subdominio abajo y pasará a ser la suya. {enviado ? 'El cliente ya mandó sus datos de marca: están rellenos abajo.' : 'El cliente aún no ha mandado sus datos de marca; puedes prepararla ya y ajustar el diseño después.'}</p>}
               <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
                 <label className="text-xs font-semibold text-niebla">Nombre de la app
                   <input name="nombre" defaultValue={nombre} required minLength={2} maxLength={80} className="mt-1 w-full rounded-2xl border border-linea bg-white px-4 py-3 text-base text-tinta outline-none focus:border-vino" />
@@ -116,11 +118,11 @@ export default function MarcaSignature({ proyecto, marca, volver, aviso }: { pro
                 </div>
               </details>
               <button className="dk-btn min-h-[52px] w-full rounded-full bg-vino px-6 text-sm font-bold text-white hover:bg-vino-hondo" data-testid="marca-preparar">
-                {marca ? 'Reintentar la marca' : 'Preparar marca con el motor'}
+                {muestraPagada ? 'Pasar la muestra al cliente' : marca ? 'Reintentar la marca' : 'Preparar marca con el motor'}
               </button>
               <p className="text-center text-[11px] text-niebla">Repo, base, app y subdominio en GitHub Actions (nunca en el portátil).</p>
             </form>
-          ) : <p className="rounded-2xl bg-papel p-3 text-sm text-niebla">La marca se prepara en cuanto el cliente pague.</p>
+          ) : <p className="rounded-2xl bg-papel p-3 text-sm text-niebla">La app del cliente se prepara en cuanto pague. Para enseñársela antes, crea su app de muestra en la ficha del local (Locales objetivo).</p>
         )}
         {marca && marca.estado !== 'lista' && marca.estado !== 'error' && <p className="text-xs text-niebla">Actualizado {hora(marca.actualizadoEn)}. Recarga para ver el avance.</p>}
       </div>
