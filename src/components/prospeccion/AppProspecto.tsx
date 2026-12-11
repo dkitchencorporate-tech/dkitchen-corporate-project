@@ -22,6 +22,8 @@ export default function AppProspecto({ id, nombre, slugDemo, ciudad, muestra, av
 }) {
   const m = muestra.marca;
   const a = aviso ? AVISO[aviso] : null;
+  // «UMAMI Sushi & Poke Baza» → «UMAMI Sushi & Poke»: la ciudad va aparte.
+  const marca = ciudad && nombre.endsWith(` ${ciudad}`) ? nombre.slice(0, -ciudad.length - 1) : nombre;
   const hechos = m ? PASOS_MARCA.filter(([k]) => m.pasos[k]?.estado === 'hecho').length : 0;
   const enMarcha = m && (m.estado === 'pedida' || m.estado === 'en_curso');
   const ahora = m && PASOS_MARCA.find(([k]) => m.pasos[k]?.estado !== 'hecho')?.[1];
@@ -45,9 +47,9 @@ export default function AppProspecto({ id, nombre, slugDemo, ciudad, muestra, av
           <details className="text-sm text-white/80">
             <summary className="cursor-pointer font-semibold text-white">Cambiar nombre, color o subdominio</summary>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <label>Nombre<input name="nombre" defaultValue={nombre} required minLength={2} maxLength={80} className={campo} /></label>
+              <label>Nombre<input name="nombre" defaultValue={marca} required minLength={2} maxLength={80} className={campo} /></label>
               <label>Subdominio
-                <input name="slug" defaultValue={slugDemo ?? slugMarca(nombre)} required pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" className={campo} />
+                <input name="slug" defaultValue={slugDemo ?? slugMarca(marca)} required pattern="[a-z0-9][a-z0-9\-]{1,38}[a-z0-9]" className={campo} />
               </label>
               <label>Color<input name="color" type="color" defaultValue={muestra.color ?? '#6E0C2B'} className="mt-1 block h-[50px] w-full cursor-pointer rounded-2xl border border-linea bg-white" /></label>
               <label>Tipo
@@ -65,7 +67,7 @@ export default function AppProspecto({ id, nombre, slugDemo, ciudad, muestra, av
           <div className="h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuemin={0} aria-valuemax={4} aria-valuenow={hechos} aria-label="Avance de la app">
             <div className="h-full rounded-full bg-oro transition-all" style={{ width: `${Math.max(6, hechos * 25)}%` }} />
           </div>
-          <p className="mt-2 text-sm text-white/80">{m.estado === 'pedida' && !hechos ? 'En cola.' : `Ahora: ${ahora?.toLowerCase()}.`} Recarga la página para ver el avance.</p>
+          <p className="mt-2 text-sm text-white/80">{m.estado === 'pedida' && !hechos ? 'En cola.' : `Ahora: ${ahora}.`} Recarga la página para ver el avance.</p>
         </div>
       )}
       {m?.estado === 'borrar' && <p className="mt-3 text-sm text-white/80">Se está borrando. Cuando termine podrás crear otra.</p>}
