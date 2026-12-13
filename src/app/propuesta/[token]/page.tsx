@@ -7,6 +7,7 @@ import { identidadActual } from '@/lib/sesion';
 import { esRobot } from '@/lib/robots-vista';
 import { huellaRed } from '@/lib/red-equipo';
 import { COOKIE_PUESTA } from '@/lib/socio-codigo';
+import { COOKIE_EQUIPO } from '@/lib/equipo-movil';
 import { estadoFundador } from '@/lib/fundador';
 import { PLAZAS_PARA_CONTAR } from '@/components/fundador/ContadorFundador';
 import { BASE_OPERATIVA, QR_MENU, FUNDADOR, puntosPlanQr } from '@/lib/pricing-config';
@@ -95,7 +96,7 @@ export default async function PropuestaPublica({
     identidadActual().catch(() => null),
     cookies().catch(() => null),
   ]);
-  const esInterno = Boolean(identidad) || sp?.preview === '1' || Boolean(jar?.get(COOKIE_PUESTA)?.value);
+  const esInterno = Boolean(identidad) || sp?.preview === '1' || Boolean(jar?.get(COOKIE_PUESTA)?.value) || Boolean(jar?.get(COOKIE_EQUIPO)?.value);
   const cab = await headers();
   const contarVista = !esInterno && !esRobot(cab.get('user-agent'));
 

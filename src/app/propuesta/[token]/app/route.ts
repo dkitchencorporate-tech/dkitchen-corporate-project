@@ -4,6 +4,7 @@ import { identidadActual } from '@/lib/sesion';
 import { esRobot } from '@/lib/robots-vista';
 import { huellaRed } from '@/lib/red-equipo';
 import { COOKIE_PUESTA } from '@/lib/socio-codigo';
+import { COOKIE_EQUIPO } from '@/lib/equipo-movil';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,7 +18,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ token: s
   const cab = await headers();
   const [identidad, jar] = await Promise.all([identidadActual().catch(() => null), cookies().catch(() => null)]);
   const preview = new URL(req.url).searchParams.get('preview') === '1';
-  const esInterno = Boolean(identidad) || preview || Boolean(jar?.get(COOKIE_PUESTA)?.value);
+  const esInterno = Boolean(identidad) || preview || Boolean(jar?.get(COOKIE_PUESTA)?.value) || Boolean(jar?.get(COOKIE_EQUIPO)?.value);
   const contar = !esInterno && !esRobot(cab.get('user-agent'));
   const html = /^[0-9a-f]{32}$/.test(token)
     ? await comoVisitante(async (c) => (await c.query<{ h: string | null }>('SELECT dk.propuesta_app_ver($1, $2, $3) AS h', [token, contar, huellaRed(cab)])).rows[0]?.h ?? null).catch(() => null)

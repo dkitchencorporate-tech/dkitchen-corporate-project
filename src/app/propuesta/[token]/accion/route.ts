@@ -4,6 +4,7 @@ import { identidadActual } from '@/lib/sesion';
 import { esRobot } from '@/lib/robots-vista';
 import { huellaRed } from '@/lib/red-equipo';
 import { COOKIE_PUESTA } from '@/lib/socio-codigo';
+import { COOKIE_EQUIPO } from '@/lib/equipo-movil';
 import { claveDeLimite, ipDeLaPeticion, limiteSuperado } from '@/lib/limite-frecuencia';
 
 export const runtime = 'nodejs';
@@ -22,7 +23,7 @@ async function registrar(req: Request, token: string, accion: string, texto: str
   if (!/^[0-9a-f]{32}$/.test(token)) return null;
   const cab = await headers();
   const [identidad, jar] = await Promise.all([identidadActual().catch(() => null), cookies().catch(() => null)]);
-  const interno = Boolean(identidad) || new URL(req.url).searchParams.get('preview') === '1' || Boolean(jar?.get(COOKIE_PUESTA)?.value);
+  const interno = Boolean(identidad) || new URL(req.url).searchParams.get('preview') === '1' || Boolean(jar?.get(COOKIE_PUESTA)?.value) || Boolean(jar?.get(COOKIE_EQUIPO)?.value);
   const contar = !interno && !esRobot(cab.get('user-agent'));
   return comoVisitante(async (c) => (await c.query<{ d: Datos | null }>('SELECT dk.propuesta_app_accion($1, $2, $3, $4, $5) AS d',
     [token, accion, contar, huellaRed(cab), texto])).rows[0]?.d ?? null).catch(() => null);
