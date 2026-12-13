@@ -40,7 +40,9 @@ const OKS: Record<string, string> = {
   demo: 'Demo completa de Autor creada (con carta, platos con foto, 4 mesas y créditos visuales).',
 };
 const momento = (s: string) => new Date(s).toLocaleString('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-const EVENTO: Record<string, string> = { ...CONTACTOS, alta: 'Alta', estado: 'Estado', propuesta_vista: 'Abrió la propuesta', demo_vista: 'Abrió la demo', reasignado: 'Reasignado a' };
+const EVENTO: Record<string, string> = { ...CONTACTOS, alta: 'Alta', estado: 'Estado', propuesta_vista: 'Abrió la propuesta', demo_vista: 'Abrió la demo', reasignado: 'Reasignado a',
+  // 0146: decisiones dentro de la propuesta de app.
+  propuesta_app: 'Abrió su app', propuesta_pago: 'Pulsó pagar', propuesta_whatsapp: 'Pulsó WhatsApp', propuesta_reunion: 'Pidió reunión', propuesta_desde_app: 'De la app a la propuesta' };
 
 function Campo({ n, l, v, tipo = 'text', max = 200, full }: { n: string; l: string; v: string | number | null; tipo?: string; max?: number; full?: boolean }) {
   return (
@@ -188,6 +190,19 @@ export default function CrmFicha({ base, f, aviso, ok, comerciales, app }: {
               <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-900">
                 Propuesta abierta {f.propuesta_vistas}×
               </span>
+            )}
+            {/* 0146: lo que ha decidido el negocio dentro de la propuesta de app. */}
+            {f.eventos.some((e) => e.tipo === 'propuesta_reunion') && (
+              <span className="rounded-full bg-amber-200 px-3 py-1 text-xs font-bold text-amber-950">Pidió reunión: ver historial</span>
+            )}
+            {f.eventos.some((e) => e.tipo === 'propuesta_pago') && (
+              <span className="rounded-full bg-emerald-200 px-3 py-1 text-xs font-bold text-emerald-950">Pulsó pagar</span>
+            )}
+            {f.eventos.some((e) => e.tipo === 'propuesta_whatsapp') && (
+              <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-900">Pulsó WhatsApp</span>
+            )}
+            {f.eventos.some((e) => e.tipo === 'propuesta_app') && (
+              <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-bold text-sky-900">Abrió su app</span>
             )}
           </div>
         </div>
@@ -480,7 +495,7 @@ export default function CrmFicha({ base, f, aviso, ok, comerciales, app }: {
                       <div className="flex flex-wrap items-baseline gap-x-2">
                         <span className="text-xs tabular-nums text-ceniza">{hora}</span>
                         <span className="rounded-full bg-papel px-2 py-0.5 text-[11px] font-semibold text-carbon ring-1 ring-linea">{EVENTO[e.tipo] ?? e.tipo}</span>
-                        {e.tipo !== 'propuesta_vista' && <span className="text-[11px] text-ceniza">{e.quien.split('·')[0].trim()}</span>}
+                        {!e.tipo.startsWith('propuesta_') && e.quien && <span className="text-[11px] text-ceniza">{e.quien.split('·')[0].trim()}</span>}
                       </div>
                       {texto && (texto.length > 160 ? (
                         <details className="mt-1">
