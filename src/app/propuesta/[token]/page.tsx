@@ -1,6 +1,6 @@
 import QRCode from 'qrcode';
 import { cookies, headers } from 'next/headers';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import type { Metadata } from 'next';
 import { comoVisitante } from '@/lib/db';
 import { identidadActual } from '@/lib/sesion';
@@ -86,6 +86,10 @@ export default async function PropuestaPublica({
 }) {
   const [{ token }, sp] = await Promise.all([params, searchParams]);
   if (!/^[0-9a-f]{32}$/.test(token)) notFound();
+
+  // 0145: si el negocio tiene propuesta de app (carta de Alex con su app de muestra), se abre esa.
+  const conApp = await comoVisitante(async (c) => (await c.query<{ e: boolean }>('SELECT dk.propuesta_app_existe($1) AS e', [token])).rows[0]?.e ?? false).catch(() => false);
+  if (conApp) redirect(`/propuesta/${token}/app${sp?.preview === '1' ? '?preview=1' : ''}`);
 
   const [identidad, jar] = await Promise.all([
     identidadActual().catch(() => null),
