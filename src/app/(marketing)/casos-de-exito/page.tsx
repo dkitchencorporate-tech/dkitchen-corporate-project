@@ -8,8 +8,8 @@ import { FondoVivo } from '@/components/dk/Movimiento';
 
 /** Casos de éxito — rediseño 29/09/2026. Solo lo que cada cliente ha autorizado mostrar. */
 export const metadata: Metadata = {
-  title: 'Casos de éxito: restaurantes con app propia · DKitchen Corporate',
-  description: 'Negocios reales que ya venden con su propia app, sin comisiones de plataforma: pedido, catálogo y club de fidelización con su marca.',
+  title: 'Marcas propias de DKitchen: apps funcionando que puedes probar · DKitchen Corporate',
+  description: 'Seven Food Fries, Wing Boss y Bokadipan son marcas propias de DKitchen, hechas con el mismo motor que tu app. Pruébalas y súmalas a tu cocina con el Fundador Doble.',
   alternates: { canonical: 'https://dkitchencorporate.es/casos-de-exito' },
 };
 
@@ -26,10 +26,10 @@ function Movil({ src, alt }: { src: string; alt: string }) {
 export default function CasosDeExito() {
   return (
     <div className="bg-white text-tinta">
-      <HeroPagina etiqueta="Casos de éxito"
-        titulo="Esto no es una promesa. Ya está funcionando."
-        sub="Sin cifras inventadas ni medias de mercado: Seven Food Fries, Wing Boss y Bokadipan, apps reales que puedes abrir y probar ahora mismo."
-        ctas={[{ href: '#modelos', t: 'Ver las apps' }, { href: WA, t: 'Quiero lo mismo', secundario: true }]}
+      <HeroPagina etiqueta="Marcas propias de DKitchen"
+        titulo="No son testimonios. Son nuestras marcas, funcionando."
+        sub="Seven Food Fries, Wing Boss y Bokadipan son marcas propias de DKitchen, no clientes. Están hechas con el mismo motor que tu app y puedes abrirlas y probarlas ahora mismo. Y puedes sumar una a tu cocina: con el Fundador Doble, tu app + una de estas marcas con su propia app."
+        ctas={[{ href: '#modelos', t: 'Probar las apps' }, { href: '/signature#precio', t: 'Ver el Fundador Doble', secundario: true }]}
         visual={<div className="mx-auto grid max-w-[420px] grid-cols-2 gap-4"><div className="mt-10"><Movil src="/images/modelos/sevenfood-movil.jpg" alt="App de Seven Food Fries" /></div><Movil src="/images/modelos/wingboss-movil.jpg" alt="App de Wing Boss" /></div>} />
 
       <Marquesina oscura items={['Apps propias en producción', 'Pedido directo', 'Club de fidelización', 'Sin comisión por pedido', 'Sin apps de delivery']} />
@@ -53,7 +53,7 @@ export default function CasosDeExito() {
         </div>
       </section>
 
-      <Cierre titulo="El próximo caso puede ser el tuyo." sub="Cuéntanos cómo vendes hoy y te decimos qué tendría sentido para tu negocio." cta={{ href: WA, t: 'Hablar sobre mi negocio' }} secundario={{ href: '/signature', t: 'Ver DKitchen Signature' }} />
+      <Cierre titulo="Tu app, y si quieres, una de nuestras marcas." sub="Cuéntanos cómo vendes hoy y te decimos qué tendría sentido para tu negocio." cta={{ href: WA, t: 'Hablar sobre mi negocio' }} secundario={{ href: '/signature', t: 'Ver DKitchen Signature' }} />
     </div>
   );
 }

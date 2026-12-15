@@ -6,7 +6,7 @@ import { MovilApp, CalculadoraComisiones, CapitulosSignature } from '@/component
 import { ModelosReales } from '@/components/dk/Modelos';
 import { Titulo } from '@/components/dk/Bloques';
 import ComparativaQr from '@/components/qr-landing/ComparativaQr';
-import { BASE_OPERATIVA, FUNDADOR } from '@/lib/pricing-config';
+import { BASE_OPERATIVA, FUNDADOR, FUNDADOR_DOBLE } from '@/lib/pricing-config';
 import { estadoFundador } from '@/lib/fundador';
 import { PLAZAS_PARA_CONTAR } from '@/components/fundador/ContadorFundador';
 
@@ -152,8 +152,8 @@ export default async function PaginaSignature() {
           </div>
           <Aparecer className="rounded-[32px] border border-white/10 bg-white/[0.05] p-8 backdrop-blur md:p-10">
             <p className="text-sm text-white/60">Entrada</p>
-            <p className="font-display text-7xl font-semibold">700 €</p>
-            <p className="mt-2 text-white/70">o 2 cuotas de 375 € · después desde 99 €/mes según ventas · precios + IVA</p>
+            <p className="font-display text-7xl font-semibold">700 €</p>
+            <p className="mt-2 text-white/70">o 2 cuotas de 375 € · después desde 99 €/mes según ventas · precios + IVA</p>
             <p className="mt-1 text-sm text-[#7FD1AE]">Los 2 primeros meses de mantenimiento, incluidos</p>
             <ul className="mt-6 space-y-2 text-sm text-white/75">
               {['App con tu marca y dominio', 'Pedidos, cocina, fidelización y cierre fiscal', 'Pack de arranque incluido', 'Soporte en español'].map((x) => <li key={x} className="flex gap-2"><span className="text-vino">✓</span>{x}</li>)}
@@ -165,6 +165,14 @@ export default async function PaginaSignature() {
                 <span className="mt-1 block text-sm text-white/60">La entrada, en un solo pago · + IVA</span>
               </Link>
             )}
+            {fundador?.abierto && (
+              <a href="#solicitud-signature" className="mt-4 block rounded-2xl border border-vino/60 bg-vino/15 p-5 transition hover:bg-vino/25">
+                <span className="etiqueta-dk text-[#F3A6C0]">Fundador Doble · 2 apps por el precio de 1</span>
+                <span className="mt-2 block text-lg font-semibold">Tu app + una marca de domicilio de DKitchen con su propia app. Entrada {FUNDADOR_DOBLE.entrada} €, {FUNDADOR_DOBLE.mesesIncluidos} mes incluido y después {FUNDADOR_DOBLE.mensual} €/mes →</span>
+                <span className="mt-1 block text-sm text-white/60">Exclusiva de la marca en {FUNDADOR_DOBLE.radioExclusivaKm} km · escandallos, recetas, proveedores, guía, contenido y apoyo cada mes · + IVA</span>
+              </a>
+            )}
+            <p className="mt-4 text-sm text-[#7FD1AE]">Ves tu app montada antes de pagar. Si en {FUNDADOR_DOBLE.garantiaDias} días no la quieres, te devolvemos la entrada (ofertas Fundador).</p>
             <div className="mt-8 space-y-3">
               <Link href="/pagar/signature" className="block text-center w-full rounded-full bg-vino py-4 text-[15px] font-semibold text-white shadow-[0_10px_40px_rgba(163,24,74,.45)]">Contratar Signature · 700 € + IVA</Link>
               <a href="#solicitud-signature" className="block rounded-full border border-white/20 py-4 text-center text-[15px] font-semibold">Prefiero hablar antes</a>
@@ -189,7 +197,7 @@ export default async function PaginaSignature() {
 
       <section className="bg-crema py-20">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 px-6 md:flex-row md:items-center md:px-8">
-          <div><p className="font-display text-3xl font-semibold md:text-4xl">¿Aún no estás listo para tu app?</p><p className="mt-2 text-niebla">Empieza con la carta digital QR por 1 € y da el salto cuando tu negocio lo pida.</p></div>
+          <div><p className="font-display text-3xl font-semibold md:text-4xl">¿Aún no estás listo para tu app?</p><p className="mt-2 text-niebla">Empieza con la carta digital QR por 1 € y da el salto cuando tu negocio lo pida.</p></div>
           <Link href="/qr" className="rounded-full bg-tinta px-7 py-4 text-[15px] font-semibold text-white">Ver la carta QR →</Link>
         </div>
       </section>

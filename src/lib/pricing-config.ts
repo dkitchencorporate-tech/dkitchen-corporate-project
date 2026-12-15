@@ -257,6 +257,26 @@ export const AUDITORIA_CANALES = {
   publicable: true,
 } as const;
 
+/**
+ * Fundador Doble (Alex, 15/12/2026; MAPA §2.1): 2 apps por el precio de 1. Entrada de 500 € + IVA =
+ * la app del negocio + una marca de domicilio de DKitchen con su propia app (exclusiva en un radio de 3 km).
+ * 1 mes incluido y después 120 €/mes + IVA. Marca extra: +290 € y +29 €/mes. La marca nunca se vende sola.
+ * Garantía: la ve montada antes de pagar; si en 30 días no la quiere, se devuelve la entrada.
+ * Convive con el Fundador de una sola app hasta el 10/01/2027. Cobro de la cuota: pendiente de migración (0149).
+ */
+export const FUNDADOR_DOBLE = {
+  entrada: 500,
+  mensual: 120,
+  mesesIncluidos: 1,
+  radioExclusivaKm: 3,
+  garantiaDias: 30,
+  marcaExtra: { entrada: 290, mensual: 29 },
+  marcas: ['Seven Food Fries', 'Wing Boss', 'Bokadipan'],
+} as const;
+
+/** Diagnóstico de marca a domicilio (15/12/2026; antes «Auditoría de canales», mismo precio y cobro): por escrito, sin reunión, descontable del Fundador Doble. */
+export const DIAGNOSTICO_MARCA = { precio: AUDITORIA_CANALES.precioOferta, ancla: AUDITORIA_CANALES.precioAncla, descontable: true } as const;
+
 // ─────────────────────────────────────────────────────────────
 // PELDAÑO 4 — Base Operativa / Digitalización personalizada
 // ─────────────────────────────────────────────────────────────

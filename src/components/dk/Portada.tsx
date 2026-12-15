@@ -6,7 +6,7 @@ import Aparecer from '@/components/qr-landing/Aparecer';
 import SeccionQrPortada from '@/components/dk/SeccionQrPortada';
 import { BandaFoto } from '@/components/dk/Bloques';
 import ComparativaQr from '@/components/qr-landing/ComparativaQr';
-import { QR_MENU, BASE_OPERATIVA, EXPERIENCE } from '@/lib/pricing-config';
+import { QR_MENU, EXPERIENCE, FUNDADOR, FUNDADOR_DOBLE } from '@/lib/pricing-config';
 import { WHATSAPP_DEMO } from '@/lib/whatsapp';
 
 /**
@@ -32,13 +32,13 @@ const DOLORES = [
   ['Tu cocina tiene horas muertas.', 'Y el alquiler se paga igual.'],
 ];
 const ESCALERA = [
-  { n: '01', t: 'DKitchen Signature', d: 'Tu propia app con tu marca, diseñada para tu local: tus clientes piden y pagan, cocina y TPV integrados. Sin comisiones por pedido y el código es tuyo.', p: `Entrada ${BASE_OPERATIVA.pagoUnico} € · desde ${BASE_OPERATIVA.mantenimiento.mensual} €/mes · + IVA`, href: '/signature', destacado: true, sello: 'Tu marca' },
-  { n: '02', t: 'Marcas para tu cocina', d: 'Marcas de comida a domicilio desarrolladas y documentadas: carta, precios, proveedores, escandallos, guías de cocina, packaging y app propia. Somos proveedores, no socios: tú operas tu cocina.', p: 'Desde 1.200 € por marca + IVA', href: '/marcas' },
+  { n: '01', t: 'DKitchen Signature', d: 'Tu propia app con tu marca, diseñada para tu local: tus clientes piden y pagan, cocina y TPV integrados. Sin comisiones por pedido y el código es tuyo.', p: `Fundador hasta el 10/01: entrada ${FUNDADOR.signature.entrada} € · ${FUNDADOR.signature.mensual} €/mes · + IVA`, href: '/signature', destacado: true, sello: 'Tu marca' },
+  { n: '02', t: 'Fundador Doble: 2 apps por el precio de 1', d: 'Tu app + una marca de domicilio de DKitchen con su propia app, exclusiva en 3 km: carta, recetas, escandallos, proveedores, guía, contenido y apoyo cada mes. La marca no se vende sola.', p: `Entrada ${FUNDADOR_DOBLE.entrada} € · ${FUNDADOR_DOBLE.mesesIncluidos} mes incluido · ${FUNDADOR_DOBLE.mensual} €/mes · + IVA`, href: '/signature#precio' },
 ];
 const SECUNDARIOS = [
   { t: 'Carta digital QR', d: `Primer mes por ${QR_MENU.primerMes} €`, href: '/qr' },
   { t: 'Experience', d: `Eventos con entradas, desde ${EXPERIENCE.tarifas.reusoFidelizado.precio} €`, href: '/experience' },
-  { t: 'Auditoría de canales', d: 'Revisamos tus plataformas y tus números', href: '/auditoria' },
+  { t: 'Diagnóstico de marca', d: 'Qué marca encaja en tu cocina · 47 €', href: '/auditoria' },
 ];
 
 export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {

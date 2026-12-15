@@ -8,7 +8,7 @@ import { MARCAS } from '@/lib/marcas-data';
 /** Catálogo de marcas virtuales — rediseño 29/09/2026. Palabra clave: marcas virtuales para restaurantes. */
 export const metadata: Metadata = {
   title: 'Marcas virtuales para tu cocina, listas para operar · DKitchen Corporate',
-  description: 'Marcas de comida a domicilio desarrolladas y documentadas: carta, precios, proveedores, escandallos, guías de cocina, packaging y app propia. Desde 1.200 € por marca + IVA.',
+  description: 'Marcas de comida a domicilio con su propia app, exclusiva en 3 km. Se suman a tu app con el Fundador Doble: 2 apps por el precio de 1 (500 € + IVA y 120 €/mes).',
   alternates: { canonical: 'https://dkitchencorporate.es/marcas' },
 };
 
@@ -22,7 +22,7 @@ export default function PaginaMarcas() {
         titulo="Seis marcas documentadas. Listas para tu cocina."
         sub="No son ideas por desarrollar: son marcas desarrolladas y documentadas: carta, precios, proveedores, escandallos, guías de cocina, packaging y app propia en línea que puedes probar. Somos proveedores, no socios: tú operas tu cocina y te quedas tus ventas."
         ctas={[{ href: '#catalogo', t: 'Ver el catálogo' }, { href: '/dark-kitchen', t: 'Cómo funciona', secundario: true }]}
-        nota="Desde 1.200 € por marca + IVA. El precio exacto depende de cuántas marcas sumes."
+        nota="Se suman a tu app con el Fundador Doble: tu app + una marca con su propia app por 500 € de entrada, 1 mes incluido y 120 €/mes (+ IVA). Marca extra: +290 € y +29 €/mes. Exclusiva en 3 km. Las marcas no se venden solas."
         visual={<CocinaMultimarca />} />
 
       <Marquesina oscura items={MARCAS.map((m) => m.nombre)} />
