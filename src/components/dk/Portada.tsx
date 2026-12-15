@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import DispositivoVivo from '@/components/dk/DispositivoVivo';
+import CarruselApps from '@/components/dk/CarruselApps';
 import { FondoVivo, Marquesina, Contador, TextoRevelado, BotonMagnetico, TarjetaTilt } from '@/components/dk/Movimiento';
 import Aparecer from '@/components/qr-landing/Aparecer';
 import SeccionQrPortada from '@/components/dk/SeccionQrPortada';
@@ -58,7 +58,7 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
             </Aparecer>
             <Aparecer retraso={0.5}><p className="mt-6 text-sm text-white/60">Te la enseñamos montada con tu carta antes de pagar · <a href={WHATSAPP_DEMO} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline decoration-[#25D366] decoration-2 underline-offset-4">Pedir demo por WhatsApp</a></p></Aparecer>
           </div>
-          <DispositivoVivo ancho={280} />
+          <CarruselApps ancho={250} />
         </div>
       </section>
       )}
