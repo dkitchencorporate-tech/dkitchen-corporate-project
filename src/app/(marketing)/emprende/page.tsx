@@ -309,7 +309,7 @@ export default async function PaginaAgencia() {
               <li>Sin reparto: la infraestructura es tuya y te quedas el <strong className="text-tinta">100 %</strong> de lo que factures.</li>
               <li>Incluye la entrega guiada y 3 meses de acompañamiento técnico.</li>
             </ul>
-            <p className="mt-5 text-sm text-niebla">La Marca Blanca es el software. Las marcas de comida a domicilio (3 ya con su propia app y 3 más documentadas) son otra cosa: negocios gastronómicos que vendes a los restaurantes.</p>
+            <p className="mt-5 text-sm text-niebla">La Marca Blanca es el software. Las marcas de comida a domicilio (4 ya con su propia app y 2 más documentadas) son otra cosa: negocios gastronómicos que vendes a los restaurantes.</p>
           </div>
           <Aparecer className="rounded-[28px] border border-linea bg-papel p-8">
             <p className="text-lg font-semibold">Condiciones a medida de tu agencia</p>

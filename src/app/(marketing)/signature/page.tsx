@@ -197,7 +197,7 @@ export default async function PaginaSignature() {
 
       <section className="bg-crema py-20">
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-6 px-6 md:flex-row md:items-center md:px-8">
-          <div><p className="font-display text-3xl font-semibold md:text-4xl">¿Aún no estás listo para tu app?</p><p className="mt-2 text-niebla">Empieza con la carta digital QR por 1 € y da el salto cuando tu negocio lo pida.</p></div>
+          <div><p className="font-display text-3xl font-semibold md:text-4xl">¿Aún no estás listo para tu app?</p><p className="mt-2 text-niebla">Empieza con la carta digital QR y da el salto cuando tu negocio lo pida.</p></div>
           <Link href="/qr" className="rounded-full bg-tinta px-7 py-4 text-[15px] font-semibold text-white">Ver la carta QR →</Link>
         </div>
       </section>

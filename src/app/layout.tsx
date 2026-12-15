@@ -12,6 +12,8 @@ export const metadata = {
   description: "Tu propia app de pedidos sin comisión por pedido y marcas de comida a domicilio listas para tu cocina. Carta digital QR, eventos y auditoría como servicios adicionales.",
   keywords: ["carta digital qr restaurante", "menú qr", "app propia restaurante sin comisiones", "digitalización restaurantes", "eventos para restaurantes", "dark kitchen multimarca", "marcas virtuales", "alérgenos carta"],
   authors: [{ name: "DKitchen Corporate" }],
+  // Verificación del dominio en Meta (Muse, 15/12/2026): porfolio Dkitchen Corp.
+  other: { "facebook-domain-verification": "yljy4kmx0nk23z8qujr38eaoanjfi7" },
   alternates: { canonical: "/" },
   robots: {
     index: true,
@@ -27,7 +29,7 @@ export const metadata = {
   // La imagen para compartir la genera cada página (opengraph-image.tsx).
   openGraph: {
     title: "DKitchen · Tus pedidos, con tu propia app",
-    description: "App de pedidos propia sin comisión por pedido y marcas de comida a domicilio. Carta QR desde 1 € el primer mes.",
+    description: "App de pedidos propia sin comisión por pedido y marcas de comida a domicilio. Te la enseñamos montada antes de pagar.",
     url: "https://dkitchencorporate.es",
     siteName: "DKitchen",
     locale: "es_ES",

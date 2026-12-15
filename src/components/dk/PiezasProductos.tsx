@@ -67,12 +67,12 @@ export function EscaleraPrecios({ tramos }: { tramos: [number, string, string][]
 
 /* =================================================================== DARK KITCHEN: una cocina, siete marcas */
 const PEDIDOS = [
-  { m: 'Santa Brazza', p: 'Parrilla mixta', c: '#B23A48', canal: 'App propia' },
+  { m: 'Santa Brazza', p: 'Parrilla mixta', c: '#B23A48', canal: 'Delivery' },
   { m: 'Wing Boss', p: 'Pro Pack · 15 alitas', c: '#D99A1E', canal: 'App propia' },
-  { m: 'Seven Food Fries', p: 'Pulled Beef', c: '#6E0C2B', canal: 'Delivery' },
-  { m: 'My Latin Bowl', p: 'Bowl Salmón', c: '#2F8F6B', canal: 'App propia' },
-  { m: 'Bokadipan', p: 'Boka-Mar', c: '#3B6EA5', canal: 'Recoger' },
-  { m: 'Natureza Brunch', p: 'Bagel de salmón', c: '#5B3E8A', canal: 'App propia' },
+  { m: 'Seven Food Fries', p: 'Pulled Beef', c: '#6E0C2B', canal: 'App propia' },
+  { m: 'My Latin Bowl', p: 'Latin Bowl de Salmón', c: '#08807B', canal: 'App propia' },
+  { m: 'Bokadipan', p: 'Boka-Mar', c: '#3B6EA5', canal: 'App propia' },
+  { m: 'Natureza Brunch', p: 'Bagel de salmón', c: '#5B3E8A', canal: 'Delivery' },
 ];
 export function CocinaMultimarca() {
   const quieto = useReducedMotion();

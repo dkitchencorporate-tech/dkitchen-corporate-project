@@ -92,7 +92,7 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
           pasos={[
             ['Prepara la demo antes de entrar', 'Mi Agencia la monta con la carta y el logo del local. Llegas con su carta hecha, no con un folleto.'],
             ['Enséñasela en su propio móvil', 'Que vea sus platos y cómo se cambia un precio al momento. Esa es la venta.'],
-            [`Si aún no está listo para su app: plan Local a ${eur(QR_MENU.primerMes)}`, 'Es lo que paga el primer mes, sin permanencia. Le mandas el enlace y paga desde el móvil.'],
+            ['Si aún no está listo para su app: plan Local de la carta QR', 'Primer mes de prueba, sin permanencia. Le mandas el enlace y paga desde el móvil.'],
             ['Imprime el QR y vuelve a verlo', 'El QR se imprime una sola vez. Cuando confíe en ti, le ofreces su propia app.'],
           ]}
           visual={<CartaViva />}

@@ -4,7 +4,7 @@ import Link from 'next/link';
 const COLUMNAS: [string, [string, string][]][] = [
   ['Productos', [['/qr', 'Carta digital QR'], ['/signature', 'DKitchen Signature'], ['/experience', 'Experience'], ['/dark-kitchen', 'Dark Kitchen'], ['/marcas', 'Marcas'], ['/auditoria', 'Auditoría'], ['/precios', 'Precios']]],
   ['Aprende', [['/carta-digital', 'Carta digital por ciudad'], ['/blog', 'Blog'], ['/casos-de-exito', 'Casos de éxito'], ['/faq', 'Preguntas frecuentes']]],
-  ['Cuenta', [['/panel/iniciar-sesion', 'Entrar en mi Admin'], ['/qr#planes', 'Empezar por 1 €']]],
+  ['Cuenta', [['/panel/iniciar-sesion', 'Entrar en mi Admin'], ['/qr', 'Carta digital QR']]],
   ['Legal', [['/aviso-legal', 'Aviso legal'], ['/privacy', 'Privacidad'], ['/terms', 'Términos']]],
 ];
 
