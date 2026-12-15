@@ -136,7 +136,7 @@ export default async function PaginaAgencia() {
         <div className="mx-auto grid max-w-6xl gap-px overflow-hidden px-5 md:grid-cols-3 md:px-8">
           {([
             ['Montarla es cuestión de minutos', 'El negocio sube la foto de su carta y la IA la monta. Se revisa, se elige el estilo y se imprime el QR.'],
-            [`${eur0(QR.basico.mensual)}, ${eur0(QR.ampliado.mensual)} o ${eur0(QR.sala.mensual)} al mes`, 'Tres planes sin IVA, sin permanencia para el local. Es la forma más fácil de abrir la puerta de un restaurante.'],
+            [`${eur0(QR.basico.mensual)}, ${eur0(QR.ampliado.mensual)} o ${eur0(QR.sala.mensual)} al mes`, 'Tres planes sin IVA, sin permanencia para el local. Lo que vendes es la app; la carta QR es para el local que todavía no está listo, y luego sube a Signature.'],
             [`El ${RV.signatureQr} % de cada cuota es tuyo`, `Cada mes que el local sigue, tú cobras. Con la licencia Pro, el ${RP.signatureQr} %.`],
           ] as const).map(([t, d], i) => (
             <Aparecer key={t} retraso={i * 0.06} className="border-t-2 border-vino py-6 md:pr-8"><p className="font-display text-2xl font-semibold leading-tight">{t}</p><p className="mt-2 text-niebla">{d}</p></Aparecer>
@@ -302,7 +302,7 @@ export default async function PaginaAgencia() {
               <li>Sin reparto: la infraestructura es tuya y te quedas el <strong className="text-tinta">100 %</strong> de lo que factures.</li>
               <li>Incluye la entrega guiada y 3 meses de acompañamiento técnico.</li>
             </ul>
-            <p className="mt-5 text-sm text-niebla">La Marca Blanca es el software. Las 6 marcas de comida a domicilio son otra cosa: negocios gastronómicos que vendes a los restaurantes.</p>
+            <p className="mt-5 text-sm text-niebla">La Marca Blanca es el software. Las marcas de comida a domicilio (3 ya con su propia app y 3 más documentadas) son otra cosa: negocios gastronómicos que vendes a los restaurantes.</p>
           </div>
           <Aparecer className="rounded-[28px] border border-linea bg-papel p-8">
             <p className="text-lg font-semibold">Condiciones a medida de tu agencia</p>

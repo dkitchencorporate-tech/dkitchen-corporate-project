@@ -56,14 +56,14 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
               <BotonMagnetico href="/signature" className="inline-flex items-center justify-center gap-2 rounded-full bg-vino px-8 py-4 text-[15px] font-semibold shadow-[0_10px_40px_rgba(163,24,74,.45)] hover:bg-vino-hondo">Quiero mi propia app →</BotonMagnetico>
               <BotonMagnetico href="/marcas" className="inline-flex items-center justify-center rounded-full border border-white/20 bg-white/5 px-8 py-4 text-[15px] font-semibold backdrop-blur hover:border-white/50">Sumar marcas a mi cocina</BotonMagnetico>
             </Aparecer>
-            <Aparecer retraso={0.5}><p className="mt-6 text-sm text-white/60">¿Solo quieres la carta digital? <Link href="/qr" className="font-semibold text-white underline decoration-vino decoration-2 underline-offset-4">Empieza por {QR_MENU.primerMes} €</Link> · <a href={WHATSAPP_DEMO} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline decoration-[#25D366] decoration-2 underline-offset-4">Pedir demo por WhatsApp</a></p></Aparecer>
+            <Aparecer retraso={0.5}><p className="mt-6 text-sm text-white/60">Te la enseñamos montada con tu carta antes de pagar · <a href={WHATSAPP_DEMO} target="_blank" rel="noopener noreferrer" className="font-semibold text-white underline decoration-[#25D366] decoration-2 underline-offset-4">Pedir demo por WhatsApp</a></p></Aparecer>
           </div>
           <DispositivoVivo ancho={280} />
         </div>
       </section>
       )}
 
-      <Marquesina oscura items={['Tu marca, tus clientes', 'Sin comisiones por pedido', 'Marcas listas para tu cocina', 'Se conecta con tu TPV', 'Alérgenos según la UE', 'Carta QR: primer mes por 1 €']} />
+      <Marquesina oscura items={['Tu marca, tus clientes', 'Sin comisiones por pedido', 'Marcas listas para tu cocina', 'Se conecta con tu TPV', 'Alérgenos según la UE', 'Te la enseñamos montada antes de pagar']} />
 
       <BandaFoto src="/images/demo/s17.png" frase="La cocina ya es tuya. El cliente también debería serlo." firma="Sin intermediarios entre tu mesa y tu cliente" />
 
@@ -173,7 +173,7 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
         <FondoVivo />
         <div className="relative mx-auto max-w-3xl px-6">
           <TextoRevelado texto="Tu marca. Tu app. Hoy." className="font-display text-5xl font-semibold leading-[1.0] md:text-8xl" />
-          <p className="mx-auto mt-6 max-w-lg text-lg text-white/65">Te enseñamos tu app con tu carta antes de pagar nada. O empieza por la carta QR: primer mes por {QR_MENU.primerMes} €, sin permanencia.</p>
+          <p className="mx-auto mt-6 max-w-lg text-lg text-white/65">Te enseñamos tu app con tu carta antes de pagar nada. Y si en 30 días no la quieres, te devolvemos la entrada.</p>
           <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"><a href={WHATSAPP_DEMO} target="_blank" rel="noopener noreferrer" className="inline-block rounded-full bg-vino px-10 py-5 text-base font-semibold shadow-[0_10px_40px_rgba(163,24,74,.45)]">Pedir mi demo por WhatsApp</a><Link href="/marcas" className="inline-block rounded-full border border-white/20 px-10 py-5 text-base font-semibold hover:border-white/50">Ver las marcas</Link></div>
         </div>
       </section>

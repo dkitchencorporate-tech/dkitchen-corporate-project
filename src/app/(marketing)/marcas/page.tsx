@@ -19,7 +19,7 @@ export default function PaginaMarcas() {
   return (
     <div className="bg-white text-tinta">
       <HeroPagina etiqueta="Marcas virtuales"
-        titulo="Seis marcas documentadas. Listas para tu cocina."
+        titulo="Seis marcas documentadas. Tres, ya con su propia app."
         sub="No son ideas por desarrollar: son marcas desarrolladas y documentadas: carta, precios, proveedores, escandallos, guías de cocina, packaging y app propia en línea que puedes probar. Somos proveedores, no socios: tú operas tu cocina y te quedas tus ventas."
         ctas={[{ href: '#catalogo', t: 'Ver el catálogo' }, { href: '/dark-kitchen', t: 'Cómo funciona', secundario: true }]}
         nota="Se suman a tu app con el Fundador Doble: tu app + una marca con su propia app por 500 € de entrada, 1 mes incluido y 120 €/mes (+ IVA). Marca extra: +290 € y +29 €/mes. Exclusiva en 3 km. Las marcas no se venden solas."
