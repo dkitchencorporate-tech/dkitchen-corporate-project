@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="My Latin Bowl">
+  <!-- My Latin Bowl · emblema 15/12/2026. Evolución del logo original (arco turquesa abierto) a un bowl poke de colores vivos. -->
+  <defs>
+    <linearGradient id="arco" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1FD1C8"/>
+      <stop offset="1" stop-color="#0E9F98"/>
+    </linearGradient>
+    <linearGradient id="cuenco" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13B5AD"/>
+      <stop offset="1" stop-color="#0A6F6A"/>
+    </linearGradient>
+    <clipPath id="boca"><rect x="96" y="150" width="320" height="140"/></clipPath>
+  </defs>
+  <!-- Arco del logo original: abierto a la derecha, como una cuchara que rodea el bowl -->
+  <path d="M402 120 A190 190 0 1 0 430 360" fill="none" stroke="url(#arco)" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="430" cy="392" r="16" fill="#FF6F4F"/>
+  <!-- Ingredientes que asoman del bowl -->
+  <g clip-path="url(#boca)">
+    <!-- arroz -->
+    <ellipse cx="256" cy="292" rx="150" ry="70" fill="#FFF8EC"/>
+    <!-- salmón en dados -->
+    <g fill="#FF7A59" stroke="#E85C3C" stroke-width="4">
+      <rect x="132" y="214" width="46" height="46" rx="11" transform="rotate(-12 155 237)"/>
+      <rect x="168" y="186" width="46" height="46" rx="11" transform="rotate(10 191 209)"/>
+      <rect x="196" y="226" width="44" height="44" rx="11" transform="rotate(-6 218 248)"/>
+    </g>
+    <g stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".7">
+      <path d="M142 236 l22 -8 M178 206 l20 6 M204 246 l20 -4"/>
+    </g>
+    <!-- aguacate en láminas -->
+    <g>
+      <path d="M262 250 C262 200 300 176 330 184 C318 214 300 246 262 250 Z" fill="#9BD149"/>
+      <path d="M290 262 C292 214 330 192 360 202 C346 232 326 262 290 262 Z" fill="#7FBF3A"/>
+      <path d="M268 246 C276 214 300 196 324 190" fill="none" stroke="#5E9A2A" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <!-- mango -->
+    <g fill="#FFC233" stroke="#F0A500" stroke-width="3">
+      <rect x="342" y="226" width="34" height="34" rx="8" transform="rotate(14 359 243)"/>
+      <rect x="370" y="246" width="30" height="30" rx="8" transform="rotate(-10 385 261)"/>
+    </g>
+    <!-- edamame -->
+    <g fill="#5FCB52">
+      <circle cx="238" cy="206" r="13"/><circle cx="258" cy="196" r="12"/><circle cx="246" cy="224" r="11"/>
+    </g>
+    <!-- sésamo -->
+    <g fill="#1D1B1A">
+      <ellipse cx="160" cy="226" rx="3.5" ry="2" transform="rotate(30 160 226)"/>
+      <ellipse cx="200" cy="200" rx="3.5" ry="2" transform="rotate(-20 200 200)"/>
+      <ellipse cx="226" cy="240" rx="3.5" ry="2" transform="rotate(40 226 240)"/>
+      <ellipse cx="306" cy="226" rx="3.5" ry="2" transform="rotate(-30 306 226)"/>
+    </g>
+    <g fill="#FFFFFF">
+      <ellipse cx="184" cy="236" rx="3.5" ry="2" transform="rotate(-30 184 236)"/>
+      <ellipse cx="340" cy="214" rx="3.5" ry="2" transform="rotate(20 340 214)"/>
+    </g>
+  </g>
+  <!-- cuenco -->
+  <path d="M86 284 H426 C426 370 352 424 256 424 C160 424 86 370 86 284 Z" fill="url(#cuenco)"/>
+  <path d="M80 278 H432" stroke="#0A6F6A" stroke-width="14" stroke-linecap="round"/>
+  <!-- franja de color en el cuenco: el toque latino -->
+  <path d="M112 330 H400" stroke="#FFC233" stroke-width="10" stroke-linecap="round"/>
+  <path d="M132 352 H380" stroke="#FF7A59" stroke-width="8" stroke-linecap="round"/>
+  <!-- palillos -->
+  <path d="M330 168 L420 86" stroke="#2B2522" stroke-width="10" stroke-linecap="round"/>
+  <path d="M346 178 L440 104" stroke="#2B2522" stroke-width="10" stroke-linecap="round"/>
+</svg>
