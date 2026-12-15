@@ -123,7 +123,7 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
           senal="una cocina parada entre servicios o un dueño que quiere vender más a domicilio sin abrir otro local."
           pasos={[
             ['Mira su cocina y su zona', 'Qué equipo tiene, qué horas le sobran y qué comida falta en el reparto de su barrio.'],
-            ['Elegid juntos la marca', 'Tres de las seis ya tienen su app en línea: Seven Food Fries, Wing Boss y Bokadipan. Que las pruebe como un cliente.'],
+            ['Elegid juntos la marca', 'Cuatro de las seis ya tienen su app en línea: Seven Food Fries, Wing Boss, Bokadipan y My Latin Bowl. Que las pruebe como un cliente.'],
             ['Enséñale los números del plato', 'Los escandallos ya están hechos: lo que cuesta cada receta y a cuánto se vende.'],
             ['Empieza por una', 'Cuando funcione, la segunda y la tercera le salen más baratas.'],
           ]}

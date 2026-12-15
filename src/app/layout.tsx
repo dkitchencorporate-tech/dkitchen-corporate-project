@@ -40,7 +40,7 @@ export const metadata = {
   twitter: {
     card: "summary_large_image",
     title: "DKitchen · Tus pedidos, con tu propia app",
-    description: "App de pedidos propia, marcas de comida a domicilio, carta QR y eventos.",
+    description: "Tu propia app de pedidos, con tu marca y sin comisión por pedido. Te la enseñamos montada antes de pagar.",
   }
 };
 
