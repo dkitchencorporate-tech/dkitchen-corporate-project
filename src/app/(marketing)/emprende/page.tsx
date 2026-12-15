@@ -100,7 +100,7 @@ export default async function PaginaAgencia() {
             <Aparecer><p className="inline-block rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs text-white/80 backdrop-blur"><span className="mr-2 inline-block h-1.5 w-1.5 animate-pulse rounded-full bg-vino align-middle" /><strong className="font-semibold text-white">Agencia DKitchen</strong> · Licencia para vender apps a restaurantes</p></Aparecer>
             <TextoRevelado como="h1" texto="Monta tu agencia de apps para restaurantes, sin programar." className="font-display mt-6 text-[40px] font-semibold leading-[0.98] sm:text-7xl lg:text-[76px]" />
             <Aparecer retraso={0.25}><p className="acento-serif mt-5 text-2xl text-oro md:text-3xl">El producto, la técnica y la formación ya están hechos.</p></Aparecer>
-            <Aparecer retraso={0.3}><p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">Vende apps de pedidos, cartas digitales y marcas de comida a domicilio a los restaurantes de tu zona. Tú vendes y das la cara; DKitchen pone el producto, la parte técnica y la formación.</p></Aparecer>
+            <Aparecer retraso={0.3}><p className="mt-6 max-w-xl text-lg leading-relaxed text-white/70">¿Ya visitas bares y restaurantes por tu trabajo (TPV, bebidas, alimentación, asesoría)? Añade a tu cartera la app propia que tus clientes ya te piden: llegas con la demo montada con su carta. Tú vendes y das la cara; DKitchen pone el producto, la parte técnica y la formación.</p></Aparecer>
             <Aparecer retraso={0.35}>
               <p className="mt-6 max-w-xl text-[17px] text-white/85">Te quedas <strong className="text-white">hasta el {RP.experienceAuditoria} %</strong> de lo que cobras: el {RV.signatureQr} % de cada app y carta QR con la licencia vitalicia, sin cuota fija, o <strong className="text-white">10 puntos más</strong> con la mensual Pro.</p>
             </Aparecer>
@@ -109,7 +109,7 @@ export default async function PaginaAgencia() {
               <BotonMagnetico href={PAGAR_PRO} className="inline-flex items-center justify-center rounded-full border border-white/40 bg-white/5 px-8 py-4 text-[15px] font-semibold backdrop-blur hover:border-white/60">Licencia mensual Pro · {eur2(pro)}/mes</BotonMagnetico>
             </Aparecer>
             <Aparecer retraso={0.5}>
-              <p className="mt-6 text-sm leading-relaxed text-white/60">Sin programar · Sin experiencia en hostelería · Formación paso a paso incluida · En España, en remoto o en tu país · <strong className="text-white/90">Garantía de {LICENCIA.garantiaDias} días sin preguntas</strong></p>
+              <p className="mt-6 text-sm leading-relaxed text-white/60">Para comerciales que ya visitan hostelería y para quien empieza · Sin programar · Formación paso a paso incluida · En España, en remoto o en tu país · <strong className="text-white/90">Garantía de {LICENCIA.garantiaDias} días sin preguntas</strong></p>
               {COMUNIDAD && <a href={COMUNIDAD} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-oro underline underline-offset-4">¿Quieres verlo por dentro antes? Mira gratis las primeras sesiones en la comunidad DKitchen →</a>}
             </Aparecer>
           </div>
@@ -128,24 +128,6 @@ export default async function PaginaAgencia() {
           <p className="mt-6 text-sm text-niebla">Pruébalas como un cliente: <a href="https://sevenfood.dkitchencorporate.es/" target="_blank" rel="noopener noreferrer" className="font-semibold text-tinta underline">Seven Food Fries</a> (patatas cargadas), <a href="https://wingboss.dkitchencorporate.es/" target="_blank" rel="noopener noreferrer" className="font-semibold text-tinta underline">Wing Boss</a> (alitas) y <a href="https://bokadipan.dkitchencorporate.es/" target="_blank" rel="noopener noreferrer" className="font-semibold text-tinta underline">Bokadipan</a> (bocadillos de autor).</p>
         </div>
       </section>
-
-      {/* 2b · La carta QR, desmontada en 3D (10/12, Alex) */}
-      <VistaExplosionada etiqueta="Carta digital QR" titulos={['La carta que pones en cada mesa.', 'Esto es lo que vendes.', 'Y el local la cambia solo.']}
-        textos={['Así la ve el comensal al escanear el QR de la mesa, sin instalar nada.', 'Fotos, precios al momento, alérgenos, reservas, idiomas y un QR que se imprime una sola vez.', 'El negocio cambia un precio desde su móvil y ya está en todas las mesas. No te llama por cada cambio.']} />
-      <section className="border-b border-linea bg-crema pb-20 md:pb-28">
-        <div className="mx-auto grid max-w-6xl gap-px overflow-hidden px-5 md:grid-cols-3 md:px-8">
-          {([
-            ['Montarla es cuestión de minutos', 'El negocio sube la foto de su carta y la IA la monta. Se revisa, se elige el estilo y se imprime el QR.'],
-            [`${eur0(QR.basico.mensual)}, ${eur0(QR.ampliado.mensual)} o ${eur0(QR.sala.mensual)} al mes`, 'Tres planes sin IVA, sin permanencia para el local. Lo que vendes es la app; la carta QR es para el local que todavía no está listo, y luego sube a Signature.'],
-            [`El ${RV.signatureQr} % de cada cuota es tuyo`, `Cada mes que el local sigue, tú cobras. Con la licencia Pro, el ${RP.signatureQr} %.`],
-          ] as const).map(([t, d], i) => (
-            <Aparecer key={t} retraso={i * 0.06} className="border-t-2 border-vino py-6 md:pr-8"><p className="font-display text-2xl font-semibold leading-tight">{t}</p><p className="mt-2 text-niebla">{d}</p></Aparecer>
-          ))}
-        </div>
-      </section>
-
-      {/* 2c · Experience (10/12, Alex) */}
-      <ExperienceLicencia />
 
       {/* 3 · El reparto */}
       <section id="reparto" className="scroll-mt-16 bg-crema py-24 md:py-32">
@@ -291,6 +273,31 @@ export default async function PaginaAgencia() {
         </div>
       </section>
 
+      {/* 7b · Más productos (15/12, Alex, auditoría Muse): la carta QR como salida y Experience, al final. */}
+      <section className="pt-24 md:pt-32">
+        <div className="mx-auto max-w-6xl px-6 md:px-8">
+          <Titulo etiqueta="Más productos" texto="Cuando el local dice «todavía no»." sub="Lo que vendes es la app. Si el local aún no está listo, le dejas la carta QR y, cuando confía en ti, sube a su app. Y si organiza eventos, Experience." />
+        </div>
+      </section>
+
+      {/* 2b · La carta QR, desmontada en 3D (10/12, Alex) */}
+      <VistaExplosionada etiqueta="Carta digital QR" titulos={['La carta que pones en cada mesa.', 'Esto es lo que vendes.', 'Y el local la cambia solo.']}
+        textos={['Así la ve el comensal al escanear el QR de la mesa, sin instalar nada.', 'Fotos, precios al momento, alérgenos, reservas, idiomas y un QR que se imprime una sola vez.', 'El negocio cambia un precio desde su móvil y ya está en todas las mesas. No te llama por cada cambio.']} />
+      <section className="border-b border-linea bg-crema pb-20 md:pb-28">
+        <div className="mx-auto grid max-w-6xl gap-px overflow-hidden px-5 md:grid-cols-3 md:px-8">
+          {([
+            ['Montarla es cuestión de minutos', 'El negocio sube la foto de su carta y la IA la monta. Se revisa, se elige el estilo y se imprime el QR.'],
+            [`${eur0(QR.basico.mensual)}, ${eur0(QR.ampliado.mensual)} o ${eur0(QR.sala.mensual)} al mes`, 'Tres planes sin IVA, sin permanencia para el local. Lo que vendes es la app; la carta QR es para el local que todavía no está listo, y luego sube a Signature.'],
+            [`El ${RV.signatureQr} % de cada cuota es tuyo`, `Cada mes que el local sigue, tú cobras. Con la licencia Pro, el ${RP.signatureQr} %.`],
+          ] as const).map(([t, d], i) => (
+            <Aparecer key={t} retraso={i * 0.06} className="border-t-2 border-vino py-6 md:pr-8"><p className="font-display text-2xl font-semibold leading-tight">{t}</p><p className="mt-2 text-niebla">{d}</p></Aparecer>
+          ))}
+        </div>
+      </section>
+
+      {/* 2c · Experience (10/12, Alex) */}
+      <ExperienceLicencia />
+
       {/* 8 · Marca blanca */}
       <section className="py-20 md:py-28">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-[1.3fr_1fr] md:px-8">
@@ -318,6 +325,7 @@ export default async function PaginaAgencia() {
       {/* 10 · Preguntas y garantías */}
       <Faq id="preguntas" ancho pie={<a href="#solicitud-emprende" className="inline-flex min-h-[44px] shrink-0 items-center font-semibold text-vino underline underline-offset-4">¿Te queda otra duda? Escríbenos →</a>} preguntas={[
         ['¿Necesito saber programar?', 'No. Todo se hace desde Mi Agencia y desde formularios guiados.'],
+        ['¿Y si no tengo experiencia en hostelería?', 'Puedes empezar igual: la formación paso a paso te enseña a elegir locales, preparar la demo con su carta y cerrar. Si ya visitas hostelería por tu trabajo, vas con ventaja, porque llegas a gente que ya te conoce.'],
         ['¿Necesito experiencia en hostelería?', 'No. La formación te dice paso a paso a quién vender y qué decir.'],
         ...(COMUNIDAD ? [['¿Puedo verlo por dentro antes de comprar?', 'Sí. Las primeras sesiones de uso y formación son gratis en la comunidad DKitchen.'] as [string, string]] : []),
         ['¿Funciona solo en España o puedo operar desde otro país y 100 % en digital?', 'En España el sistema está configurado de serie en euros, con textos legales europeos (RGPD) y guías listas para operar. En remoto puedes trabajar desde cualquier ciudad o país vendiendo por videollamada, WhatsApp y anuncios. En otros países puedes operar donde funciona Stripe (la mayor parte de Europa, Estados Unidos, México y Brasil, entre otros): adaptamos la moneda, los impuestos locales y la referencia de precios a tu zona, o puedes elegir la Marca Blanca. En el resto de Latinoamérica, consúltanos antes de comprar.'],

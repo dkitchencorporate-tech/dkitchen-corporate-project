@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { HeroPagina, Titulo, Dolores, Faq, Cierre } from '@/components/dk/Bloques';
 import { Marquesina } from '@/components/dk/Movimiento';
 import Aparecer from '@/components/qr-landing/Aparecer';
-import { InformeVivo } from '@/components/dk/PiezasProductos';
+import { InformeMarca } from '@/components/dk/PiezasProductos';
 import { AUDITORIA_CANALES } from '@/lib/pricing-config';
 
 /** Auditoría de canales — rediseño 29/09/2026. Palabra clave: auditoría ficha Google restaurante. */
@@ -22,19 +22,19 @@ export default function PaginaAuditoria() {
         sub="Analizamos tu cocina, tus horas muertas, tu zona y las plataformas donde estás, y te decimos qué marca de domicilio de DKitchen encaja contigo y con qué costes. Te lo entregamos por escrito, sin reuniones."
         ctas={[{ href: WA, t: 'Pedir mi diagnóstico · 47 € + IVA' }, { href: '#incluye', t: 'Qué incluye', secundario: true }]}
         nota="Pago único, descontable si contratas el Fundador Doble. Es un diagnóstico, no una promesa de ventas."
-        visual={<InformeVivo />} />
+        visual={<InformeMarca />} />
 
-      <Marquesina oscura items={['Ficha de Google', 'Reseñas', 'Fotos y categorías', 'Posición en tu zona', 'Redes sociales', 'Rentabilidad de la carta']} />
+      <Marquesina oscura items={['Horas libres de tu cocina', 'Qué marca encaja', 'Equipo y maquinaria', 'Food cost', 'Inversión de arranque', 'Plan de 30 días']} />
 
       <section className="bg-crema py-24 md:py-32">
         <div className="mx-auto max-w-6xl px-6 md:px-8">
-          <Titulo etiqueta="El problema" texto="Lo que no ves en tu ficha, lo ve tu competencia." />
+          <Titulo etiqueta="El problema" texto="Tu cocina está pagada también cuando no cocina." />
           <Dolores items={[
-            ['Reseñas sin responder.', 'Cada una es una conversación que otro cliente lee antes de decidir.'],
-            ['Fotos viejas o de móvil.', 'La gente elige por los ojos, antes de leer una sola línea.'],
-            ['Apareces tarde en «restaurantes cerca».', 'Y el que sale primero se queda la mesa.'],
-            ['Platos que venden mucho y dejan poco.', 'Sin escandallo, no sabes cuáles te hacen perder dinero.'],
-          ]} cta={{ href: WA, t: 'Quiero saber dónde pierdo clientes →' }} />
+            ['Horas muertas entre servicios.', 'Alquiler, luz y equipo cuestan lo mismo con la cocina parada.'],
+            ['No sabes qué marca te encaja.', 'Alitas, patatas o bocadillos no piden lo mismo de equipo ni de personal.'],
+            ['Probar a ciegas sale caro.', 'Una marca mal elegida deja producto en la cámara y pedidos que no llegan.'],
+            ['El food cost, sin calcular.', 'Sin escandallo no sabes si cada pedido te deja dinero.'],
+          ]} cta={{ href: WA, t: 'Quiero saber qué marca me encaja →' }} />
         </div>
       </section>
 

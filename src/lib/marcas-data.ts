@@ -110,7 +110,7 @@ export const MARCAS: Marca[] = [
     nombre: 'Wing Boss',
     concepto: 'Alitas',
     emoji: '🍗',
-    descripcion: 'Alitas por packs, con inversión mínima documentada (~400€, food cost <26%) y modelo de negocio ya probado.',
+    descripcion: 'Alitas por packs, con modelo documentado: inversión mínima de unos 400 € y food cost por debajo del 26 %.',
     menu: [
       { nombre: 'Rookie Pack (7 alitas)', precio: '12,90€' },
       { nombre: 'Pro Pack (15 alitas)', precio: '22,90€' },

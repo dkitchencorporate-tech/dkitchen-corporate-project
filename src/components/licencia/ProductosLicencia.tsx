@@ -50,7 +50,7 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
     <PlanCtx.Provider value={{ plan, setPlan }}>
       <Indice items={[
         { id: 'vender-signature', n: 'App de pedidos Signature', cat: 'signatureQr', gancho: 'Su propia app, sin comisión por pedido.', cobras: `Cobras ${eur(B.pagoUnico)} de alta, más cuota`, base: B.pagoUnico },
-        { id: 'vender-carta', n: 'Carta digital QR', cat: 'signatureQr', gancho: 'La puerta de entrada a cualquier local.', cobras: `Cobras ${eur(Q.ampliado.mensual)}/mes en el plan Local`, base: Q.ampliado.mensual, u: '/mes' },
+        { id: 'vender-carta', n: 'Carta digital QR', cat: 'signatureQr', gancho: 'La salida cuando el local dice «todavía no».', cobras: `Cobras ${eur(Q.ampliado.mensual)}/mes en el plan Local`, base: Q.ampliado.mensual, u: '/mes' },
         { id: 'vender-marcas', n: 'Marcas de comida a domicilio', cat: 'marcas', gancho: 'Una marca nueva en la cocina que ya tienen.', cobras: `Cobras ${eur(R.primera)} por la primera, más cuota`, base: R.primera },
         { id: 'vender-experience', n: 'Experience', cat: 'experienceAuditoria', gancho: 'Una noche con entradas en su día flojo.', cobras: `Cobras ${eur(X.primeraVez.precio)} por el primer evento`, base: X.primeraVez.precio },
         { id: 'vender-auditoria', n: 'Auditoría de canales', cat: 'experienceAuditoria', gancho: 'El diagnóstico que abre la conversación.', cobras: `Cobras ${eur(AUDITORIA_CANALES.precioOferta)}, pago único`, base: AUDITORIA_CANALES.precioOferta },
@@ -85,15 +85,15 @@ export default function ProductosLicencia({ fundador }: { fundador: FundadorVist
           ]} pie="Tu porcentaje no cambia con la oferta: te quedas la misma parte de un precio más bajo." />}
         </Ficha>
 
-        <Ficha id="vender-carta" mes={fundador ? MENSUALIDAD_CARTA : { ...MENSUALIDAD_CARTA, momentos: MENSUALIDAD_CARTA.momentos.filter((m) => m.cuando !== 'Cada 3 meses') }} n={2} cat="signatureQr" nombre="Carta digital QR" gancho="La puerta de entrada a cualquier local."
+        <Ficha id="vender-carta" mes={fundador ? MENSUALIDAD_CARTA : { ...MENSUALIDAD_CARTA, momentos: MENSUALIDAD_CARTA.momentos.filter((m) => m.cuando !== 'Cada 3 meses') }} n={2} cat="signatureQr" nombre="Carta digital QR" gancho="La salida cuando el local dice «todavía no»."
           que="El comensal escanea el QR de la mesa y ve la carta con fotos, precios y alérgenos. El negocio sube la foto de su carta, la IA la monta y, desde entonces, cambia un precio en segundos desde el móvil. Reservas, aviso al camarero y conexión con su TPV van incluidos, con límites según el plan."
           para={['Bares', 'Cafeterías', 'Restaurantes', 'Terrazas', 'Chiringuitos']}
           senal="una carta en papel con precios tachados, un PDF que hay que ampliar o camareros que repiten los alérgenos en cada mesa."
           pasos={[
             ['Prepara la demo antes de entrar', 'Mi Agencia la monta con la carta y el logo del local. Llegas con su carta hecha, no con un folleto.'],
             ['Enséñasela en su propio móvil', 'Que vea sus platos y cómo se cambia un precio al momento. Esa es la venta.'],
-            [`Cierra con el plan Local a ${eur(QR_MENU.primerMes)}`, 'Es lo que paga el primer mes, sin permanencia. Le mandas el enlace y paga desde el móvil.'],
-            ['Imprime el QR y vuelve a verlo', 'El QR se imprime una sola vez. Cuando confíe en ti, le interesará la app o un evento.'],
+            [`Si aún no está listo para su app: plan Local a ${eur(QR_MENU.primerMes)}`, 'Es lo que paga el primer mes, sin permanencia. Le mandas el enlace y paga desde el móvil.'],
+            ['Imprime el QR y vuelve a verlo', 'El QR se imprime una sola vez. Cuando confíe en ti, le ofreces su propia app.'],
           ]}
           visual={<CartaViva />}
           lado={<Tabla titulo="Extras, se cobran una vez" cat="signatureQr" filas={[

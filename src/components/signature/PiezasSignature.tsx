@@ -6,7 +6,7 @@ import GuiaScroll from '@/components/dk/GuiaScroll';
 import { useAjusteAlto } from '@/components/dk/useAjusteAlto';
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
 import { CURVA } from '@/components/dk/Movimiento';
-import { BASE_OPERATIVA, miles } from '@/lib/pricing-config';
+import { BASE_OPERATIVA, FUNDADOR, miles } from '@/lib/pricing-config';
 
 /* ------------------------------------------------------------------ Móvil con la app funcionando sola */
 const FLUJO = [
@@ -89,6 +89,8 @@ export function CalculadoraComisiones() {
   const [comision, setComision] = useState(30);
   const [domicilio, setDomicilio] = useState(50); // % de pedidos que repartes tú (el resto, recogida)
   const [reparto, setReparto] = useState(7); // € por entrega con reparto propio
+  // 15/12 (Alex, auditoría Muse): no todos los pedidos pasan a la app. Escenario prudente por defecto: el 30 %.
+  const [migra, setMigra] = useState(30);
   // 06/12 (Alex): quien llega desde el QR del flyer v6 ve el mismo ejemplo impreso (600 × 25 € × 25 % = 3.750 €), con el neto debajo.
   const [deFlyer, setDeFlyer] = useState(false);
   useEffect(() => {
@@ -97,11 +99,16 @@ export function CalculadoraComisiones() {
   }, []);
   const ventas = pedidos * ticket;
   const mensual = Math.round(ventas * (comision / 100));
-  const costeReparto = Math.round(pedidos * (domicilio / 100) * reparto);
-  // Cuota del tramo que tocaría con ese volumen (ventas o pedidos, lo primero que se alcance).
-  const tramo = BASE_OPERATIVA.mantenimiento.tramos.find((t) => ventas <= t.hastaVentas && pedidos <= t.hastaPedidos);
-  const cuota = tramo ? tramo.cuota : BASE_OPERATIVA.mantenimiento.aMedida.desde;
-  const neto = mensual - costeReparto - cuota;
+  const pedidosApp = Math.round(pedidos * (migra / 100));
+  const ventasApp = pedidosApp * ticket;
+  const ahorro = Math.round(ventasApp * (comision / 100));
+  const costeReparto = Math.round(pedidosApp * (domicilio / 100) * reparto);
+  // Cuota del tramo que tocaría con los pedidos de la app; con el Fundador abierto (hasta el 10/01/2027), 69 € en el primer tramo.
+  const tramo = BASE_OPERATIVA.mantenimiento.tramos.find((t) => ventasApp <= t.hastaVentas && pedidosApp <= t.hastaPedidos);
+  const fundadorAbierto = Date.now() < Date.UTC(2027, 0, 11);
+  const conFundador = fundadorAbierto && tramo === BASE_OPERATIVA.mantenimiento.tramos[0];
+  const cuota = conFundador ? FUNDADOR.signature.mensual : tramo ? tramo.cuota : BASE_OPERATIVA.mantenimiento.aMedida.desde;
+  const neto = ahorro - costeReparto - cuota;
   const barra = 'mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-vino';
   const fmt = miles;
   const Fila = ({ t, v, signo = '' }: { t: string; v: number; signo?: string }) => (
@@ -116,6 +123,8 @@ export function CalculadoraComisiones() {
           <input type="range" min={10} max={80} value={ticket} onChange={(e) => setTicket(+e.target.value)} className={barra} /></label>
         <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Comisión que te cobra la plataforma</span><span className="font-semibold text-white">{comision} %</span></span>
           <input type="range" min={5} max={40} value={comision} onChange={(e) => setComision(+e.target.value)} className={barra} /></label>
+        <label className="block"><span className="flex justify-between text-sm text-white/70"><span>¿Qué parte de tus pedidos crees que pasará a tu app?</span><span className="font-semibold text-white">{migra} %</span></span>
+          <input type="range" min={5} max={100} step={5} value={migra} onChange={(e) => setMigra(+e.target.value)} className={barra} /></label>
         <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Pedidos que repartes tú (el resto, recogida)</span><span className="font-semibold text-white">{domicilio} %</span></span>
           <input type="range" min={0} max={100} step={5} value={domicilio} onChange={(e) => setDomicilio(+e.target.value)} className={barra} /></label>
         <label className="block"><span className="flex justify-between text-sm text-white/70"><span>Coste de cada entrega con reparto propio</span><span className="font-semibold text-white">{fmt(reparto)} €</span></span>
@@ -127,13 +136,14 @@ export function CalculadoraComisiones() {
         <p className="text-sm text-white/60">Hoy pagas en comisiones</p>
         <p className="font-display mt-1 whitespace-nowrap text-5xl font-semibold text-vino md:text-6xl">{fmt(mensual)} €<span className="text-xl text-white/50">/mes</span></p>
         <div className="my-5 h-px bg-white/10" />
-        <p className="text-sm text-white/60">Con tu propia app restas</p>
-        <Fila t="Reparto propio" v={costeReparto} signo="−" />
-        <Fila t={`Cuota de Signature${tramo ? '' : ' (desde)'}`} v={cuota} signo="−" />
+        <p className="text-sm text-white/60">Si el {migra} % ({fmt(pedidosApp)} pedidos) pasa a tu app</p>
+        <Fila t="Comisión que dejas de pagar" v={ahorro} signo="+" />
+        <Fila t="Reparto propio de esos pedidos" v={costeReparto} signo="−" />
+        <Fila t={conFundador ? 'Cuota de Signature (precio Fundador)' : `Cuota de Signature${tramo ? '' : ' (desde)'}`} v={cuota} signo="−" />
         <div className="my-3 h-px bg-white/10" />
         {neto > 0
-          ? <p className="rounded-xl bg-exito/15 px-4 py-3 text-sm text-[#7FD1AE]">Ahorro neto: <strong className="text-white">{fmt(neto)} € al mes</strong> por los pedidos que te llegan por tu propia app.</p>
-          : <p className="rounded-xl bg-white/10 px-4 py-3 text-sm text-white/75">Con estos números la app propia no te ahorra todavía: compensa con más pedidos de recogida o un reparto más barato. Te lo decimos claro antes de contratar.</p>}
+          ? <p className="rounded-xl bg-exito/15 px-4 py-3 text-sm text-[#7FD1AE]">Ahorro neto: <strong className="text-white">{fmt(neto)} € al mes</strong> con ese {migra} % de pedidos en tu propia app. Es un escenario, no una promesa.</p>
+          : <p className="rounded-xl bg-white/10 px-4 py-3 text-sm text-white/75">Con estos números la app propia no te ahorra todavía: compensa si pasan más pedidos a tu app, con más recogida o con un reparto más barato. Te lo decimos claro antes de contratar.</p>}
       </div>
     </div>
   );

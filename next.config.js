@@ -156,16 +156,14 @@ const nextConfig = {
     ];
   },
 
-  // 27/10: portada según la procedencia. Flyer, tarjeta, propuesta y anuncios (Meta, Instagram,
-  // Facebook, Google, TikTok) ven la cabecera de la carta QR; la dirección sigue siendo /?utm_source=…
+  // 27/10: portada según la procedencia. 15/12 (Alex, auditoría Muse): solo flyer y tarjeta (impresos con la
+  // oferta del QR) ven la cabecera de la carta QR. Propuestas, redes y anuncios ven la portada de la app.
   async rewrites() {
     const q = (valor, origen) => ({ source: '/', has: [{ type: 'query', key: 'utm_source', value: valor }], destination: `/portada-qr/${origen}` });
     return {
       beforeFiles: [
         q('(?:flyer|flyers)', 'flyer'),
         q('(?:tarjeta|tarjetas)', 'tarjeta'),
-        q('propuesta', 'propuesta'),
-        q('(?:anuncio|ads|meta|facebook|fb|instagram|ig|google|tiktok)', 'anuncio'),
       ],
     };
   },

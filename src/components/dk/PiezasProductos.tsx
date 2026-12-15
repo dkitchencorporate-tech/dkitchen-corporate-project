@@ -107,6 +107,33 @@ export function CocinaMultimarca() {
 
 /* =================================================================== AUDITORÍA: informe que se rellena */
 const PUNTOS: [string, number][] = [['Reseñas respondidas', 38], ['Fotos de la ficha', 52], ['Categorías y horarios', 71], ['Posición en tu zona', 44], ['Redes sociales activas', 60], ['Rentabilidad de la carta', 47]];
+/* 15/12 (Alex, auditoría Muse): ejemplo del Diagnóstico de marca a domicilio. */
+const PUNTOS_MARCA: [string, number][] = [['Horas libres en tu cocina', 78], ['Equipo y maquinaria para la marca', 70], ['Hueco de la marca en tus 3 km', 62], ['Food cost estimado', 74], ['Canal de venta listo', 45]];
+export function InformeMarca() {
+  const ref = useRef<HTMLDivElement>(null);
+  const visto = useInView(ref, { amount: 0.3 });
+  const color = (n: number) => (n < 50 ? '#6E0C2B' : n < 65 ? '#D99A1E' : '#2F8F6B');
+  return (
+    <div ref={ref} className="relative mx-auto w-full max-w-[420px]">
+      <div aria-hidden="true" className="absolute inset-[-15%] rounded-full bg-[radial-gradient(closest-side,rgba(163,24,74,.25),transparent)] blur-2xl" />
+      <motion.div initial={{ opacity: 0, y: 60 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1.1, ease: CURVA }} className="relative rounded-[28px] bg-white p-6 text-tinta shadow-2xl">
+        <p className="etiqueta-dk text-vino">Diagnóstico de ejemplo</p>
+        <p className="font-display mt-1 text-2xl font-semibold">Qué marca encaja en tu cocina</p>
+        <ul className="mt-5 space-y-3.5">
+          {PUNTOS_MARCA.map(([t, n], i) => (
+            <li key={t}>
+              <div className="flex justify-between text-sm"><span>{t}</span><span className="font-semibold tabular-nums" style={{ color: color(n) }}>{n}/100</span></div>
+              <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-papel"><motion.div className="h-full rounded-full" style={{ background: color(n) }} initial={{ width: 0 }} animate={{ width: visto ? `${n}%` : 0 }} transition={{ duration: 1, delay: 0.2 + i * 0.12, ease: CURVA }} /></div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 rounded-xl bg-tinta px-4 py-3 text-sm text-white">Marca recomendada, por qué encaja, inversión de arranque y plan de 30 días.</p>
+        <p className="mt-3 text-[11px] text-ceniza">Valores ilustrativos. El tuyo se hace con los datos reales de tu cocina.</p>
+      </motion.div>
+    </div>
+  );
+}
+
 export function InformeVivo() {
   const ref = useRef<HTMLDivElement>(null);
   const visto = useInView(ref, { amount: 0.3 });

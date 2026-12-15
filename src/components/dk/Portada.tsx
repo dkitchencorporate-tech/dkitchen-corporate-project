@@ -6,7 +6,7 @@ import Aparecer from '@/components/qr-landing/Aparecer';
 import SeccionQrPortada from '@/components/dk/SeccionQrPortada';
 import { BandaFoto } from '@/components/dk/Bloques';
 import ComparativaQr from '@/components/qr-landing/ComparativaQr';
-import { QR_MENU, EXPERIENCE, FUNDADOR, FUNDADOR_DOBLE } from '@/lib/pricing-config';
+import { EXPERIENCE, FUNDADOR, FUNDADOR_DOBLE } from '@/lib/pricing-config';
 import { WHATSAPP_DEMO } from '@/lib/whatsapp';
 
 /**
@@ -33,12 +33,10 @@ const DOLORES = [
 ];
 const ESCALERA = [
   { n: '01', t: 'DKitchen Signature', d: 'Tu propia app con tu marca, diseñada para tu local: tus clientes piden y pagan, cocina y TPV integrados. Sin comisiones por pedido y el código es tuyo.', p: `Fundador hasta el 10/01: entrada ${FUNDADOR.signature.entrada} € · ${FUNDADOR.signature.mensual} €/mes · + IVA`, href: '/signature', destacado: true, sello: 'Tu marca' },
-  { n: '02', t: 'Fundador Doble: 2 apps por el precio de 1', d: 'Tu app + una marca de domicilio de DKitchen con su propia app, exclusiva en 3 km: carta, recetas, escandallos, proveedores, guía, contenido y apoyo cada mes. La marca no se vende sola.', p: `Entrada ${FUNDADOR_DOBLE.entrada} € · ${FUNDADOR_DOBLE.mesesIncluidos} mes incluido · ${FUNDADOR_DOBLE.mensual} €/mes · + IVA`, href: '/signature#precio' },
 ];
 const SECUNDARIOS = [
-  { t: 'Carta digital QR', d: `Primer mes por ${QR_MENU.primerMes} €`, href: '/qr' },
+  { t: 'Carta digital QR', d: 'Para el local que aún no está listo para su app', href: '/qr' },
   { t: 'Experience', d: `Eventos con entradas, desde ${EXPERIENCE.tarifas.reusoFidelizado.precio} €`, href: '/experience' },
-  { t: 'Diagnóstico de marca', d: 'Qué marca encaja en tu cocina · 47 €', href: '/auditoria' },
 ];
 
 export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
@@ -105,12 +103,19 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
               </Aparecer>
             ))}
           </div>
+          {/* 15/12 (Alex, auditoría Muse): el Fundador Doble, como segunda opción debajo del Fundador. */}
+          <Aparecer retraso={0.1} className="mt-4">
+            <Link href="/signature#precio" className="group flex flex-col gap-2 rounded-[22px] border border-dashed border-linea px-7 py-5 transition hover:border-tinta md:flex-row md:items-center md:justify-between md:gap-8">
+              <p><span className="font-semibold">¿Tienes horas libres en cocina? Fundador Doble:</span> <span className="text-niebla">tu app y una marca de DKitchen con su propia app, exclusiva en {FUNDADOR_DOBLE.radioExclusivaKm} km.</span></p>
+              <p className="shrink-0 text-sm text-grafito">Entrada {FUNDADOR_DOBLE.entrada} € · {FUNDADOR_DOBLE.mesesIncluidos} mes incluido · {FUNDADOR_DOBLE.mensual} €/mes · + IVA <span className="ml-1 inline-block font-semibold text-vino transition-transform group-hover:translate-x-1">→</span></p>
+            </Link>
+          </Aparecer>
           <Aparecer className="mt-8 flex flex-col gap-3 sm:flex-row sm:gap-8">
             <Link href="/precios" className="inline-block font-semibold underline decoration-vino decoration-2 underline-offset-4">Ver todos los precios →</Link>
           </Aparecer>
           <div className="mt-14 border-t border-linea pt-8">
             <p className="etiqueta-dk text-niebla">Servicios adicionales</p>
-            <div className="mt-5 grid gap-3 md:grid-cols-3">
+            <div className="mt-5 grid gap-3 md:grid-cols-2">
               {SECUNDARIOS.map((s) => (
                 <Link key={s.href} href={s.href} className="group rounded-2xl border border-linea p-5 transition hover:border-tinta">
                   <p className="font-semibold">{s.t} <span className="inline-block text-vino transition-transform group-hover:translate-x-1">→</span></p>
@@ -154,13 +159,13 @@ export default function Portada({ cabecera }: { cabecera?: React.ReactNode }) {
           <div>
             <p className="etiqueta-dk text-vino">Hecho con el mismo motor</p>
             <TextoRevelado texto="Marcas que venden con su propia app, no con la de otros." className="font-display mt-4 text-4xl font-semibold leading-[1.02] md:text-5xl" />
-            <Aparecer retraso={0.2}><p className="mt-5 text-lg text-white/65">Seven Food Fries, Wing Boss y Bokadipan: carta, pedidos, programa de puntos y avisos a sus clientes con su marca. Sin comisiones por pedido y con sus datos en su casa.</p></Aparecer>
+            <Aparecer retraso={0.2}><p className="mt-5 text-lg text-white/65">Seven Food Fries, Wing Boss y Bokadipan son marcas propias de DKitchen: carta, pedidos, programa de puntos y avisos a sus clientes con su marca. Sin comisiones por pedido y con sus datos en su casa.</p></Aparecer>
             <dl className="mt-10 grid grid-cols-3 gap-6 border-t border-white/10 pt-6">
               <div><dt className="font-display text-4xl font-semibold"><Contador hasta={0} sufijo=" %" /></dt><dd className="mt-1 text-xs text-white/50">comisión por pedido</dd></div>
               <div><dt className="font-display text-4xl font-semibold"><Contador hasta={100} sufijo=" %" /></dt><dd className="mt-1 text-xs text-white/50">clientes propios</dd></div>
               <div><dt className="font-display text-4xl font-semibold"><Contador hasta={1} /></dt><dd className="mt-1 text-xs text-white/50">app con su marca</dd></div>
             </dl>
-            <Link href="/casos-de-exito" className="mt-10 inline-flex items-center gap-2 font-semibold">Ver casos de éxito <span className="text-vino">→</span></Link>
+            <Link href="/casos-de-exito" className="mt-10 inline-flex items-center gap-2 font-semibold">Ver nuestras marcas en vivo <span className="text-vino">→</span></Link>
           </div>
           <div className="grid grid-cols-2 gap-4">
             <Aparecer><TarjetaTilt className="relative aspect-[9/16] overflow-hidden rounded-[28px] ring-1 ring-white/15"><Image src="/images/modelos/sevenfood-movil.jpg" alt="App de Seven Food Fries" fill sizes="300px" className="object-cover object-top" /></TarjetaTilt></Aparecer>

@@ -69,6 +69,22 @@ export default function AnaliticaWeb() {
   // Navegación interna: PageView en cada cambio de ruta (la primera la manda cargarMeta).
   useEffect(() => { if (medir && document.getElementById('dk-meta')) window.fbq?.('track', 'PageView'); }, [ruta, medir]);
 
+  // 15/12 (auditoría Muse): ViewContent en las páginas que venden y Contact al pulsar WhatsApp, teléfono o correo.
+  // Solo llega a Meta si el píxel está cargado (ID puesto y «Aceptar» en cookies).
+  useEffect(() => {
+    if (!medir) return;
+    const clave = ['/signature', '/emprende', '/propuesta', '/marcas', '/casos-de-exito'].find((p) => ruta.startsWith(p));
+    if (clave && document.getElementById('dk-meta')) window.fbq?.('track', 'ViewContent', { content_name: clave.slice(1) });
+    const alContacto = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || !document.getElementById('dk-meta')) return;
+      const h = a.href;
+      if (/wa\.me|api\.whatsapp|whatsapp\.com|^tel:|^mailto:/i.test(h)) window.fbq?.('track', 'Contact', { content_name: ruta });
+    };
+    document.addEventListener('click', alContacto, true);
+    return () => document.removeEventListener('click', alContacto, true);
+  }, [ruta, medir]);
+
   // Medición propia (E3, 0107), solo con «Aceptar»: tiempo en la página, clics (destino + zona) y si la
   // visita terminó aquí. Se envía al cambiar de página o al cerrarla, sin datos personales.
   useEffect(() => {
