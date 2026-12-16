@@ -46,7 +46,19 @@ function cargarMeta() {
   s.id = 'dk-meta'; s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js';
   document.head.appendChild(s);
   window.fbq('init', META_ID);
-  window.fbq('track', 'PageView');
+  paginaMeta(location.pathname);
+}
+
+// 16/12 (informe 6 de Muse): un solo PageView por página y ViewContent también en la página donde se aceptan las
+// cookies (antes se perdía: el píxel cargaba después de que pasara el efecto de la ruta).
+const VENDEN = ['/signature', '/emprende', '/propuesta', '/marcas', '/casos-de-exito'];
+let ultimaMeta = '';
+function paginaMeta(ruta: string) {
+  if (!document.getElementById('dk-meta') || ultimaMeta === ruta) return;
+  ultimaMeta = ruta;
+  window.fbq?.('track', 'PageView');
+  const clave = VENDEN.find((p) => ruta.startsWith(p));
+  if (clave) window.fbq?.('track', 'ViewContent', { content_name: clave.slice(1) });
 }
 
 /** Evento de Meta (Lead, Purchase…). No hace nada si no hay consentimiento o no hay píxel. */
@@ -66,15 +78,13 @@ export default function AnaliticaWeb() {
     return () => window.removeEventListener('dk-consentimiento', comprobar);
   }, [medir]);
 
-  // Navegación interna: PageView en cada cambio de ruta (la primera la manda cargarMeta).
-  useEffect(() => { if (medir && document.getElementById('dk-meta')) window.fbq?.('track', 'PageView'); }, [ruta, medir]);
+  // Navegación interna: PageView (y ViewContent si vende) en cada cambio de ruta; paginaMeta evita repetir.
+  useEffect(() => { if (medir) paginaMeta(ruta); }, [ruta, medir]);
 
-  // 15/12 (auditoría Muse): ViewContent en las páginas que venden y Contact al pulsar WhatsApp, teléfono o correo.
+  // 15/12 (auditoría Muse): Contact al pulsar WhatsApp, teléfono o correo (ViewContent va en paginaMeta).
   // Solo llega a Meta si el píxel está cargado (ID puesto y «Aceptar» en cookies).
   useEffect(() => {
     if (!medir) return;
-    const clave = ['/signature', '/emprende', '/propuesta', '/marcas', '/casos-de-exito'].find((p) => ruta.startsWith(p));
-    if (clave && document.getElementById('dk-meta')) window.fbq?.('track', 'ViewContent', { content_name: clave.slice(1) });
     const alContacto = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
       if (!a || !document.getElementById('dk-meta')) return;
