@@ -119,6 +119,7 @@ export async function POST(request: Request) {
       billing_address_collection: 'required',
       tax_id_collection: { enabled: true },
       payment_method_collection: 'always',
+      payment_method_configuration: 'pmc_1UNczqClTQ59gNYfoxDik6a3', // la de Ajustes → Métodos de pago (tarjeta, SEPA, Link, carteras)
       managed_payments: { enabled: false },
       success_url: `${volver}?cuota=ok`,
       cancel_url: `${volver}?cuota=cancelada`,
