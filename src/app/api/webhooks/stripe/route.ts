@@ -284,7 +284,9 @@ async function procesar(evento: ObjetoStripe, o: ObjetoStripe, origen: string): 
     case 'invoice.payment_failed': {
       if (o.billing_reason === 'subscription_cycle' && o.customer) {
         // La cuota de una marca no toca el acceso a la Carta QR que el mismo cliente pueda tener (10/12).
-        const esMarca = ({ ...(o.parent?.subscription_details?.metadata ?? {}), ...(o.metadata ?? {}) } as Record<string, string>).producto === 'marca-cuota';
+        const prodFallido = ({ ...(o.parent?.subscription_details?.metadata ?? {}), ...(o.metadata ?? {}) } as Record<string, string>).producto;
+        // Cuota de Néstor (18/12): no abre gracia ni toca ningún local; su panel enseña el retraso.
+        const esMarca = prodFallido === 'marca-cuota' || prodFallido === 'cuota-nestor';
         if (!esMarca) await registrarPagoFallido(String(o.customer)).catch((e) => console.error('Gracia: no se pudo registrar el impago', e));
         await enviarCorreoInterno(`COBRO FALLIDO: ${o.customer_name ?? o.customer_email ?? o.customer}`,
           `<p>Stripe no ha podido cobrar una renovación. Se abre el periodo de gracia (0012) y Stripe reintentará según su configuración.</p>${filasCorreo([
