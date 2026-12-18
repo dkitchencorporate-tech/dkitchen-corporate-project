@@ -101,7 +101,7 @@ export async function POST(request: Request) {
     // el siguiente se paga también hoy y arranca el otro día 1: Stripe pide al menos 2 días de margen).
     const hoy = new Date();
     const anio = hoy.getUTCFullYear(), mes = hoy.getUTCMonth();
-    const lineas: Record<string, unknown>[] = [];
+    const lineas: ObjetoStripe[] = [];
     const iva = await tipoIvaIncluido();
     const meses = [mes];
     let fin = primeroDelMes(anio, mes + 1);
